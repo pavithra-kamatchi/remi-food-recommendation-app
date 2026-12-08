@@ -1,0 +1,138 @@
+import SwiftUI
+
+struct KitchenView: View {
+    @EnvironmentObject private var state: AppState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SimpleHeader(label: "INVENTORY", title: "Kitchen", subtitle: "\(state.items.count) ingredients across your kitchen")
+                .padding(.bottom, 23)
+            primaryActions
+            locationFilters
+                .padding(.top, 20)
+                .padding(.bottom, 27)
+            VStack(spacing: 24) {
+                if !state.filteredUseSoon.isEmpty {
+                    useSoonSection
+                }
+                storedSection
+            }
+        }
+    }
+
+    // MARK: Actions
+
+    private var primaryActions: some View {
+        GeometryReader { proxy in
+            HStack(spacing: 10) {
+                Button {
+                    state.present(.scan)
+                } label: {
+                    HStack(spacing: 8) {
+                        Icon(.camera, size: 19)
+                        Text("Scan groceries").dmSans(12, weight: 700)
+                    }
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .card(radius: 16, fill: Palette.forest, border: Palette.forest)
+                    .boxShadow(Color(red: 52 / 255, green: 91 / 255, blue: 63 / 255, opacity: 0.13), y: 8, blur: 18)
+                }
+                .buttonStyle(.flat)
+                // `grid-template-columns: 1.2fr 1fr`
+                .frame(width: (proxy.size.width - 10) * 1.2 / 2.2)
+
+                Button {
+                    state.present(.add)
+                } label: {
+                    HStack(spacing: 8) {
+                        Icon(.plus, size: 19)
+                        Text("Add item").dmSans(12, weight: 700)
+                    }
+                    .foregroundStyle(Color(hex: 0x273129))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .card(radius: 16, fill: Color.white.opacity(0.76), border: Palette.controlBorder)
+                }
+                .buttonStyle(.flat)
+            }
+        }
+        .frame(height: 52)
+    }
+
+    private var locationFilters: some View {
+        let chips = HStack(spacing: 7) {
+            ForEach(LocationFilter.allCases) { location in
+                let active = state.filter == location
+                Button {
+                    state.filter = location
+                } label: {
+                    Text(location.rawValue)
+                        .dmSans(10, weight: 600, color: active ? .white : Color(hex: 0x667168))
+                        .padding(.vertical, 9)
+                        .padding(.horizontal, 14)
+                        .background(Capsule().fill(active ? Palette.forest : Color.white.opacity(0.68)))
+                        .overlay(Capsule().strokeBorder(active ? Palette.forest : Color(hex: 0xE2E0D8), lineWidth: 1))
+                }
+                .buttonStyle(.flat)
+                .accessibilityAddTraits(active ? .isSelected : [])
+            }
+        }
+        return ViewThatFits(in: .horizontal) {
+            chips.frame(maxWidth: .infinity, alignment: .leading)
+            ScrollView(.horizontal, showsIndicators: false) { chips }
+        }
+    }
+
+    // MARK: Sections
+
+    private var useSoonSection: some View {
+        let soon = state.filteredUseSoon
+        return VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(label: "EXPIRING", title: "Use soon", count: "\(soon.count) items")
+            InventoryCard(urgent: true) {
+                ForEach(soon) { item in
+                    InventoryRow(item: item, style: .urgent, isLast: item.id == soon.last?.id) {
+                        state.openItem(item)
+                    }
+                }
+            }
+            Button {
+                state.goToRecipes()
+            } label: {
+                HStack(spacing: 4) {
+                    Text("See recipes that use these").dmSans(11, weight: 700)
+                    Icon(.chevron, size: 16)
+                }
+                .foregroundStyle(Color(hex: 0x304B37))
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .card(radius: 16, fill: Palette.cardFill, border: Palette.controlBorder)
+            }
+            .buttonStyle(.flat)
+            .padding(.top, 10)
+        }
+    }
+
+    private var storedSection: some View {
+        let stored = state.filteredStored
+        return VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(
+                label: "STORED",
+                title: state.filter == .all ? "Everything else" : state.filter.rawValue,
+                count: "\(stored.count) items"
+            )
+            InventoryCard {
+                ForEach(stored) { item in
+                    InventoryRow(item: item, style: .stored, isLast: item.id == stored.last?.id) {
+                        state.openItem(item)
+                    }
+                }
+                if stored.isEmpty {
+                    Text("No items in this location yet.")
+                        .dmSans(10, color: Color(hex: 0x8C938D))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 25)
+                }
+            }
+        }
+    }
+}
