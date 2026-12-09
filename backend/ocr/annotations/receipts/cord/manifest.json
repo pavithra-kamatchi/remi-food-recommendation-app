@@ -1,0 +1,650 @@
+{
+  "dataset": "cord",
+  "schema_version": "0.2",
+  "track": "benchmark",
+  "source": {
+    "name": "naver-clova-ix/cord-v2",
+    "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2",
+    "revision": "7f0115a4b758a71d6473b8d085751692da2fef98",
+    "files": {
+      "validation": "data/validation-00000-of-00001-cc3c5779fe22e8ca.parquet",
+      "test": "data/test-00000-of-00001-9c204eb3f4e11791.parquet"
+    },
+    "rows_per_source_split": {
+      "test": 100,
+      "validation": 100
+    },
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "CORD: A Consolidated Receipt Dataset for Post-OCR Parsing, Park et al., Document Intelligence Workshop at NeurIPS 2019; https://github.com/clovaai/cord and https://huggingface.co/datasets/naver-clova-ix/cord-v2. Changes here: format conversion only."
+  },
+  "selection": {
+    "method": "hf_benchmark.stable_order (sha256 of seed:dataset:split:index), test split first, dev candidates duplicating a selected sample skipped",
+    "per_source_split": {
+      "validation": 15,
+      "test": 15
+    },
+    "split_map": {
+      "validation": "dev",
+      "test": "test"
+    },
+    "rejected_candidates": [
+      {
+        "original_split": "validation",
+        "original_index": 44,
+        "duplicate_of": "cord-test-0093",
+        "reasons": [
+          "same_content"
+        ]
+      }
+    ]
+  },
+  "notes": [
+    "Indonesian receipts (shops, restaurants, cafes); prices in rupiah. Not grocery-specific.",
+    "Dev comes from the CORD validation split (100 rows) rather than train (800 rows, 1.8 GB), to keep the download small; both are non-test splits.",
+    "The HF dataset card has no description, only `license: cc-by-4.0`.",
+    "Annotation values are kept as printed (e.g. '60.000' is sixty thousand rupiah); nothing is parsed."
+  ],
+  "samples": [
+    {
+      "id": "cord-test-0003",
+      "split": "test",
+      "group_id": "cord:test:3",
+      "original_split": "test",
+      "original_index": 3,
+      "original_id": "test:3",
+      "image_file": "data/receipts/cord/images/cord-test-0003.png",
+      "image_sha256": "8f73f0c4803ea8815040a50e3389d4f3fa15e8c28cb6d50ea9854f6f6c22bd63",
+      "image_dhash": "200c280d002d324d3a4d2c2d2c3e10368b36b236307690969e06924687fe6400",
+      "annotation_file": "annotations/receipts/cord/cord-test-0003.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0019",
+      "split": "test",
+      "group_id": "cord:test:19",
+      "original_split": "test",
+      "original_index": 19,
+      "original_id": "test:19",
+      "image_file": "data/receipts/cord/images/cord-test-0019.png",
+      "image_sha256": "b076921ed83bdf900cab539f219cac8dddfaa4a99c13f7d66d7303d9f8c4c8c7",
+      "image_dhash": "5a504e08460c5b0c718d48d4d656be27fe317c557c477c62fd26f8b65cb66ea7",
+      "annotation_file": "annotations/receipts/cord/cord-test-0019.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0020",
+      "split": "test",
+      "group_id": "cord:test:20",
+      "original_split": "test",
+      "original_index": 20,
+      "original_id": "test:20",
+      "image_file": "data/receipts/cord/images/cord-test-0020.png",
+      "image_sha256": "6213439292eb4c2ad7e04afab6bb5bc7d1d5925d18dc392c36f233d394ca7c19",
+      "image_dhash": "290b213d223520612021220d227d200d202d207d30bd312d20b9214d27071eb0",
+      "annotation_file": "annotations/receipts/cord/cord-test-0020.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0024",
+      "split": "test",
+      "group_id": "cord:test:24",
+      "original_split": "test",
+      "original_index": 24,
+      "original_id": "test:24",
+      "image_file": "data/receipts/cord/images/cord-test-0024.png",
+      "image_sha256": "57989ab2c73a37b1c80d1774a07ed3e8adfbc1145566d3f7efb683c1bfe48824",
+      "image_dhash": "33a119453d852b8d463926010665053d552951395539651953c146f157890e03",
+      "annotation_file": "annotations/receipts/cord/cord-test-0024.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0028",
+      "split": "test",
+      "group_id": "cord:test:28",
+      "original_split": "test",
+      "original_index": 28,
+      "original_id": "test:28",
+      "image_file": "data/receipts/cord/images/cord-test-0028.png",
+      "image_sha256": "d94cc999dbef6b8384afd158cf4757b4df2bd8fadfc8ba4f077b618dc9c32dc0",
+      "image_dhash": "0fec37072cab29232953222322732573657344336063c063ae3d67e567063b39",
+      "annotation_file": "annotations/receipts/cord/cord-test-0028.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0029",
+      "split": "test",
+      "group_id": "cord:test:29",
+      "original_split": "test",
+      "original_index": 29,
+      "original_id": "test:29",
+      "image_file": "data/receipts/cord/images/cord-test-0029.png",
+      "image_sha256": "1f065c268473d727282005e57441c55c3249afe0da54f3bc08823d0cbe730610",
+      "image_dhash": "49134813607b446f4813189f5827642f446dc82b84a900e92819201d4539043d",
+      "annotation_file": "annotations/receipts/cord/cord-test-0029.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0045",
+      "split": "test",
+      "group_id": "cord:test:45",
+      "original_split": "test",
+      "original_index": 45,
+      "original_id": "test:45",
+      "image_file": "data/receipts/cord/images/cord-test-0045.png",
+      "image_sha256": "67503d672ef23dc9805f78218172feece7f6138716651bf2a5cb3100cec5fe54",
+      "image_dhash": "007c000c106d140d1f0e9d0f054f04ae9496905f303e219e221f3497143e373c",
+      "annotation_file": "annotations/receipts/cord/cord-test-0045.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0049",
+      "split": "test",
+      "group_id": "cord:test:49",
+      "original_split": "test",
+      "original_index": 49,
+      "original_id": "test:49",
+      "image_file": "data/receipts/cord/images/cord-test-0049.png",
+      "image_sha256": "586d99b4bbdaed4f0aa9f9514eaa1bb0d306d270490eed8ddace08e6cdf804ac",
+      "image_dhash": "80a000cb00670056023715470407121f10371a730833184b384b214b21433503",
+      "annotation_file": "annotations/receipts/cord/cord-test-0049.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0053",
+      "split": "test",
+      "group_id": "cord:test:53",
+      "original_split": "test",
+      "original_index": 53,
+      "original_id": "test:53",
+      "image_file": "data/receipts/cord/images/cord-test-0053.png",
+      "image_sha256": "def32b0764325a94ef34f733308bbc477d15bda95928eec41bcf541fef346c5d",
+      "image_dhash": "10009f9b949396839b4b95219c61122110011a6532053807382d26e72fffbf80",
+      "annotation_file": "annotations/receipts/cord/cord-test-0053.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0068",
+      "split": "test",
+      "group_id": "cord:test:68",
+      "original_split": "test",
+      "original_index": 68,
+      "original_id": "test:68",
+      "image_file": "data/receipts/cord/images/cord-test-0068.png",
+      "image_sha256": "e7f54a6d84378dfc718d38432883e0673d30b46ff3ca59ba32ba1b47e4c762b0",
+      "image_dhash": "cf03e00f806f0023040b6b1b3a1b7e53587b887b42ab41ab446b00c384cf5dcc",
+      "annotation_file": "annotations/receipts/cord/cord-test-0068.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0070",
+      "split": "test",
+      "group_id": "cord:test:70",
+      "original_split": "test",
+      "original_index": 70,
+      "original_id": "test:70",
+      "image_file": "data/receipts/cord/images/cord-test-0070.png",
+      "image_sha256": "ca0698c4e0e39499e2b5f2ac1ecac60498fc7554a03f5f298d2eeace5af34fe2",
+      "image_dhash": "0cd808590c99091c08d84b1a481a489a489808990c990a9b099a089a0b9a0f5b",
+      "annotation_file": "annotations/receipts/cord/cord-test-0070.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0083",
+      "split": "test",
+      "group_id": "cord:test:83",
+      "original_split": "test",
+      "original_index": 83,
+      "original_id": "test:83",
+      "image_file": "data/receipts/cord/images/cord-test-0083.png",
+      "image_sha256": "28a8c9e154f9971aaae01212e395618460e610da9eca8f82d05b9b5277eb8c7c",
+      "image_dhash": "c00c94b12c87285c2a4c2bf960fd63fd61bd64dd5a4d781d7a91620f0ffd2f19",
+      "annotation_file": "annotations/receipts/cord/cord-test-0083.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0088",
+      "split": "test",
+      "group_id": "cord:test:88",
+      "original_split": "test",
+      "original_index": 88,
+      "original_id": "test:88",
+      "image_file": "data/receipts/cord/images/cord-test-0088.png",
+      "image_sha256": "cac2fe7129ff76dbfb047c827e0598ed0b8891f947507600fa7f0c5a48f605d6",
+      "image_dhash": "0003ffdfb641df937f395fd959f9793959f953edc3fde3fdecff267f2a7f007b",
+      "annotation_file": "annotations/receipts/cord/cord-test-0088.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0093",
+      "split": "test",
+      "group_id": "cord:test:93",
+      "original_split": "test",
+      "original_index": 93,
+      "original_id": "test:93",
+      "image_file": "data/receipts/cord/images/cord-test-0093.png",
+      "image_sha256": "fa9b5f2a3fd62199e328487d1b7408d6f57846083b2efb082492fc9113321af4",
+      "image_dhash": "07df00f6203622972657243624373207200329033043301330033483207b225b",
+      "annotation_file": "annotations/receipts/cord/cord-test-0093.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-test-0096",
+      "split": "test",
+      "group_id": "cord:test:96",
+      "original_split": "test",
+      "original_index": 96,
+      "original_id": "test:96",
+      "image_file": "data/receipts/cord/images/cord-test-0096.png",
+      "image_sha256": "ecf08ab2350db2a2861495846cb761ee07307591b708c8042cf8967763e81dc7",
+      "image_dhash": "01f90039d0115eb9001e005f001f84b79c139919b1d890d886589c18981a4072",
+      "annotation_file": "annotations/receipts/cord/cord-test-0096.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0011",
+      "split": "dev",
+      "group_id": "cord:validation:11",
+      "original_split": "validation",
+      "original_index": 11,
+      "original_id": "validation:11",
+      "image_file": "data/receipts/cord/images/cord-validation-0011.png",
+      "image_sha256": "b6ed97de45b7f317bdc9fa6ff739d281cf4095761b145e07450bc06d627d59e2",
+      "image_dhash": "5a493edd3ecd3f072d2927813b8d390c21ed27ed27ad0e6d2b813f9119420946",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0011.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0014",
+      "split": "dev",
+      "group_id": "cord:validation:14",
+      "original_split": "validation",
+      "original_index": 14,
+      "original_id": "validation:14",
+      "image_file": "data/receipts/cord/images/cord-validation-0014.png",
+      "image_sha256": "2811d54a6abdb3559fadb49e83b4da9790a9a9986bdd321c794e2f3f4e513dd8",
+      "image_dhash": "803e853fa6dca64627472eb7e697c8b6c876c876d336c406ca06f300f900fd00",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0014.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0022",
+      "split": "dev",
+      "group_id": "cord:validation:22",
+      "original_split": "validation",
+      "original_index": 22,
+      "original_id": "validation:22",
+      "image_file": "data/receipts/cord/images/cord-validation-0022.png",
+      "image_sha256": "d27f10eeadc2f3a4f1b7e277f07fd2a2c4c06ed24378b5ec949786ec39949c7b",
+      "image_dhash": "410c290b280b201b3063304b206320fb20db231b201b205b241324032cc32f03",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0022.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0024",
+      "split": "dev",
+      "group_id": "cord:validation:24",
+      "original_split": "validation",
+      "original_index": 24,
+      "original_id": "validation:24",
+      "image_file": "data/receipts/cord/images/cord-validation-0024.png",
+      "image_sha256": "9556c172f4be7b787c51fad33740dea7034714455034567f4a33ea53bea05e99",
+      "image_dhash": "03fd47ff490f4d0b1633134393b3d033d033e09360f36813c803c0133c3b72a3",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0024.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0025",
+      "split": "dev",
+      "group_id": "cord:validation:25",
+      "original_split": "validation",
+      "original_index": 25,
+      "original_id": "validation:25",
+      "image_file": "data/receipts/cord/images/cord-validation-0025.png",
+      "image_sha256": "cca757878442a78294b4e30187e4ffc99abbb7f1cdde408f28d12fc44d872567",
+      "image_dhash": "807b003f183f08cf4cc741bb423b4c7b513b641b421b4b3b473b373b193b030f",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0025.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0026",
+      "split": "dev",
+      "group_id": "cord:validation:26",
+      "original_split": "validation",
+      "original_index": 26,
+      "original_id": "validation:26",
+      "image_file": "data/receipts/cord/images/cord-validation-0026.png",
+      "image_sha256": "a03502f2366af2a6ec2800c6fd762a92866481de9e126139a47a92ec2017d748",
+      "image_dhash": "e330892c9a2c9794961c924c902cb3249024b296b0d6b156b31697868726e530",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0026.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0032",
+      "split": "dev",
+      "group_id": "cord:validation:32",
+      "original_split": "validation",
+      "original_index": 32,
+      "original_id": "validation:32",
+      "image_file": "data/receipts/cord/images/cord-validation-0032.png",
+      "image_sha256": "80a46f02dd5374b13781b25c2eca7ff3e58c1ba432633ac8c7a7773505d31ee1",
+      "image_dhash": "924d9e9c3d2c3e3c352c362c1e6c27bc238c297c23fc27bc3abc3ecc3e2c3b6c",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0032.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0034",
+      "split": "dev",
+      "group_id": "cord:validation:34",
+      "original_split": "validation",
+      "original_index": 34,
+      "original_id": "validation:34",
+      "image_file": "data/receipts/cord/images/cord-validation-0034.png",
+      "image_sha256": "a9d15ca2d822247be438055910a20df491b99fe6d5337442e1d3186416eab15f",
+      "image_dhash": "073f1d0f36c73d8fdf48d3e1da1ecc93b20db81ca11c61fc667c670063c92223",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0034.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0041",
+      "split": "dev",
+      "group_id": "cord:validation:41",
+      "original_split": "validation",
+      "original_index": 41,
+      "original_id": "validation:41",
+      "image_file": "data/receipts/cord/images/cord-validation-0041.png",
+      "image_sha256": "7ad869f7787a35fff1d4c94e3fcfd045caaef6e2c3974aa3e7b30b4170930a2a",
+      "image_dhash": "1c092e813e0106012a316633623360a368a964e3447360690209040943cc6806",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0041.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0050",
+      "split": "dev",
+      "group_id": "cord:validation:50",
+      "original_split": "validation",
+      "original_index": 50,
+      "original_id": "validation:50",
+      "image_file": "data/receipts/cord/images/cord-validation-0050.png",
+      "image_sha256": "8759d588dc2fd384e5e69ce2b4ac5c85cc0936b9622a932b0105231832058018",
+      "image_dhash": "ed1c32e03ac44d80c4e0e05862686368693449a4dc098d490289490058000c00",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0050.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0055",
+      "split": "dev",
+      "group_id": "cord:validation:55",
+      "original_split": "validation",
+      "original_index": 55,
+      "original_id": "validation:55",
+      "image_file": "data/receipts/cord/images/cord-validation-0055.png",
+      "image_sha256": "cdcd2861035c337652892c852b6f2ab934d44216199bda6e2b9df0f7caaa906e",
+      "image_dhash": "9cce0d8e8dc68d869d963c963d872c9630f624f622562256277624762c362916",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0055.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0061",
+      "split": "dev",
+      "group_id": "cord:validation:61",
+      "original_split": "validation",
+      "original_index": 61,
+      "original_id": "validation:61",
+      "image_file": "data/receipts/cord/images/cord-validation-0061.png",
+      "image_sha256": "aa2de89a0a51024f43ed5a0579453354447fba47b7714f4a19605fd96a0a67c4",
+      "image_dhash": "0000add0e1d0d9d0c9901f00d9c8d928d99cd89c492ce91ce85ce90ce160e120",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0061.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0065",
+      "split": "dev",
+      "group_id": "cord:validation:65",
+      "original_split": "validation",
+      "original_index": 65,
+      "original_id": "validation:65",
+      "image_file": "data/receipts/cord/images/cord-validation-0065.png",
+      "image_sha256": "e0ef2b0dc26b9d28b64851be51594bb10ffdbedcbb4543a65908ebfc3e634a16",
+      "image_dhash": "f6d854df59d7acd783d72bcf7f1f7a2768b7479943d94f394e1b6c1b3c039a01",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0065.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0068",
+      "split": "dev",
+      "group_id": "cord:validation:68",
+      "original_split": "validation",
+      "original_index": 68,
+      "original_id": "validation:68",
+      "image_file": "data/receipts/cord/images/cord-validation-0068.png",
+      "image_sha256": "b3e04da0b884cc75603a94c2f290f55a621a564fca03ea524b9c6c407aa9520f",
+      "image_dhash": "330f900c916c91ac10cd026d924d916c196c060d900d945fcfc3cf8f6f0b7f8f",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0068.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "cord-validation-0075",
+      "split": "dev",
+      "group_id": "cord:validation:75",
+      "original_split": "validation",
+      "original_index": 75,
+      "original_id": "validation:75",
+      "image_file": "data/receipts/cord/images/cord-validation-0075.png",
+      "image_sha256": "6aa1830b2eadb4d565db43d4f18d58b1a62b23b92350c613e4d389e9d48771b4",
+      "image_dhash": "2d3b252b263f269b2f83278333e639b639f7276726772d672f672c273ec72d96",
+      "annotation_file": "annotations/receipts/cord/cord-validation-0075.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    }
+  ]
+}

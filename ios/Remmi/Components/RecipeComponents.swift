@@ -1,0 +1,95 @@
+import SwiftUI
+
+/// `.recipe-art`: gradient tile with an icon (Recipes list).
+struct RecipeArt: View {
+    let tone: RecipeTone
+    let icon: IconName
+    var size: CGFloat = 77
+    var iconSize: CGFloat = 30
+
+    var body: some View {
+        Icon(icon, size: iconSize)
+            .foregroundStyle(tone.artForeground)
+            .frame(width: size, height: size)
+            .background(CSSLinearGradient(angle: 145, colors: tone.artGradient))
+            .clipShape(RoundedRectangle(cornerRadius: 15))
+    }
+}
+
+/// `.compact-recipe-art`: flat 48pt tile used on Home.
+struct CompactRecipeArt: View {
+    let tone: RecipeTone
+
+    var body: some View {
+        Icon(.leaf, size: 23)
+            .foregroundStyle(tone.artForeground)
+            .frame(width: 48, height: 48)
+            .background(RoundedRectangle(cornerRadius: 12).fill(tone.compactFill))
+    }
+}
+
+/// `.home-recipe` row on the Home screen.
+struct HomeRecipeRow: View {
+    let recipe: Recipe
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 0) {
+                CompactRecipeArt(tone: recipe.tone)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(recipe.name).dmSans(12, weight: 700)
+                    Text(recipe.meta)
+                        .dmSans(9, color: Color(hex: 0x858D86))
+                        .padding(.vertical, 3)
+                    Text("\(recipe.match) of \(recipe.total) ingredients")
+                        .dmSans(9, weight: 500, color: Color(hex: 0x477052))
+                }
+                .padding(.leading, 11)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Icon(.chevron, size: 17).foregroundStyle(Color(hex: 0x9DA49D))
+            }
+            .padding(11)
+            .card(radius: 17, fill: Palette.cardFill, border: Color(hex: 0xE4E2DA))
+        }
+        .buttonStyle(.flat)
+    }
+}
+
+/// `.large-recipe` row on the Recipes screen.
+struct LargeRecipeRow: View {
+    let recipe: Recipe
+    let icon: IconName
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 0) {
+                RecipeArt(tone: recipe.tone, icon: icon)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(recipe.meta.uppercased())
+                        .dmSans(9, weight: 500, color: Color(hex: 0x477052))
+                    Text(recipe.name)
+                        .dmSans(13, weight: 700)
+                        .padding(.top, 4)
+                    Text("Shared by \(recipe.sharedBy)")
+                        .dmSans(8, color: Color(hex: 0x899089))
+                        .lineLimit(1)
+                        .padding(.top, 4)
+                    (Text("\(recipe.match) of \(recipe.total)")
+                        .font(RemmiFonts.font(.dmSans, size: 8, weight: 700))
+                        .foregroundStyle(Color(hex: 0x3F6248))
+                        + Text(" ingredients ready"))
+                        .dmSans(8, color: Color(hex: 0x758177))
+                        .padding(.top, 8)
+                }
+                .padding(.leading, 13)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Icon(.chevron, size: 18).foregroundStyle(Color(hex: 0x9DA49D))
+            }
+            .padding(12)
+            .card(radius: 17, fill: Palette.cardFill, border: Color(hex: 0xE4E2DA))
+        }
+        .buttonStyle(.flat)
+    }
+}
