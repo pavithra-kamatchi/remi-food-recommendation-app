@@ -1,0 +1,11 @@
+# Tool configuration for the Python backend. Dependencies live in each
+# component's requirements files (e.g. ocr/requirements.txt), not here.
+
+[tool.pytest.ini_options]
+# Run from backend/: makes `import ocr` work without installing a package.
+pythonpath = ["."]
+testpaths = ["ocr/tests"]
+addopts = "-ra"
+markers = [
+    "models: needs EasyOCR model weights already downloaded to ~/.EasyOCR (skipped otherwise)",
+]

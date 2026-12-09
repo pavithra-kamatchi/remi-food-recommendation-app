@@ -1,0 +1,581 @@
+{
+  "dataset": "sroie",
+  "schema_version": "0.2",
+  "track": "benchmark",
+  "source": {
+    "name": "jsdnrs/ICDAR2019-SROIE",
+    "url": "https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE",
+    "revision": "bffe40c26759f3376ec2b3ae9031dbba54cd587c",
+    "files": {
+      "train": "data/train-00000-of-00001.parquet",
+      "test": "data/test-00000-of-00001.parquet"
+    },
+    "rows_per_source_split": {
+      "test": 361,
+      "train": 626
+    },
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "ICDAR 2019 Robust Reading Challenge on Scanned Receipts OCR and Information Extraction (SROIE), Huang et al., https://rrc.cvc.uab.es/?ch=13; Hugging Face edition with additions and corrections by jsdnrs (https://github.com/jsdnrs/ICDAR2019-SROIE). Changes here: format conversion only."
+  },
+  "selection": {
+    "method": "hf_benchmark.stable_order (sha256 of seed:dataset:split:index), test split first, dev candidates duplicating a selected sample skipped",
+    "per_source_split": {
+      "train": 15,
+      "test": 15
+    },
+    "split_map": {
+      "train": "dev",
+      "test": "test"
+    },
+    "rejected_candidates": []
+  },
+  "notes": [
+    "Malaysian receipts, 2016-2018, English, prices in RM. Not grocery-specific.",
+    "Dataset card says 347 test images; the parquet holds 361 test rows (the HF edition adds 14 receipts missing from the original Task 3 test annotations).",
+    "Source boxes are axis-aligned [x0,y0,x1,y1]; the original 4-point boxes were reduced to this by the HF editor.",
+    "Some personal fields were blurred by the original authors, but names still appear in transcriptions: annotations stay out of Git."
+  ],
+  "samples": [
+    {
+      "id": "sroie-test-0142",
+      "split": "test",
+      "group_id": "sroie:X51006008092",
+      "original_split": "test",
+      "original_index": 142,
+      "original_id": "X51006008092",
+      "image_file": "data/receipts/sroie/images/sroie-test-0142.jpg",
+      "image_sha256": "eecd148d7e348707831c6f64e42c85b78b3d981293804a624252f363789f4d94",
+      "image_dhash": "315164d069418948c190e981841cc42cc80ca12c809cc49ca8b06a22b4224358",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0142.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0148",
+      "split": "test",
+      "group_id": "sroie:X51006311714",
+      "original_split": "test",
+      "original_index": 148,
+      "original_id": "X51006311714",
+      "image_file": "data/receipts/sroie/images/sroie-test-0148.jpg",
+      "image_sha256": "b7b9d238f7e0dfb77035c4fec735aff744bb641c25c3acb7dc873c31e25d18a1",
+      "image_dhash": "249b200b29132aa3202b2a2320332073213b327332632e8b3e03393331633dc3",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0148.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0159",
+      "split": "test",
+      "group_id": "sroie:X51006334766",
+      "original_split": "test",
+      "original_index": 159,
+      "original_id": "X51006334766",
+      "image_file": "data/receipts/sroie/images/sroie-test-0159.jpg",
+      "image_sha256": "6f6c34d333f5988044dfe7f29fa95bfe00c11f0665038a388634819de7204935",
+      "image_dhash": "00a1cb30d9611f0097009042cd0eca0ccc8ee10ec296c036c446e436b17215c9",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0159.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0190",
+      "split": "test",
+      "group_id": "sroie:X51006414600",
+      "original_split": "test",
+      "original_index": 190,
+      "original_id": "X51006414600",
+      "image_file": "data/receipts/sroie/images/sroie-test-0190.jpg",
+      "image_sha256": "31ee5586e30e1d5b5b4894b50bd505bb2b62d3530f85f366f4d159fae9c6c6d2",
+      "image_dhash": "010000000d8007200c002c800c8018801a001a800e000d100990000000000000",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0190.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0194",
+      "split": "test",
+      "group_id": "sroie:X51006414715",
+      "original_split": "test",
+      "original_index": 194,
+      "original_id": "X51006414715",
+      "image_file": "data/receipts/sroie/images/sroie-test-0194.jpg",
+      "image_sha256": "a432872723e5d42cd979e4c14b9799bf4150afe71a607d4603691c42325bfe9b",
+      "image_dhash": "00000000008007000d002c000c8029802c800c80070000000200000000000000",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0194.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0195",
+      "split": "test",
+      "group_id": "sroie:X51006414717",
+      "original_split": "test",
+      "original_index": 195,
+      "original_id": "X51006414717",
+      "image_file": "data/receipts/sroie/images/sroie-test-0195.jpg",
+      "image_sha256": "95b155b1647ff8dcdf986f91ef862ea402266040d70378955d981a2d52b37d42",
+      "image_dhash": "000002c0078007001640164016400c400d000d400b0007800680000004000000",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0195.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0198",
+      "split": "test",
+      "group_id": "sroie:X51006466070",
+      "original_split": "test",
+      "original_index": 198,
+      "original_id": "X51006466070",
+      "image_file": "data/receipts/sroie/images/sroie-test-0198.jpg",
+      "image_sha256": "80fd5d5f2ee698fdd2679a6823cda76883f8a6b9d179948c71a83df5211759dd",
+      "image_dhash": "c3809a506a50e594c6987b98ce98c61ac432cce22532330a323a64526a921b00",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0198.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0216",
+      "split": "test",
+      "group_id": "sroie:X51006556806",
+      "original_split": "test",
+      "original_index": 216,
+      "original_id": "X51006556806",
+      "image_file": "data/receipts/sroie/images/sroie-test-0216.jpg",
+      "image_sha256": "a44159ee0426881f5d68de6658fcb15004803a733ebfba532735575bc077d6d2",
+      "image_dhash": "000cc617fb203dc196b19599b213eed24b19ca59fad9fa9986999661aa61af0f",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0216.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0233",
+      "split": "test",
+      "group_id": "sroie:X51006557208",
+      "original_split": "test",
+      "original_index": 233,
+      "original_id": "X51006557208",
+      "image_file": "data/receipts/sroie/images/sroie-test-0233.jpg",
+      "image_sha256": "40b48bae799e49fa85f83207e8bcb62fc4cbab26587723535cdcf0ce00e73e8d",
+      "image_dhash": "46445aa43dc116f186919107a65aca598d99e259c0d94e99869981208b218d4d",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0233.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0260",
+      "split": "test",
+      "group_id": "sroie:X51006619863",
+      "original_split": "test",
+      "original_index": 260,
+      "original_id": "X51006619863",
+      "image_file": "data/receipts/sroie/images/sroie-test-0260.jpg",
+      "image_sha256": "91be94df1d82ee46f79923313ecef866d9cb14a989c0fd3cc36ae87342f6c551",
+      "image_dhash": "081b70bd413f3a415b415e415cc778b3631867585449592d65cd528d629d0000",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0260.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0282",
+      "split": "test",
+      "group_id": "sroie:X51006913032",
+      "original_split": "test",
+      "original_index": 282,
+      "original_id": "X51006913032",
+      "image_file": "data/receipts/sroie/images/sroie-test-0282.jpg",
+      "image_sha256": "4670256e3778dcc349d033242280b08a3fc29418cdcc6e47957a209a847770e3",
+      "image_dhash": "0000020000800e001e0018801880198019801e000e0000000400000000000000",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0282.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0305",
+      "split": "test",
+      "group_id": "sroie:X51007339121",
+      "original_split": "test",
+      "original_index": 305,
+      "original_id": "X51007339121",
+      "image_file": "data/receipts/sroie/images/sroie-test-0305.jpg",
+      "image_sha256": "f6ce6b8030e41da35c29ae0b1682e75531fe2e410a31ef9e90d9836ecd425503",
+      "image_dhash": "4e26c399f940c83ec610f318d62956392618c79c96b3c3547e4075a8e2186751",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0305.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0322",
+      "split": "test",
+      "group_id": "sroie:X51007846282",
+      "original_split": "test",
+      "original_index": 322,
+      "original_id": "X51007846282",
+      "image_file": "data/receipts/sroie/images/sroie-test-0322.jpg",
+      "image_sha256": "c715a7aecbd705736f2ff423105391ed71c51362b2e59e26fe19f4b17bd4ba56",
+      "image_dhash": "0000000009001e001c001c00112017001b001200110019000000000000000000",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0322.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0330",
+      "split": "test",
+      "group_id": "sroie:X51007846321",
+      "original_split": "test",
+      "original_index": 330,
+      "original_id": "X51007846321",
+      "image_file": "data/receipts/sroie/images/sroie-test-0330.jpg",
+      "image_sha256": "12f2dd5d2e73d955e887447ee4d4bec4bd45a1a229dca0cd4f6f1813e3760982",
+      "image_dhash": "0000020000800e8007000f002d800d800cc02d40062000000000000100000000",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0330.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-test-0354",
+      "split": "test",
+      "group_id": "sroie:X51008099090",
+      "original_split": "test",
+      "original_index": 354,
+      "original_id": "X51008099090",
+      "image_file": "data/receipts/sroie/images/sroie-test-0354.jpg",
+      "image_sha256": "ef48cec173af6fe3c2d74685df3c03384a075aa9adef1333dae796b666fbbb48",
+      "image_dhash": "06390b7d1c136d21758536cd9a4585218db1c9b160198239003923990bd90525",
+      "annotation_file": "annotations/receipts/sroie/sroie-test-0354.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0058",
+      "split": "dev",
+      "group_id": "sroie:X51005442394",
+      "original_split": "train",
+      "original_index": 58,
+      "original_id": "X51005442394",
+      "image_file": "data/receipts/sroie/images/sroie-train-0058.jpg",
+      "image_sha256": "0d1e06e66bc97f4dd58afaf5bc34b47b5b2c7d7d133ecd99ffbd62b5b0f2f800",
+      "image_dhash": "0000122008800e000e0008800990080006000700001000100000000000000000",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0058.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0134",
+      "split": "dev",
+      "group_id": "sroie:X51005705760",
+      "original_split": "train",
+      "original_index": 134,
+      "original_id": "X51005705760",
+      "image_file": "data/receipts/sroie/images/sroie-train-0134.jpg",
+      "image_sha256": "0441f983c9ac14b20da05feda4eeed968226c3c16494b2692bcb7eb613a4d553",
+      "image_dhash": "e77ffa9dda95d613901fb4c98249b249e059e0599b329532b4928912cc024e04",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0134.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0147",
+      "split": "dev",
+      "group_id": "sroie:X51005711456",
+      "original_split": "train",
+      "original_index": 147,
+      "original_id": "X51005711456",
+      "image_file": "data/receipts/sroie/images/sroie-train-0147.jpg",
+      "image_sha256": "5f05b5585825156a0de7cee3fbf595c8e8bf0be778b31320c999c6c8bfa91386",
+      "image_dhash": "00b16b617681738190c595a1d1a19129a9a1a439a25981e19431a39119917d09",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0147.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0225",
+      "split": "dev",
+      "group_id": "sroie:X51006008197",
+      "original_split": "train",
+      "original_index": 225,
+      "original_id": "X51006008197",
+      "image_file": "data/receipts/sroie/images/sroie-train-0225.jpg",
+      "image_sha256": "9e4c13fa2f8ab8954ba268d48de412993d837c1d045618539906bafb7378cee6",
+      "image_dhash": "1b375d4d12bd2d4b4dc24f87db48ac48a1949396cc3858303bb368b16ee01106",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0225.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0229",
+      "split": "dev",
+      "group_id": "sroie:X51006311778",
+      "original_split": "train",
+      "original_index": 229,
+      "original_id": "X51006311778",
+      "image_file": "data/receipts/sroie/images/sroie-train-0229.jpg",
+      "image_sha256": "5964da78a3352a04e925a9c6a09116105b9ec733fe020b45558e20862b9eb1f9",
+      "image_dhash": "214b2603272334433c432583204323130d13800398032903309b209b0903042b",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0229.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0248",
+      "split": "dev",
+      "group_id": "sroie:X51006349086",
+      "original_split": "train",
+      "original_index": 248,
+      "original_id": "X51006349086",
+      "image_file": "data/receipts/sroie/images/sroie-train-0248.jpg",
+      "image_sha256": "b6c2b3a2ec6351586177e68b8ea1175e6bd03b8d5adc5c998827c8451a111c68",
+      "image_dhash": "6d2c6f84b742d2a47e8055a032b0c888c594b736ab0a898ca11ea032da720f40",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0248.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0254",
+      "split": "dev",
+      "group_id": "sroie:X51006387847",
+      "original_split": "train",
+      "original_index": 254,
+      "original_id": "X51006387847",
+      "image_file": "data/receipts/sroie/images/sroie-train-0254.jpg",
+      "image_sha256": "ebda87c6417d50791e8943da2a8776c7a3540f95285aac23e03c14231e767e58",
+      "image_dhash": "48204074d4a8dc92bc8c98d8e1c8e3c8e044813c813ca0cc96cc946cc480df04",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0254.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0295",
+      "split": "dev",
+      "group_id": "sroie:X51006414671",
+      "original_split": "train",
+      "original_index": 295,
+      "original_id": "X51006414671",
+      "image_file": "data/receipts/sroie/images/sroie-train-0295.jpg",
+      "image_sha256": "c32278524ea1b1c5d06faa8ebbb773c166eef9c5381857abc7c7b8eae01b376a",
+      "image_dhash": "0000000000800e000e000cc00c80099009400600070000000000000000000000",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0295.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0330",
+      "split": "dev",
+      "group_id": "sroie:X51006555806",
+      "original_split": "train",
+      "original_index": 330,
+      "original_id": "X51006555806",
+      "image_file": "data/receipts/sroie/images/sroie-train-0330.jpg",
+      "image_sha256": "aa811a30a98291ed86eb34b5b1a6e88f5b40ed91c144c21e94c71e1faec36598",
+      "image_dhash": "c775de253dc117b18599b101aed349190f199ad9d0d9de99069996618aa50e43",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0330.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0378",
+      "split": "dev",
+      "group_id": "sroie:X51006619342",
+      "original_split": "train",
+      "original_index": 378,
+      "original_id": "X51006619342",
+      "image_file": "data/receipts/sroie/images/sroie-train-0378.jpg",
+      "image_sha256": "cb75511b8b7ec1fc47cb88865dc51d73db2405eb5fcdca5d4323eaef096234ef",
+      "image_dhash": "086f69e700e3732173313721c236c2754391d60ac41fe891c2373ac31aa70227",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0378.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0446",
+      "split": "dev",
+      "group_id": "sroie:X51007103675",
+      "original_split": "train",
+      "original_index": 446,
+      "original_id": "X51007103675",
+      "image_file": "data/receipts/sroie/images/sroie-train-0446.jpg",
+      "image_sha256": "30bf225a13ea2310fbab7ba574345668bb26f75298da6c1d48b3550107df7d7f",
+      "image_dhash": "f888d2d89584f541ea336d04a4b6a4a0a1a893a48c188c98d93499347a819b60",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0446.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0502",
+      "split": "dev",
+      "group_id": "sroie:X51007339165",
+      "original_split": "train",
+      "original_index": 502,
+      "original_id": "X51007339165",
+      "image_file": "data/receipts/sroie/images/sroie-train-0502.jpg",
+      "image_sha256": "66e53cc5c1ca9a394d34948d48458bad7750d5fd2d9950bd1386a563cf20224a",
+      "image_dhash": "3f08f999e920cc36d334f3b8f21806398619c79c9802ca94f7407ca8e298e71d",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0502.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0515",
+      "split": "dev",
+      "group_id": "sroie:X51007339658",
+      "original_split": "train",
+      "original_index": 515,
+      "original_id": "X51007339658",
+      "image_file": "data/receipts/sroie/images/sroie-train-0515.jpg",
+      "image_sha256": "96cf4aaa24954c63d1354d51cc7bf3ed39b8116d19c9881ebd6da05a6941c7c9",
+      "image_dhash": "4ed5f4b4cf01d715d14d8c8d9249930dc794c334970cc30cd314d704d664d83c",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0515.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0583",
+      "split": "dev",
+      "group_id": "sroie:X51008123446",
+      "original_split": "train",
+      "original_index": 583,
+      "original_id": "X51008123446",
+      "image_file": "data/receipts/sroie/images/sroie-train-0583.jpg",
+      "image_sha256": "824e813f2c5cc06e006114fb0ef9c0c11ce9bfaa9858f219d59a70ce8f160924",
+      "image_dhash": "0740d370d448d400d520e880d324c390e9103ab01939d978c604c17807008800",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0583.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    },
+    {
+      "id": "sroie-train-0618",
+      "split": "dev",
+      "group_id": "sroie:X51008164991",
+      "original_split": "train",
+      "original_index": 618,
+      "original_id": "X51008164991",
+      "image_file": "data/receipts/sroie/images/sroie-train-0618.jpg",
+      "image_sha256": "a07fbf0d00c406ad2394cbe84e826c57e1975c7f3fa21272fa6cabd9feca6f4f",
+      "image_dhash": "804100002e15df0cda657cc1ce41d435d2e1e4f1dc29d13cced9c9cddccc2e0f",
+      "annotation_file": "annotations/receipts/sroie/sroie-train-0618.json",
+      "layers": [
+        "fields",
+        "segments",
+        "text"
+      ],
+      "flags": []
+    }
+  ]
+}

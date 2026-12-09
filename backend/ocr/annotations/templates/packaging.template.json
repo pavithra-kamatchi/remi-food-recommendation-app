@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.2",
+  "id": "self-p-0001",
+  "kind": "packaging",
+  "track": "packaging",
+  "split": null,
+  "group_id": "product-0001",
+  "source": {
+    "dataset": "self",
+    "name": "Remmi team collection",
+    "url": null,
+    "revision": null,
+    "original_split": null,
+    "original_index": null,
+    "original_id": "IMG_0000.jpg",
+    "license": "team-internal",
+    "license_url": null,
+    "attribution": "Remmi team"
+  },
+  "image": {
+    "file": "data/packaging/self/images/self-p-0001.jpg",
+    "sha256": null,
+    "width": null,
+    "height": null,
+    "format": null
+  },
+  "meta": {
+    "product": "plain greek yogurt 32oz",
+    "packaging": "carton",
+    "print_method": "inkjet",
+    "collected_by": "AB",
+    "photo_conditions": "kitchen light, slight glare"
+  },
+  "flags": [],
+  "layers": {
+    "dates": {
+      "coverage": "complete",
+      "data": [
+        {
+          "id": "d0",
+          "polygon": null,
+          "text": "BEST BY JUN 12 2027",
+          "date": "2027-06-12",
+          "type": "best_by",
+          "is_expiration": true,
+          "legible": true
+        },
+        {
+          "id": "d1",
+          "polygon": null,
+          "text": "PKD 03/14/27",
+          "date": "2027-03-14",
+          "type": "packed_on",
+          "is_expiration": false,
+          "legible": true
+        }
+      ]
+    },
+    "text": null,
+    "segments": null
+  }
+}
