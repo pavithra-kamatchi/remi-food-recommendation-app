@@ -48,36 +48,41 @@ struct ContentView: View {
     }
 
     private var mainContent: some View {
-        ZStack(alignment: .bottom) {
+        ZStack {
             Palette.page.ignoresSafeArea()
 
-            ScrollView {
-                page
-                    .padding(.top, 42)
-                    .padding(.horizontal, 22)
-                    .padding(.bottom, BottomNav.height + 30)
-                    .enterAnimation()
+            TabView(selection: $state.tab) {
+                ForEach(AppTab.allCases) { tab in
+                    ScrollView {
+                        page(for: tab)
+                            .padding(.top, 42)
+                            .padding(.horizontal, 22)
+                            .padding(.bottom, 30)
+                            .enterAnimation()
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                    .tag(tab)
+                    .tabItem {
+                        Label(tab.title, systemImage: tabSymbol(tab, selected: state.tab == tab))
+                    }
+                }
             }
-            .scrollDismissesKeyboard(.interactively)
-            // A fresh page (and scroll position) for each tab, as in the prototype.
-            .id(state.tab)
+            .tint(Palette.forest)
+            .toolbarBackground(Palette.page, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
+            .ignoresSafeArea(.keyboard)
 
             if let removed = state.recentlyRemoved {
-                UndoBanner(itemName: removed.item.name, onUndo: state.undoRemove)
-                    .padding(.horizontal, 22)
-                    .padding(.bottom, BottomNav.height + 10)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .id(removed.item.id)
+                VStack {
+                    Spacer()
+                    UndoBanner(itemName: removed.item.name, onUndo: state.undoRemove)
+                        .padding(.horizontal, 22)
+                        .padding(.bottom, 68)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .id(removed.item.id)
+                }
+                .allowsHitTesting(true)
             }
-
-            // Pinned to the bottom edge of the screen, home-indicator strip
-            // included, so every part of the bar is inside its own bounds and
-            // receives taps.
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                BottomNav()
-            }
-            .ignoresSafeArea(edges: .bottom)
 
             if let recipe = state.selectedRecipe {
                 RecipeModalView(recipe: recipe)
@@ -86,19 +91,27 @@ struct ContentView: View {
                     .zIndex(1)
             }
         }
-        // Keep the tab bar in place when the keyboard appears.
-        .ignoresSafeArea(.keyboard)
         .animation(.easeOut(duration: 0.22), value: state.recentlyRemoved?.item.id)
     }
 
     @ViewBuilder
-    private var page: some View {
-        switch state.tab {
+    private func page(for tab: AppTab) -> some View {
+        switch tab {
         case .home: HomeView()
         case .kitchen: KitchenView()
         case .recipes: RecipesView()
         case .grocery: GroceryView()
         case .profile: ProfileView()
+        }
+    }
+
+    private func tabSymbol(_ tab: AppTab, selected: Bool) -> String {
+        switch tab {
+        case .home: selected ? "house.fill" : "house"
+        case .kitchen: selected ? "square.grid.2x2.fill" : "square.grid.2x2"
+        case .recipes: selected ? "book.closed.fill" : "book.closed"
+        case .grocery: selected ? "cart.fill" : "cart"
+        case .profile: selected ? "person.crop.circle.fill" : "person.crop.circle"
         }
     }
 

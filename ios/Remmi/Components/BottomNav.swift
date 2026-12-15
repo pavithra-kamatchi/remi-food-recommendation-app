@@ -9,7 +9,7 @@ struct BottomNav: View {
     private static let selectedColor = Color(hex: 0x2F7048)
     private static let idleColor = Color(hex: 0x969E97)
 
-    @EnvironmentObject private var state: AppState
+    @Binding var selection: AppTab
 
     /// The home-indicator strip at the bottom of the screen. Read from the
     /// window rather than the layout, so the keyboard never changes it.
@@ -21,13 +21,25 @@ struct BottomNav: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(AppTab.allCases) { tab in
-                let selected = state.tab == tab
+                let selected = selection == tab
                 Button {
-                    state.select(tab)
+                    selection = tab
                 } label: {
                     VStack(spacing: 6) {
-                        Icon(tab.icon, size: 24)
-                        Text(tab.title).dmSans(10, weight: 600)
+                        Image(systemName: symbol(for: tab, selected: selected))
+                            .font(.system(size: 24, weight: selected ? .semibold : .regular))
+                            .frame(width: 28, height: 26)
+                            .foregroundStyle(selected ? BottomNav.selectedColor : BottomNav.idleColor)
+                        Text(tab.title)
+                            .dmSans(10, weight: selected ? 700 : 600)
+                            .foregroundStyle(selected ? BottomNav.selectedColor : BottomNav.idleColor)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background {
+                        if selected {
+                            Capsule().fill(Palette.mintFill.opacity(0.8))
+                        }
                     }
                     // Centred in the whole bar, home-indicator strip included.
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -38,10 +50,10 @@ struct BottomNav: View {
                                 .frame(width: 24, height: 3)
                         }
                     }
-                    .foregroundStyle(selected ? BottomNav.selectedColor : BottomNav.idleColor)
                 }
                 .buttonStyle(.flat)
                 .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityLabel(tab.title)
             }
         }
         .padding(.horizontal, 18)
@@ -61,6 +73,19 @@ struct BottomNav: View {
             Rectangle()
                 .fill(Color(red: 218 / 255, green: 218 / 255, blue: 210 / 255, opacity: 0.9))
                 .frame(height: 1)
+        }
+        .animation(.easeInOut(duration: 0.18), value: selection)
+    }
+
+    /// Use distinct filled and outline SF Symbols so selection is visible even
+    /// if a custom path icon ignores inherited SwiftUI foreground styling.
+    private func symbol(for tab: AppTab, selected: Bool) -> String {
+        switch tab {
+        case .home: selected ? "house.fill" : "house"
+        case .kitchen: selected ? "square.grid.2x2.fill" : "square.grid.2x2"
+        case .recipes: selected ? "book.closed.fill" : "book.closed"
+        case .grocery: selected ? "cart.fill" : "cart"
+        case .profile: selected ? "person.crop.circle.fill" : "person.crop.circle"
         }
     }
 }
