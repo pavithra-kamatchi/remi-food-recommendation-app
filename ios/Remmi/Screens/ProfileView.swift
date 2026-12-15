@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ProfileView: View {
+    @EnvironmentObject private var state: AppState
     private let profile = MockData.profile
 
     var body: some View {
@@ -11,6 +12,8 @@ struct ProfileView: View {
                 .padding(.top, 13)
                 .padding(.bottom, 30)
             settings
+            communitySection
+                .padding(.top, 24)
         }
     }
 
@@ -36,20 +39,35 @@ struct ProfileView: View {
 
     private var impactCard: some View {
         HStack(spacing: 0) {
-            ForEach(profile.stats) { stat in
-                VStack(spacing: 0) {
-                    Text(stat.value).manrope(17, weight: 700, color: Color(hex: 0x36533F))
-                    Text(stat.label)
-                        .dmSans(8, color: Color(hex: 0x7C887E))
-                        .padding(.top, 2)
-                }
-                .frame(maxWidth: .infinity)
-                .overlay(alignment: .trailing) {
-                    if stat.id != profile.stats.last?.id {
-                        Rectangle().fill(Color(hex: 0xCCD9CA)).frame(width: 1)
-                    }
-                }
+            VStack(spacing: 0) {
+                Text("\(state.items.count)").manrope(17, weight: 700, color: Color(hex: 0x36533F))
+                Text("items tracked")
+                    .dmSans(8, color: Color(hex: 0x7C887E))
+                    .padding(.top, 2)
             }
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .trailing) {
+                Rectangle().fill(Color(hex: 0xCCD9CA)).frame(width: 1)
+            }
+
+            VStack(spacing: 0) {
+                Text("\(state.cookedRecipes.count)").manrope(17, weight: 700, color: Color(hex: 0x36533F))
+                Text("meals made")
+                    .dmSans(8, color: Color(hex: 0x7C887E))
+                    .padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .trailing) {
+                Rectangle().fill(Color(hex: 0xCCD9CA)).frame(width: 1)
+            }
+
+            VStack(spacing: 0) {
+                Text("\(state.useSoon.count)").manrope(17, weight: 700, color: Color(hex: 0x36533F))
+                Text("expiring soon")
+                    .dmSans(8, color: Color(hex: 0x7C887E))
+                    .padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity)
         }
         .padding(.vertical, 16)
         .padding(.horizontal, 5)
@@ -59,21 +77,81 @@ struct ProfileView: View {
     private var settings: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionLabel("PREFERENCES", bottomSpacing: 9)
-            ForEach(profile.preferences, id: \.self) { label in
-                // These rows are placeholders in the design and have no destination yet.
-                Button {} label: {
-                    VStack(spacing: 0) {
-                        HStack(spacing: 0) {
-                            Text(label).dmSans(12, weight: 600, color: Color(hex: 0x303A32))
-                            Spacer(minLength: 0)
-                            Icon(.chevron, size: 17).foregroundStyle(Color(hex: 0x9BA29C))
-                        }
-                        .padding(.horizontal, 3)
-                        .frame(height: 54)
-                        Rectangle().fill(Color(hex: 0xE5E3DC)).frame(height: 1)
+
+            // Diet & allergies - opens the preferences editor
+            preferenceRow("Diet & allergies", detail: preferenceSummary) {
+                state.present(.preferences)
+            }
+
+            // Cooking ability display
+            preferenceRow("Cooking ability", detail: state.userPreferences.cookingAbility) {
+                state.present(.preferences)
+            }
+
+            // Fitness goal display
+            preferenceRow("Fitness goal", detail: state.userPreferences.fitnessGoal) {
+                state.present(.preferences)
+            }
+        }
+    }
+
+    private var preferenceSummary: String {
+        if state.userPreferences.dietaryRestrictions.isEmpty {
+            return "None set"
+        }
+        return state.userPreferences.dietaryRestrictions.joined(separator: ", ")
+    }
+
+    private func preferenceRow(_ label: String, detail: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(label).dmSans(12, weight: 600, color: Color(hex: 0x303A32))
+                        Text(detail)
+                            .dmSans(9, color: Color(hex: 0x899089))
+                            .lineLimit(1)
                     }
+                    Spacer(minLength: 0)
+                    Icon(.chevron, size: 17).foregroundStyle(Color(hex: 0x9BA29C))
                 }
-                .buttonStyle(.flat)
+                .padding(.horizontal, 3)
+                .frame(height: 54)
+                Rectangle().fill(Color(hex: 0xE5E3DC)).frame(height: 1)
+            }
+        }
+        .buttonStyle(.flat)
+    }
+
+    private var communitySection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionLabel("COMMUNITY", bottomSpacing: 9)
+
+            Button {
+                state.present(.addRecipe)
+            } label: {
+                HStack(spacing: 10) {
+                    Icon(.plus, size: 18)
+                        .foregroundStyle(Color(hex: 0x48654F))
+                        .frame(width: 38, height: 38)
+                        .background(RoundedRectangle(cornerRadius: 11).fill(Palette.mintFill))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Share a recipe").dmSans(12, weight: 700)
+                        Text("Help other students discover new meals")
+                            .dmSans(9, color: Color(hex: 0x899089))
+                    }
+                    Spacer(minLength: 0)
+                    Icon(.chevron, size: 17).foregroundStyle(Color(hex: 0x9BA29C))
+                }
+                .padding(13)
+                .card(radius: 17, fill: Palette.cardFill, border: Palette.cardBorder)
+            }
+            .buttonStyle(.flat)
+
+            if !state.communityRecipes.isEmpty {
+                Text("\(state.communityRecipes.count) recipe\(state.communityRecipes.count == 1 ? "" : "s") shared")
+                    .dmSans(9, color: Color(hex: 0x477052))
+                    .padding(.top, 10)
             }
         }
     }
