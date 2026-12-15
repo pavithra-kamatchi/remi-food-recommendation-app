@@ -1,0 +1,31 @@
+# Direct dependencies of the OCR component.
+#
+# Edit this file to add, remove or loosen a dependency, then regenerate the
+# fully pinned lock file (see backend/README.md, "Updating dependencies"):
+#   pip install -r ocr/requirements.in && pip freeze > ocr/requirements.txt
+#
+# Lower bounds are the versions this environment was set up and verified with.
+# Upper bounds stop a future major release from installing silently.
+
+# Deep learning runtime used by EasyOCR (CPU, Apple Silicon MPS, or CUDA).
+torch>=2.15,<3
+torchvision>=0.29,<1
+
+# OCR engine (CRAFT text detector + CRNN recognizer). Pinned exactly: 1.7.2 is
+# the latest release and it is old, so any update must be re-verified.
+easyocr==1.7.2
+
+# Image processing. "headless" = no GUI dependencies, and it is the build
+# EasyOCR itself requires, so only one cv2 package is ever installed.
+opencv-python-headless>=5.1,<6
+
+numpy>=2.5,<3
+pillow>=13,<14
+
+# Dataset preparation only: reads the original images and annotations from the
+# Parquet files SROIE and CORD are distributed as on Hugging Face (the HF
+# viewer only serves re-compressed copies of the images). No dependencies.
+pyarrow>=26,<27
+
+# Testing.
+pytest>=9.2,<10

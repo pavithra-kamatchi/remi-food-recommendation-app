@@ -1,0 +1,199 @@
+import Foundation
+
+/// The five destinations in the bottom navigation bar.
+enum AppTab: String, CaseIterable, Identifiable {
+    case home, kitchen, recipes, grocery, profile
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .home: "Home"
+        case .kitchen: "Kitchen"
+        case .recipes: "Recipes"
+        case .grocery: "Grocery"
+        case .profile: "Profile"
+        }
+    }
+
+    var icon: IconName {
+        switch self {
+        case .home: .home
+        case .kitchen: .kitchen
+        case .recipes: .recipes
+        case .grocery: .grocery
+        case .profile: .user
+        }
+    }
+}
+
+enum StorageLocation: String, CaseIterable, Identifiable {
+    case fridge = "Fridge"
+    case pantry = "Pantry"
+    case freezer = "Freezer"
+
+    var id: String { rawValue }
+}
+
+/// The storage filter chips on the Kitchen screen.
+enum LocationFilter: String, CaseIterable, Identifiable {
+    case all = "All"
+    case fridge = "Fridge"
+    case pantry = "Pantry"
+    case freezer = "Freezer"
+
+    var id: String { rawValue }
+
+    func matches(_ location: StorageLocation) -> Bool {
+        self == .all || rawValue == location.rawValue
+    }
+}
+
+/// Bottom sheets presented over the main screens.
+enum ActiveSheet: Equatable {
+    case scan, add, item
+}
+
+enum ScanType: Equatable {
+    case receipt, fridge
+}
+
+enum RecipeStep: Equatable {
+    case detail, instructions
+}
+
+struct KitchenItem: Identifiable, Equatable {
+    let id: Int
+    var name: String
+    var quantity: String
+    var location: StorageLocation
+    var daysLeft: Int
+    var added: String
+}
+
+struct Ingredient: Hashable {
+    let name: String
+    let available: Bool
+}
+
+/// Colour family used for a recipe's artwork tiles.
+enum RecipeTone {
+    case sage, oat, clay
+}
+
+struct Recipe: Identifiable, Equatable {
+    var id: String { name }
+    let name: String
+    let meta: String
+    let cuisine: String
+    let minutes: Int
+    let ability: String
+    let budget: String
+    let dietary: [String]
+    let match: Int
+    let total: Int
+    let tone: RecipeTone
+    let ingredients: [Ingredient]
+    let sharedBy: String
+    let quote: String
+    let cooked: Int
+    let instructions: [String]
+
+    var hasMissingIngredients: Bool { ingredients.contains { !$0.available } }
+}
+
+struct GroceryItem: Identifiable, Equatable {
+    let id: Int
+    var name: String
+    var source: String
+    var checked: Bool
+}
+
+enum RecipeFilterKind: String, Identifiable {
+    case time, ability, budget, dietary
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .time: "Cooking time"
+        case .ability: "Cooking ability"
+        case .budget: "Budget"
+        case .dietary: "Dietary restrictions"
+        }
+    }
+
+    var options: [String] {
+        switch self {
+        case .time: ["Any time", "Under 15 min", "20 min", "25 minutes", "30 min", "45 min", "1 hour", "Over 1 hour"]
+        case .ability: ["Any", "Easy", "Medium", "Hard"]
+        case .budget: ["Any", "Under $5", "$5–$10", "$10–$15", "Over $15"]
+        case .dietary: ["None", "Vegetarian", "Vegan", "Halal", "Gluten-free", "Dairy-free", "No nuts"]
+        }
+    }
+}
+
+struct RecipeFilters: Equatable {
+    var time = "Any time"
+    var ability = "Any"
+    var budget = "Any"
+    var dietary: [String] = []
+
+    func value(for kind: RecipeFilterKind) -> String {
+        switch kind {
+        case .time: time
+        case .ability: ability
+        case .budget: budget
+        case .dietary: dietary.isEmpty ? "None" : "\(dietary.count) selected"
+        }
+    }
+}
+
+struct CheckIn: Equatable {
+    static let effortOptions = ["Low effort", "Medium effort", "Any effort"]
+    static let timeOptions = ["15 minutes", "20 minutes", "30 minutes"]
+
+    var effort = "Low effort"
+    var time = "20 minutes"
+}
+
+/// Draft state for the "Add an item" sheet.
+struct ItemForm: Equatable {
+    static let expiryOptions: [(days: Int, label: String)] = [(3, "3 days"), (7, "1 week"), (14, "2 weeks"), (30, "1 month")]
+
+    var name = ""
+    var quantity = ""
+    var location: StorageLocation = .fridge
+    var daysLeft = 7
+}
+
+/// A single ingredient returned by a (mock) receipt or fridge scan.
+struct ScanResult: Hashable {
+    let name: String
+    let quantity: String
+    let location: StorageLocation
+    let daysLeft: Int
+}
+
+struct CommunityPost: Identifiable {
+    var id: String { title }
+    let title: String
+    let imageName: String
+    let imageDescription: String
+    let attribution: String
+}
+
+struct ProfileStat: Identifiable {
+    var id: String { label }
+    let value: String
+    let label: String
+}
+
+struct UserProfile {
+    let firstName: String
+    let fullName: String
+    let initials: String
+    let plan: String
+    let stats: [ProfileStat]
+    let preferences: [String]
+}

@@ -1,0 +1,411 @@
+{
+  "dataset": "uniquedata",
+  "schema_version": "0.2",
+  "track": "grocery",
+  "source": {
+    "name": "UniqueData/ocr-receipts-text-detection",
+    "url": "https://huggingface.co/datasets/UniqueData/ocr-receipts-text-detection",
+    "revision": "35eeaa826807201e828ba3705fe4a6469761b9cd",
+    "files": {
+      "images": "data/images.tar.gz",
+      "annotations": "data/annotations.xml"
+    },
+    "rows_per_source_split": {
+      "train": 20
+    },
+    "license": "CC-BY-NC-ND-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "attribution": "UniqueData / TrainingData.pro, 'OCR Receipts Text Detection' sample, https://huggingface.co/datasets/UniqueData/ocr-receipts-text-detection. Format conversion only; converted annotations are not redistributed."
+  },
+  "selection": {
+    "method": "all usable images; curated exclusions; byte-identical duplicates dropped; groups by near-identical pixels/same content; per-chain 60/40 dev/test by uniquedata.assign_splits",
+    "test_fraction": 0.4
+  },
+  "excluded": [
+    {
+      "original_index": 6,
+      "original_id": "images/6.JPG",
+      "reason": "not a grocery receipt: creperie in Jakarta priced in rupiah; 'TrainingData.pro' watermark across the text"
+    },
+    {
+      "original_index": 16,
+      "original_id": "images/16.jpg",
+      "reason": "byte-identical duplicate of uniquedata-07; its source annotation is kept in uniquedata-07.original.duplicate_cvat_images"
+    }
+  ],
+  "notes": [
+    "CC BY-NC-ND 4.0 and the repository is public: images and converted annotations are git-ignored; only this manifest is committed.",
+    "The source has a single 'train' split; dev/test is our own, grouped by physical receipt.",
+    "Some files have the wrong extension (stored here under their real format; see flags)."
+  ],
+  "samples": [
+    {
+      "id": "uniquedata-00",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-00",
+      "original_split": "train",
+      "original_index": 0,
+      "original_id": "images/0.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-00.webp",
+      "image_sha256": "f0223ea9bc8fae2d89e54e9587a8f00d22eea75cc2e59137a26ac3dba210615e",
+      "image_dhash": "807f03037d8058a05b8043103640230c234c41c9e348e0409a8005011019091f",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-00.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": [
+        "file_extension_mismatch"
+      ]
+    },
+    {
+      "id": "uniquedata-01",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-01",
+      "original_split": "train",
+      "original_index": 1,
+      "original_id": "images/1.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-01.jpg",
+      "image_sha256": "ccfa2d70de2e66514fe63e20f939ed7379557d42bfbdb31e3b58336743cb3839",
+      "image_dhash": "8119925d924d9d0c990d9c6d842c886c006c882d442d48bd433642e64f8d0f3f",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-01.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-02",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-02",
+      "original_split": "train",
+      "original_index": 2,
+      "original_id": "images/2.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-02.jpg",
+      "image_sha256": "d243307bdce5a03b43e2c9baead1cd6b100587477ac7ae566f7bd73a218a07ca",
+      "image_dhash": "23f62d162e1e3e9673362b2633a6364664672c162c8624b22306170616060b06",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-02.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-03",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-03",
+      "original_split": "train",
+      "original_index": 3,
+      "original_id": "images/3.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-03.jpg",
+      "image_sha256": "c993dbad9663409e40905977bb249127e23aa9e0e234e1a5e65189299b587b4e",
+      "image_dhash": "0ffe6f9bef9beb5bea5bee5bef5be65bd25bd65acf5ace58d99bce5ac67ae1fe",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-03.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-04",
+      "split": "test",
+      "group_id": "uniquedata:uniquedata-04",
+      "original_split": "train",
+      "original_index": 4,
+      "original_id": "images/4.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-04.jpg",
+      "image_sha256": "3e2e924fe0f8e5d57dbedd2beb73bea342e4cc951c7a62fe54c87e4b6e1bb6a2",
+      "image_dhash": "18961d961fc63a463d360fb63306332636c63c963d8633863c862d8637161f36",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-04.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-05",
+      "split": "test",
+      "group_id": "uniquedata:uniquedata-05",
+      "original_split": "train",
+      "original_index": 5,
+      "original_id": "images/5.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-05.jpg",
+      "image_sha256": "4c3ded66972e998f03e48e84ca9e7ffea444805420cc8f1ef6a2e2b030c71446",
+      "image_dhash": "18f33c6b3dcb2cdb28b32c332d9f249b2c9d21fd295b3ffb24b33a513e452e0d",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-05.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-07",
+      "split": "test",
+      "group_id": "uniquedata:uniquedata-07",
+      "original_split": "train",
+      "original_index": 7,
+      "original_id": "images/7.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-07.jpg",
+      "image_sha256": "ed765e9755ba515db62b98270508e960056fecd15b8b0ea4082be5cb7d8c4057",
+      "image_dhash": "0c6194319a291ee9174d15cd05c97393723177073dc034dc2ce827902690ac3f",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-07.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": [
+        "has_duplicate_annotation"
+      ]
+    },
+    {
+      "id": "uniquedata-08",
+      "split": "test",
+      "group_id": "uniquedata:uniquedata-08",
+      "original_split": "train",
+      "original_index": 8,
+      "original_id": "images/8.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-08.png",
+      "image_sha256": "c9e27f5a9ad88e1c39f9a835ee8b1174edaea292413744b6d0211a3c6c39f2a1",
+      "image_dhash": "4026364730865a96773277327532153278d33ad37bfb735b5e033f837f493e8b",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-08.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": [
+        "file_extension_mismatch"
+      ]
+    },
+    {
+      "id": "uniquedata-09",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-09",
+      "original_split": "train",
+      "original_index": 9,
+      "original_id": "images/9.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-09.jpg",
+      "image_sha256": "456aa173f50d8e75cb29750f4976e349827c5349ed7ccd657e83e81ab6be5322",
+      "image_dhash": "83e04cdc460d438d486d482d4b2d0f2d972d932693361b363b362a362c360026",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-09.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-10",
+      "split": "test",
+      "group_id": "uniquedata:uniquedata-10",
+      "original_split": "train",
+      "original_index": 10,
+      "original_id": "images/10.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-10.jpg",
+      "image_sha256": "fd80c99fe61d125d8e58a7d7d27af5a64e4061d1de7ba4674d74c9eaa4065b4a",
+      "image_dhash": "d0f8603a047c086c086e846f826f0a640a6c0a6c08660e6e0f66086e0ffa25da",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-10.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-11",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-11",
+      "original_split": "train",
+      "original_index": 11,
+      "original_id": "images/11.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-11.jpg",
+      "image_sha256": "3ec3e424557b87c5cfa335382b7e05400fe02894f535b8e7c67c79a03b0602e1",
+      "image_dhash": "ee4ccb1ccf0dce8c8e0d8fad8f9d9e3d0db60f1727763b963a9624562bf62336",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-11.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-12",
+      "split": "test",
+      "group_id": "uniquedata:uniquedata-12",
+      "original_split": "train",
+      "original_index": 12,
+      "original_id": "images/12.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-12.jpg",
+      "image_sha256": "cd7ea7f598dadb200559c81882ba2ae871da1e8363db8a0560c64c25b5117786",
+      "image_dhash": "00f700df267f3dc33dc326171e2f13630f2b308f30375d0f78533d0764993873",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-12.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-13",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-13",
+      "original_split": "train",
+      "original_index": 13,
+      "original_id": "images/13.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-13.jpg",
+      "image_sha256": "6d7afadf88969f42576e210c2cdc71e1e2560d8a1da5b25cb652e0f1f8ca1e66",
+      "image_dhash": "86fc00d808080d0806980e2e4b5c4a584a580a984e98499b0c9e681b4e5bce5b",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-13.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-14",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-14",
+      "original_split": "train",
+      "original_index": 14,
+      "original_id": "images/14.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-14.webp",
+      "image_sha256": "45670922010139525a455f30ab523d22fc9bd59270546965f05f12d049bbb455",
+      "image_dhash": "5218341832dcb41c369c161c355c535c731c751db21ef72d368b131b931b729f",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-14.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": [
+        "file_extension_mismatch"
+      ]
+    },
+    {
+      "id": "uniquedata-15",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-15",
+      "original_split": "train",
+      "original_index": 15,
+      "original_id": "images/15.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-15.jpg",
+      "image_sha256": "bdce92c0d73198f6f53f77edc0f288af724155d672690b75f0a2ab0762ec7fc8",
+      "image_dhash": "62c926cc26e6a4e3a6b4a720a5732a716638e53c269c64b6c6ec0728272365b3",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-15.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-17",
+      "split": "test",
+      "group_id": "uniquedata:uniquedata-17",
+      "original_split": "train",
+      "original_index": 17,
+      "original_id": "images/17.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-17.jpg",
+      "image_sha256": "eb5b5771b1631bf00fde0b1f494c49b61c4bd0174a2abc2aa7fd640007330676",
+      "image_dhash": "01ff0cde0e770c0706878f0f8d2d0d2c0d290b2b0f030c83033b0b2b08ff07f2",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-17.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-18",
+      "split": "dev",
+      "group_id": "uniquedata:uniquedata-18",
+      "original_split": "train",
+      "original_index": 18,
+      "original_id": "images/18.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-18.jpg",
+      "image_sha256": "4ab92341f2377309a9d4948b5d80541631fcbaa44269cc7a9169f5402921bdd8",
+      "image_dhash": "81fa80dcce1ccb1c0b5c0a5c0b5c4b5c4f5c4b1c489c0a1c8b9c481cc0e43e00",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-18.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    },
+    {
+      "id": "uniquedata-19",
+      "split": "test",
+      "group_id": "uniquedata:uniquedata-19",
+      "original_split": "train",
+      "original_index": 19,
+      "original_id": "images/19.jpg",
+      "image_file": "data/receipts/uniquedata/images/uniquedata-19.jpg",
+      "image_sha256": "e2e086940a61ea9b1d766e5ca960fda180d7f19fb303b6c76c94fed197f21c89",
+      "image_dhash": "33012240382020d1228da68dc60c4b2f4d274d234b034b87d88384c78107419b",
+      "annotation_file": "annotations/receipts/uniquedata/uniquedata-19.json",
+      "layers": [
+        "fields",
+        "items",
+        "regions",
+        "rows",
+        "segments"
+      ],
+      "flags": []
+    }
+  ]
+}

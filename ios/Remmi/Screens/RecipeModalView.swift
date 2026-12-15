@@ -1,0 +1,216 @@
+import SwiftUI
+
+/// `.recipe-modal`: full-screen recipe page with a sticky back bar,
+/// switching between the recipe detail and its instructions.
+struct RecipeModalView: View {
+    @EnvironmentObject private var state: AppState
+    let recipe: Recipe
+
+    private var navHeight: CGFloat { state.recipeStep == .detail ? 78 : 84 }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Palette.page.ignoresSafeArea()
+
+            ScrollView {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: navHeight)
+                    switch state.recipeStep {
+                    case .detail: RecipeDetailContent(recipe: recipe)
+                    case .instructions: RecipeInstructionsContent(recipe: recipe)
+                    }
+                }
+                .padding(.bottom, 30)
+            }
+            // Start each step at the top.
+            .id(state.recipeStep)
+
+            navBar
+        }
+    }
+
+    private var navBar: some View {
+        let isDetail = state.recipeStep == .detail
+        return HStack(spacing: 0) {
+            Button {
+                if isDetail {
+                    state.closeRecipe()
+                } else {
+                    state.recipeStep = .detail
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Icon(.back, size: 21)
+                    Text(isDetail ? "Recipe" : "Recipe instructions").manrope(15, weight: 700)
+                }
+                .foregroundStyle(Color(hex: 0x273129))
+                .padding(.vertical, 6)
+            }
+            .buttonStyle(.flat)
+            Spacer(minLength: 0)
+        }
+        .padding(.top, 25)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 10)
+        .frame(height: navHeight)
+        .background {
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                Palette.page.opacity(0.94)
+            }
+            .ignoresSafeArea(edges: .top)
+        }
+    }
+}
+
+struct RecipeDetailContent: View {
+    @EnvironmentObject private var state: AppState
+    let recipe: Recipe
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Icon(.recipes, size: 47)
+                .foregroundStyle(recipe.tone.heroForeground)
+                .frame(maxWidth: .infinity)
+                .frame(height: 135)
+                .background(recipe.tone.heroFill)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text(recipe.name).heading(25)
+                Text("\(recipe.meta) · \(recipe.cuisine)")
+                    .dmSans(10, color: Color(hex: 0x848D85))
+                    .padding(.top, 4)
+                    .padding(.bottom, 15)
+                studentNote
+                Text("You already have \(recipe.match) of \(recipe.total) ingredients in your kitchen.")
+                    .dmSans(9, weight: 600, color: Color(hex: 0x41664A))
+                    .padding(.vertical, 11)
+                    .padding(.horizontal, 13)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 13).fill(Color(hex: 0xE3EFE0)))
+                    .padding(.top, 12)
+                    .padding(.bottom, 16)
+                ingredients
+                actions
+            }
+            .padding(.top, 18)
+            .padding(.horizontal, 22)
+            .padding(.bottom, 25)
+        }
+    }
+
+    private var studentNote: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Shared by \(recipe.sharedBy)").strutLine(11, weight: 700)
+            Text("“\(recipe.quote)”")
+                .dmSans(10, lineHeight: 1.45, color: Color(hex: 0x465148))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 6)
+            Text("\(recipe.cooked) students cooked this").strutLine(8, color: Color(hex: 0x8A928B))
+        }
+        .padding(15)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(radius: 16, fill: Color.white.opacity(0.76), border: Color(hex: 0xE1DFD8))
+    }
+
+    private var ingredients: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text("Ingredients").heading(17)
+                Spacer(minLength: 0)
+                Text("\(recipe.total) items").dmSans(9, color: Color(hex: 0x909790))
+            }
+            .padding(.bottom, 7)
+
+            ForEach(recipe.ingredients, id: \.self) { ingredient in
+                HStack(spacing: 10) {
+                    Text(ingredient.name).dmSans(10)
+                    Spacer(minLength: 0)
+                    Group {
+                        if ingredient.available {
+                            Text("In your kitchen").dmSans(8, color: Color(hex: 0x718076))
+                        } else {
+                            Text("Missing").dmSans(8, weight: 700, color: Color(hex: 0xB3762A))
+                        }
+                    }
+                    .fixedSize()
+                }
+                .frame(minHeight: 28)
+            }
+        }
+        .padding(.bottom, 15)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        OutlineActionButton(action: { state.recipeStep = .instructions }) {
+            Text("View instructions").dmSans(11, weight: 700)
+        }
+
+        if recipe.hasMissingIngredients {
+            OutlineActionButton(confirmed: state.groceryAdded, action: {
+                if state.groceryAdded {
+                    state.viewGroceryListFromRecipe()
+                } else {
+                    state.addMissingToGroceryList()
+                }
+            }) {
+                if state.groceryAdded {
+                    Icon(.check, size: 16)
+                    Text("View grocery list").dmSans(11, weight: 700)
+                } else {
+                    Text("Add missing ingredients to grocery list").dmSans(11, weight: 700)
+                }
+            }
+            .padding(.top, 8)
+        }
+
+        let cooked = state.isCooked(recipe)
+        CookedActionButton(done: cooked, action: { state.markCooked(recipe) }) {
+            if cooked {
+                Icon(.check, size: 16)
+                Text("Marked as cooked").dmSans(11, weight: 700)
+            } else {
+                Text("I cooked this").dmSans(11, weight: 700)
+            }
+        }
+        .padding(.top, 12)
+    }
+}
+
+struct RecipeInstructionsContent: View {
+    @EnvironmentObject private var state: AppState
+    let recipe: Recipe
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionLabel(recipe.name.uppercased())
+            Text("Let’s get cooking").heading(25)
+
+            VStack(alignment: .leading, spacing: 19) {
+                ForEach(Array(recipe.instructions.enumerated()), id: \.offset) { index, step in
+                    ZStack(alignment: .topLeading) {
+                        Text(step)
+                            .dmSans(11, color: Color(hex: 0x3E4941))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.leading, 33)
+                            .frame(maxWidth: .infinity, minHeight: 28, alignment: .topLeading)
+                        Text("\(index + 1)")
+                            .dmSans(9, weight: 700, color: Color(hex: 0x315A3D))
+                            .frame(width: 24, height: 24)
+                            .background(Circle().fill(Color(hex: 0xE2ECE0)))
+                            .offset(y: -3)
+                    }
+                }
+            }
+            .padding(.top, 25)
+            .padding(.bottom, 30)
+
+            CookedActionButton(action: { state.finishCooking(recipe) }) {
+                Text("Done").dmSans(11, weight: 700)
+            }
+        }
+        .padding(.vertical, 25)
+        .padding(.horizontal, 22)
+    }
+}
