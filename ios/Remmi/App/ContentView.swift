@@ -86,6 +86,10 @@ struct ContentView: View {
             if let item = state.selectedItem {
                 ItemDetailSheet(item: item)
             }
+        case .preferences:
+            PreferencesSheet()
+        case .addRecipe:
+            AddRecipeSheet()
         case nil:
             EmptyView()
         }

@@ -125,8 +125,14 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(label: "COOK WITH WHAT YOU HAVE", title: "Tonight’s best matches")
             VStack(spacing: 8) {
-                ForEach(MockData.homeMatches) { recipe in
+                ForEach(state.topRecommendations) { recipe in
                     HomeRecipeRow(recipe: recipe) { state.openRecipe(recipe) }
+                }
+                if state.topRecommendations.isEmpty {
+                    Text("Add items to your kitchen to get personalised recommendations.")
+                        .dmSans(10, color: Color(hex: 0x899089))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 20)
                 }
             }
         }

@@ -15,6 +15,23 @@ struct RecipesView: View {
             searchField
             filters.padding(.top, 13)
             matchCount.padding(.top, 12)
+
+            // Share recipe button
+            Button {
+                state.present(.addRecipe)
+            } label: {
+                HStack(spacing: 6) {
+                    Icon(.plus, size: 16)
+                    Text("Share your recipe").dmSans(11, weight: 700)
+                }
+                .foregroundStyle(Color(hex: 0x354139))
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .card(radius: 14, fill: Color.white.opacity(0.75), border: Palette.controlBorder)
+            }
+            .buttonStyle(.flat)
+            .padding(.top, 12)
+
             VStack(alignment: .leading, spacing: 0) {
                 SectionLabel("MATCHES YOUR KITCHEN")
                 Text("Ready to cook").heading(19)
@@ -128,7 +145,7 @@ struct RecipesView: View {
         let recipes = state.filteredRecipes
         return VStack(spacing: 11) {
             ForEach(Array(recipes.enumerated()), id: \.element.id) { index, recipe in
-                LargeRecipeRow(recipe: recipe, icon: index == 1 ? .clock : .leaf) {
+                LargeRecipeRow(recipe: recipe, icon: index % 3 == 1 ? .clock : (index % 3 == 2 ? .snow : .leaf)) {
                     state.openRecipe(recipe)
                 }
             }

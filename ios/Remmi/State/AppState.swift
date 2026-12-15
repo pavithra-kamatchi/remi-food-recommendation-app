@@ -23,11 +23,34 @@ final class AppState: ObservableObject {
     @Published var checkIn = CheckIn()
     @Published var form = ItemForm()
 
+    // New: User preferences for recommendation engine
+    @Published var userPreferences = UserPreferencesData()
+    @Published var showingPreferencesEditor = false
+    @Published var editingPreferenceType: String?
+
+    // New: Community recipes
+    @Published var communityRecipes: [CommunityRecipe] = []
+    @Published var showingAddRecipe = false
+    @Published var draftCommunityRecipe = CommunityRecipe(
+        name: "", minutes: 15, ability: "Easy", cuisine: "",
+        ingredients: [], instructions: [], dietary: [], budget: "Under $5",
+        authorName: "", authorYear: "", quote: ""
+    )
+    @Published var draftIngredientText = ""
+    @Published var draftInstructionText = ""
+
+    // New: Recommendation scores (cached)
+    @Published var recommendedRecipes: [RecommendationEngine.ScoredRecipe] = []
+
     private var lastID = 1_000
 
     private func nextID() -> Int {
         lastID += 1
         return lastID
+    }
+
+    init() {
+        updateRecommendations()
     }
 
     // MARK: Derived data
@@ -40,9 +63,14 @@ final class AppState: ObservableObject {
 
     var filteredStored: [KitchenItem] { filteredItems.filter { $0.daysLeft > 3 } }
 
+    /// All recipes including community-submitted ones converted to Recipe format.
+    var allRecipes: [Recipe] {
+        MockData.recipes + communityRecipes.map { $0.toRecipe() }
+    }
+
     var filteredRecipes: [Recipe] {
         let query = recipeSearch.lowercased()
-        return MockData.recipes.filter { recipe in
+        return allRecipes.filter { recipe in
             (query.isEmpty || recipe.name.lowercased().contains(query))
                 && timeMatches(recipe.minutes)
                 && (recipeFilters.ability == "Any" || recipe.ability == recipeFilters.ability)
@@ -54,6 +82,11 @@ final class AppState: ObservableObject {
     var uncheckedGroceryCount: Int { groceryItems.filter { !$0.checked }.count }
 
     var isOverlayPresented: Bool { sheet != nil || activeRecipeFilter != nil }
+
+    /// Top recipe recommendations based on current inventory and preferences.
+    var topRecommendations: [Recipe] {
+        Array(recommendedRecipes.prefix(2).map(\.recipe))
+    }
 
     private func timeMatches(_ minutes: Int) -> Bool {
         switch recipeFilters.time {
@@ -67,6 +100,17 @@ final class AppState: ObservableObject {
     }
 
     func isCooked(_ recipe: Recipe) -> Bool { cookedRecipes.contains(recipe.name) }
+
+    // MARK: Recommendations
+
+    /// Re-runs the recommendation engine with current inventory and preferences.
+    func updateRecommendations() {
+        recommendedRecipes = RecommendationEngine.recommend(
+            recipes: allRecipes,
+            inventory: items,
+            preferences: userPreferences.toEnginePreferences()
+        )
+    }
 
     // MARK: Navigation
 
@@ -104,6 +148,7 @@ final class AppState: ObservableObject {
         guard let selectedItem else { return }
         items.removeAll { $0.id == selectedItem.id }
         sheet = nil
+        updateRecommendations()
     }
 
     func addManualItem() {
@@ -121,6 +166,7 @@ final class AppState: ObservableObject {
         form = ItemForm()
         sheet = nil
         tab = .kitchen
+        updateRecommendations()
     }
 
     func importScan() {
@@ -132,6 +178,19 @@ final class AppState: ObservableObject {
         self.scanType = nil
         sheet = nil
         tab = .kitchen
+        updateRecommendations()
+    }
+
+    /// Import results from the real OCR scanner or edited scan items.
+    func importScanResults(_ results: [ScanResult]) {
+        let scanned = results.map {
+            KitchenItem(id: nextID(), name: $0.name, quantity: $0.quantity, location: $0.location, daysLeft: $0.daysLeft, added: "Today")
+        }
+        items.append(contentsOf: scanned)
+        scanType = nil
+        sheet = nil
+        tab = .kitchen
+        updateRecommendations()
     }
 
     // MARK: Recipes
@@ -154,7 +213,35 @@ final class AppState: ObservableObject {
 
     func finishCooking(_ recipe: Recipe) {
         markCooked(recipe)
+        decrementInventory(for: recipe)
         selectedRecipe = nil
+        updateRecommendations()
+    }
+
+    /// Decrements kitchen inventory for ingredients used in a recipe.
+    /// Removes items that are fully consumed, reduces quantities for partial use.
+    private func decrementInventory(for recipe: Recipe) {
+        for ingredient in recipe.ingredients where ingredient.available {
+            let normalizedIngredient = IngredientNormalizer.normalize(ingredient.name)
+
+            if let index = items.firstIndex(where: {
+                IngredientNormalizer.normalize($0.name) == normalizedIngredient
+            }) {
+                // Parse quantity to try to decrement
+                let parsed = IngredientNormalizer.parse(ingredient.name)
+                let currentParsed = IngredientNormalizer.parse(items[index].quantity)
+
+                if let needed = parsed.quantity, let current = currentParsed.quantity, current > needed {
+                    // Reduce quantity
+                    let remaining = Int(current - needed)
+                    let unit = currentParsed.unit ?? "item"
+                    items[index].quantity = "\(remaining) \(unit)\(remaining != 1 ? "s" : "")"
+                } else {
+                    // Remove the item entirely
+                    items.remove(at: index)
+                }
+            }
+        }
     }
 
     func addMissingToGroceryList() {
@@ -235,5 +322,95 @@ final class AppState: ObservableObject {
 
     func clearCompletedGroceries() {
         groceryItems.removeAll { $0.checked }
+    }
+
+    // MARK: User Preferences
+
+    func savePreferences() {
+        showingPreferencesEditor = false
+        updateRecommendations()
+    }
+
+    func toggleDietaryRestriction(_ restriction: String) {
+        if userPreferences.dietaryRestrictions.contains(restriction) {
+            userPreferences.dietaryRestrictions.removeAll { $0 == restriction }
+        } else {
+            userPreferences.dietaryRestrictions.append(restriction)
+        }
+    }
+
+    // MARK: Community Recipes
+
+    func submitCommunityRecipe() {
+        guard !draftCommunityRecipe.name.isEmpty else { return }
+        communityRecipes.append(draftCommunityRecipe)
+        draftCommunityRecipe = CommunityRecipe(
+            name: "", minutes: 15, ability: "Easy", cuisine: "",
+            ingredients: [], instructions: [], dietary: [], budget: "Under $5",
+            authorName: "", authorYear: "", quote: ""
+        )
+        draftIngredientText = ""
+        draftInstructionText = ""
+        showingAddRecipe = false
+        updateRecommendations()
+    }
+
+    func addDraftIngredient() {
+        let text = draftIngredientText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        draftCommunityRecipe.ingredients.append(text)
+        draftIngredientText = ""
+    }
+
+    func addDraftInstruction() {
+        let text = draftInstructionText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        draftCommunityRecipe.instructions.append(text)
+        draftInstructionText = ""
+    }
+
+    func removeDraftIngredient(at index: Int) {
+        guard draftCommunityRecipe.ingredients.indices.contains(index) else { return }
+        draftCommunityRecipe.ingredients.remove(at: index)
+    }
+
+    func removeDraftInstruction(at index: Int) {
+        guard draftCommunityRecipe.instructions.indices.contains(index) else { return }
+        draftCommunityRecipe.instructions.remove(at: index)
+    }
+}
+
+// MARK: - CommunityRecipe → Recipe conversion
+
+extension CommunityRecipe {
+    /// Deterministic tone based on name hash so it doesn't change on re-render.
+    static func toneForName(_ name: String) -> RecipeTone {
+        let tones: [RecipeTone] = [.sage, .oat, .clay]
+        let hash = abs(name.hashValue)
+        return tones[hash % tones.count]
+    }
+
+    func toRecipe() -> Recipe {
+        let inventoryIngredients = ingredients.map { ingredientText in
+            Ingredient(name: ingredientText, available: false)
+        }
+
+        return Recipe(
+            name: name,
+            meta: "\(minutes) min \u{00B7} \(ability)",
+            cuisine: cuisine.isEmpty ? "Student recipe" : cuisine,
+            minutes: minutes,
+            ability: ability,
+            budget: budget,
+            dietary: dietary,
+            match: 0,
+            total: ingredients.count,
+            tone: Self.toneForName(name),
+            ingredients: inventoryIngredients,
+            sharedBy: "\(authorName)\(authorYear.isEmpty ? "" : ", \(authorYear)")",
+            quote: quote.isEmpty ? "A recipe shared by a fellow student." : quote,
+            cooked: 0,
+            instructions: instructions
+        )
     }
 }

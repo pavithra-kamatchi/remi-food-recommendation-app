@@ -51,7 +51,7 @@ enum LocationFilter: String, CaseIterable, Identifiable {
 
 /// Bottom sheets presented over the main screens.
 enum ActiveSheet: Equatable {
-    case scan, add, item
+    case scan, add, item, preferences, addRecipe
 }
 
 enum ScanType: Equatable {
@@ -69,6 +69,37 @@ struct KitchenItem: Identifiable, Equatable {
     var location: StorageLocation
     var daysLeft: Int
     var added: String
+    var expirationDate: Date?
+    var addedDate: Date?
+
+    init(id: Int, name: String, quantity: String, location: StorageLocation, daysLeft: Int, added: String) {
+        self.id = id
+        self.name = name
+        self.quantity = quantity
+        self.location = location
+        self.daysLeft = daysLeft
+        self.added = added
+        self.addedDate = Date()
+        self.expirationDate = Calendar.current.date(byAdding: .day, value: daysLeft, to: Date())
+    }
+
+    /// Computed days remaining based on actual expiration date.
+    var computedDaysLeft: Int {
+        guard let expirationDate else { return daysLeft }
+        let days = Calendar.current.dateComponents([.day], from: Date(), to: expirationDate).day ?? daysLeft
+        return max(0, days)
+    }
+
+    /// Whether the item has expired.
+    var isExpired: Bool { computedDaysLeft <= 0 }
+
+    /// Formatted expiration date string.
+    var expirationText: String {
+        guard let expirationDate else { return "\(daysLeft) days" }
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        return formatter.string(from: expirationDate)
+    }
 }
 
 struct Ingredient: Hashable {
@@ -194,6 +225,48 @@ struct UserProfile {
     let fullName: String
     let initials: String
     let plan: String
-    let stats: [ProfileStat]
+    var stats: [ProfileStat]
     let preferences: [String]
+}
+
+/// User's food and cooking preferences, used by the recommendation engine.
+struct UserPreferencesData: Equatable {
+    var dietaryRestrictions: [String] = []
+    var cookingAbility: String = "Easy"
+    var budgetPreference: String = "Any"
+    var timeAvailable: Int = 30             // minutes
+    var fitnessGoal: String = "None"
+
+    static let abilityOptions = ["Easy", "Medium", "Hard"]
+    static let budgetOptions = ["Any", "Under $5", "$5–$10", "$10–$15", "Over $15"]
+    static let dietaryOptions = ["Vegetarian", "Vegan", "Halal", "Gluten-free", "Dairy-free", "No nuts"]
+    static let fitnessOptions = ["None", "High protein", "Low carb", "Low calorie"]
+    static let timeOptions = [15, 20, 30, 45, 60]
+
+    /// Converts to the format used by the recommendation engine.
+    func toEnginePreferences() -> RecommendationEngine.UserPreferences {
+        RecommendationEngine.UserPreferences(
+            dietaryRestrictions: dietaryRestrictions,
+            cookingAbility: cookingAbility,
+            budgetPreference: budgetPreference,
+            timeAvailable: timeAvailable,
+            fitnessGoal: fitnessGoal
+        )
+    }
+}
+
+/// A recipe submitted by a community member.
+struct CommunityRecipe: Identifiable, Equatable {
+    let id = UUID()
+    var name: String
+    var minutes: Int
+    var ability: String
+    var cuisine: String
+    var ingredients: [String]
+    var instructions: [String]
+    var dietary: [String]
+    var budget: String
+    var authorName: String
+    var authorYear: String
+    var quote: String
 }
