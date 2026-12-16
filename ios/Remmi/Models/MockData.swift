@@ -34,7 +34,7 @@ enum MockData {
         KitchenItem(id: 15, name: "Limes", quantity: "3 whole", location: .fridge, daysLeft: 6, added: "Nov 6"),
     ]
 
-    static let recipes: [Recipe] = [
+    static let sampleRecipes: [Recipe] = [
         // Original recipes
         Recipe(
             name: "Creamy spinach toast", meta: "12 min \u{00B7} Easy", cuisine: "Everyday", minutes: 12, ability: "Easy",
@@ -313,6 +313,9 @@ enum MockData {
             ]
         ),
     ]
+
+    /// Curated public-domain recipes bundled for offline search and testing.
+    static let recipes: [Recipe] = sampleRecipes + RecipeCatalog.recipes
 
     static let communityPosts: [CommunityPost] = [
         CommunityPost(

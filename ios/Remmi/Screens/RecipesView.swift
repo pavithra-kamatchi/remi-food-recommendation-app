@@ -143,7 +143,7 @@ struct RecipesView: View {
 
     private var recipeList: some View {
         let recipes = state.filteredRecipes
-        return VStack(spacing: 11) {
+        return LazyVStack(spacing: 11) {
             ForEach(Array(recipes.enumerated()), id: \.element.id) { index, recipe in
                 LargeRecipeRow(recipe: recipe, icon: index % 3 == 1 ? .clock : (index % 3 == 2 ? .snow : .leaf)) {
                     state.openRecipe(recipe)

@@ -109,7 +109,7 @@ struct Ingredient: Hashable {
 }
 
 /// Colour family used for a recipe's artwork tiles.
-enum RecipeTone {
+enum RecipeTone: String {
     case sage, oat, clay
 }
 
@@ -131,6 +131,16 @@ struct Recipe: Identifiable, Equatable {
     let instructions: [String]
     /// A stable identifier for recipes whose names may repeat (community recipes).
     var key: String? = nil
+    /// Source credit for bundled open-data recipes. Student recipes leave this nil.
+    var attribution: RecipeAttribution? = nil
+}
+
+struct RecipeAttribution: Equatable, Decodable {
+    let author: String
+    let workTitle: String
+    let year: String
+    let sourceURL: String
+    let license: String
 }
 
 struct GroceryItem: Identifiable, Equatable {

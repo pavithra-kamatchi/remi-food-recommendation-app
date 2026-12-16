@@ -129,12 +129,27 @@ struct RecipeDetailContent: View {
 
     private var studentNote: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Shared by \(recipe.sharedBy)").strutLine(11, weight: 700)
-            Text("“\(recipe.quote)”")
-                .dmSans(10, lineHeight: 1.45, color: Color(hex: 0x465148))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 6)
-            Text("\(recipe.cooked) students cooked this").strutLine(8, color: Color(hex: 0x8A928B))
+            if let attribution = recipe.attribution {
+                Text("Historical recipe · public domain").strutLine(11, weight: 700)
+                Text("\(attribution.author), \(attribution.workTitle) (\(attribution.year))")
+                    .dmSans(10, lineHeight: 1.45, color: Color(hex: 0x465148))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 6)
+                if let url = URL(string: attribution.sourceURL) {
+                    Link("View original source", destination: url)
+                        .dmSans(9, weight: 700, color: Color(hex: 0x41664A))
+                }
+                Text("Ingredient list and directions reformatted for Remmi.")
+                    .strutLine(8, color: Color(hex: 0x8A928B))
+                    .padding(.top, 5)
+            } else {
+                Text("Shared by \(recipe.sharedBy)").strutLine(11, weight: 700)
+                Text("“\(recipe.quote)”")
+                    .dmSans(10, lineHeight: 1.45, color: Color(hex: 0x465148))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 6)
+                Text("\(recipe.cooked) students cooked this").strutLine(8, color: Color(hex: 0x8A928B))
+            }
         }
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
