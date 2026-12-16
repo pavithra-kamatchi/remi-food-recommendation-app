@@ -153,6 +153,30 @@ struct ProfileView: View {
                     .dmSans(9, color: Color(hex: 0x477052))
                     .padding(.top, 10)
             }
+
+            // Logout button (when logged in to backend)
+            if state.isLoggedIn {
+                Button {
+                    state.logout()
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "rectangle.portrait.and.arrow.forward")
+                            .foregroundStyle(Color(hex: 0x9A594B))
+                            .frame(width: 38, height: 38)
+                            .background(RoundedRectangle(cornerRadius: 11).fill(Color(hex: 0xF5EBE8)))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Sign out").dmSans(12, weight: 700, color: Color(hex: 0x9A594B))
+                            Text("Switch to offline mode")
+                                .dmSans(9, color: Color(hex: 0x899089))
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(13)
+                    .card(radius: 17, fill: Palette.cardFill, border: Palette.cardBorder)
+                }
+                .buttonStyle(.flat)
+                .padding(.top, 12)
+            }
         }
     }
 }

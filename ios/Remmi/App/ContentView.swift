@@ -12,6 +12,9 @@ struct ContentView: View {
     }
 
     var body: some View {
+        if state.showingLogin {
+            LoginView()
+        } else {
         mainContent
             .blur(radius: state.isOverlayPresented ? 3 : 0)
             .animation(state.isOverlayPresented ? .timingCurve(0.25, 0.1, 0.25, 1, duration: 0.2) : nil, value: state.isOverlayPresented)
@@ -45,6 +48,7 @@ struct ContentView: View {
             }
             .foregroundStyle(Palette.ink)
             .tint(Palette.forest)
+        } // end if/else showingLogin
     }
 
     private var mainContent: some View {
