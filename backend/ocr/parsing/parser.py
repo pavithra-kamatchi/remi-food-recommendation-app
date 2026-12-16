@@ -13,7 +13,10 @@ Contextual parser (docs/parsing.md explains each decision)
      allowed on words of 5+ letters), quantity patterns, line total = rightmost amount not used by a quantity
      pattern, product code, tax flag, name = the remaining words.
   2. role per row: excluded (summary / payment / transaction metadata), discount, column header, quantity line,
-     item (name + amount), name only, amount only, other.
+     item (name + amount), name only, amount only, other. A row excluded only by a word that also occurs inside
+     product names (charges / metadata words: 'SVC', 'TABLE', 'ROUND') is restored as an item when the receipt's
+     arithmetic shows it is a purchase line: the quantity line beside it explains its amount, or its amount is
+     exactly what the items lack to reach the printed subtotal/total (_restore_by_quantity, _restore_by_items_sum).
   3. sections: the item zone runs from the first item-like row (or just after a column header) to the first
      subtotal/total row that carries an amount. Header rows above and summary/payment rows below are never items.
   4. assembly inside the zone: name-only rows (up to 3) followed by an amount or quantity-with-amount row form
@@ -301,6 +304,68 @@ def analyze_row(row: dict, style: str, *, contextual: bool = True) -> dict:
             "total_right": _right_edge(row, total.det) if total is not None else None}
 
 
+# --- keyword exclusions overridden by arithmetic -------------------------------------------------------------------
+
+# Exclusion groups whose words also occur inside product names, through OCR misreads or legitimately ('PEANUT BUTTER
+# SWC' read as 'SVC', 'TABLE SALT', 'ROUND STEAK'). Subtotal, total, tax and payment words are never overridden.
+OVERRIDABLE_GROUPS = frozenset({"charges", "meta"})
+# Metadata evidence that is not a word, and never part of a product line.
+_NON_WORD_META = {"#", "phone/zip", "date"}
+
+
+def _overridable(g: dict) -> bool:
+    """Excluded only by name-like keywords, with name words of its own and a positive amount: a candidate purchase
+    line that only arithmetic can restore."""
+    meta = set(g["hits"].get("meta", []))
+    return (g["role"] == "excluded" and bool(g["excluded_groups"]) and set(g["excluded_groups"]) <= OVERRIDABLE_GROUPS
+            and not meta & _NON_WORD_META and "discount" not in g["hits"] and g["has_name"] and g["qty"] is None
+            and g["total"] is not None and g["total"].value is not None and g["total"].value > 0)
+
+
+def _restored(g: dict, how: str) -> dict:
+    return {**g, "role": "item", "restored_by": how}
+
+
+def _restore_by_quantity(infos: list[dict], style: str) -> list[dict]:
+    """Spatial + arithmetic: an overridable row directly beside (in reading order) a quantity line that has no total
+    of its own, where quantity x unit price = the row's amount, is that quantity's purchase line."""
+    out = list(infos)
+    for i, g in enumerate(infos):
+        if not _overridable(g):
+            continue
+        for j in (i + 1, i - 1):
+            q = infos[j] if 0 <= j < len(infos) else None
+            if q is not None and q["role"] == "quantity" and q["qty"] and q["total"] is None \
+                    and _explains(q["qty"], [g], style):
+                out[i] = _restored(g, "quantity_arithmetic")
+                break
+    return out
+
+
+def _restore_by_items_sum(infos: list[dict], res: dict, start: int, end: int, price_col, H, style: str) -> list[dict] | None:
+    """Arithmetic + spatial: when the items fall short of the printed subtotal/total by exactly the amount of ONE
+    overridable row inside the item zone (or the row just above it), in the price column, restore that row. None when
+    no single row explains the gap."""
+    check = next((c for c in (res.get("consistency") or {}).get("checks", []) if c["check"] == "items_sum"), None)
+    if check is None or check["status"] != "inconsistent" or check["residual"] >= 0:
+        return None
+    gap, tol = -check["residual"], C.tolerance(style)
+    cands = []
+    for i in range(max(start - 1, 0), end):
+        g = infos[i]
+        if not _overridable(g):
+            continue
+        if price_col is not None and H and (g["total_right"] is None or abs(g["total_right"] - price_col) > H):
+            continue
+        if any(abs(v - gap) <= tol for v in _token_readings(g["total"], style)):
+            cands.append(i)
+    if len(cands) != 1:
+        return None
+    out = list(infos)
+    out[cands[0]] = _restored(infos[cands[0]], "items_sum")
+    return out
+
+
 # --- items ---------------------------------------------------------------------------------------------------------
 
 def discount_semantics(g: dict, after_total: bool = False) -> dict:
@@ -369,6 +434,7 @@ def _build_item(k: int, group: list[dict], style: str, contextual: bool, price_c
                 item_flags.append("quantity_price_total_mismatch")
     if any(g.get("qty_attachment") == "unverified" for g in group):
         item_flags.append("quantity_attachment_unverified")
+    item_flags += [f"restored_by_{g['restored_by']}" for g in group if g.get("restored_by")]
     desc_rows = [g for g in name_rows if g.get("desc_tokens")]
     description = " ".join(t.text for g in desc_rows for t in g["desc_tokens"]).strip() or name
     desc_det = next((t.det for g in desc_rows for t in g["desc_tokens"]), None)
@@ -820,7 +886,8 @@ def _result(layout, algorithm, infos, items, meta, warns, zone, t0, style, unass
         r = g["row"]
         sec = None if zone is None else ("header" if i < zone[0] else "items" if i < zone[1] else "summary")
         rows.append({"row_id": r["row_id"], "reading_order": r["reading_order"], "text": r["text"], "role": g["role"],
-                     "section": sec, "item_id": roles.get(r["row_id"]), "keywords": g["hits"] or None})
+                     "section": sec, "item_id": roles.get(r["row_id"]), "keywords": g["hits"] or None,
+                     **({"restored_by": g["restored_by"]} if g.get("restored_by") else {})})
     for it in items:
         if it["food"]["class"] == "unknown":
             it.setdefault("warnings", []).append("food status unknown")
@@ -849,6 +916,21 @@ def parse(layout: dict) -> dict:
     if not infos:
         return _result(layout, "contextual", [], [], {}, ["no text rows: empty or unreadable receipt"], None, t0,
                        style, [])
+    infos = _restore_by_quantity(infos, style)
+    res, (start, end, price_col, H) = _assemble(layout, rows, style, infos, t0)
+    restored = _restore_by_items_sum(infos, res, start, end, price_col, H, style)
+    if restored is not None:
+        retry, _ = _assemble(layout, rows, style, restored, t0)
+        check = next((c for c in retry["consistency"]["checks"] if c["check"] == "items_sum"), None)
+        if check is not None and check["status"] == "consistent":  # kept only if it closes the receipt's arithmetic
+            res = retry
+    res["seconds"] = time.perf_counter() - t0
+    return res
+
+
+def _assemble(layout, rows, style, infos, t0):
+    """Zone, item assembly, metadata and consistency for already analysed rows. Returns the result and the
+    (zone start, zone end, price column, text height) it used."""
     start, end, warns = _zone(infos)
     zone = infos[start:end]
     H = layout.get("median_text_height")
@@ -954,7 +1036,7 @@ def parse(layout: dict) -> dict:
     res.update(consistency=report, review_required=bool(reasons), review_reasons=reasons)
     res["num_review"] = sum(i["review_required"] for i in items)
     res["seconds"] = time.perf_counter() - t0
-    return res
+    return res, (start, end, price_col, H)
 
 
 def parse_baseline(layout: dict) -> dict:

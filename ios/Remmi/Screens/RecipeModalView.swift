@@ -27,6 +27,33 @@ struct RecipeModalView: View {
 
             navBar
         }
+        .alert(
+            "How much did you use?",
+            isPresented: Binding(
+                get: { state.pendingCooking != nil },
+                set: { if !$0 { state.cancelCooking() } }
+            ),
+            presenting: state.pendingCooking
+        ) { _ in
+            Button("Keep them in my kitchen") { state.confirmCooking(removeUnsure: false) }
+            Button("Remove them", role: .destructive) { state.confirmCooking(removeUnsure: true) }
+            Button("Cancel", role: .cancel) { state.cancelCooking() }
+        } message: { plan in
+            Text(cookingMessage(plan))
+        }
+    }
+
+    /// Lists what changes for certain, and the items whose used amount could not be worked out.
+    private func cookingMessage(_ plan: CookingPlan) -> String {
+        let unsure = plan.unsure.map { "\($0.itemName) (\($0.quantity))" }.joined(separator: ", ")
+        var text = "Remmi can't tell how much of these the recipe used: \(unsure)."
+        let certain = plan.changes.map { change in
+            change.newQuantity.map { "\(change.itemName) \u{2192} \($0)" } ?? "\(change.itemName) used up"
+        }
+        if !certain.isEmpty {
+            text += "\n\nAlso updating: " + certain.joined(separator: ", ") + "."
+        }
+        return text
     }
 
     private var navBar: some View {
@@ -82,7 +109,8 @@ struct RecipeDetailContent: View {
                     .padding(.top, 4)
                     .padding(.bottom, 15)
                 studentNote
-                Text("You already have \(recipe.match) of \(recipe.total) ingredients in your kitchen.")
+                let match = state.recipeMatch(for: recipe)
+                Text("You already have \(match.matchedCount) of \(match.totalCount) ingredients in your kitchen.")
                     .dmSans(9, weight: 600, color: Color(hex: 0x41664A))
                     .padding(.vertical, 11)
                     .padding(.horizontal, 13)
@@ -114,22 +142,32 @@ struct RecipeDetailContent: View {
     }
 
     private var ingredients: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let match = state.recipeMatch(for: recipe)
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text("Ingredients").heading(17)
                 Spacer(minLength: 0)
-                Text("\(recipe.total) items").dmSans(9, color: Color(hex: 0x909790))
+                Text("\(match.totalCount) items").dmSans(9, color: Color(hex: 0x909790))
             }
             .padding(.bottom, 7)
 
-            ForEach(recipe.ingredients, id: \.self) { ingredient in
+            ForEach(match.lines) { line in
                 HStack(spacing: 10) {
-                    Text(ingredient.name).dmSans(10)
+                    Text(line.ingredient.name).dmSans(10)
                     Spacer(minLength: 0)
                     Group {
-                        if ingredient.available {
-                            Text("In your kitchen").dmSans(8, color: Color(hex: 0x718076))
-                        } else {
+                        switch line.status {
+                        case .have, .uncertain:
+                            if let substitute = line.substituteName {
+                                Text("Using \(substitute)").dmSans(8, color: Color(hex: 0x718076))
+                            } else {
+                                Text("In your kitchen").dmSans(8, color: Color(hex: 0x718076))
+                            }
+                        case .implicit:
+                            Text("Always available").dmSans(8, color: Color(hex: 0x718076))
+                        case .notEnough:
+                            Text("Not enough").dmSans(8, weight: 700, color: Color(hex: 0xB3762A))
+                        case .missing:
                             Text("Missing").dmSans(8, weight: 700, color: Color(hex: 0xB3762A))
                         }
                     }
@@ -147,7 +185,7 @@ struct RecipeDetailContent: View {
             Text("View instructions").dmSans(11, weight: 700)
         }
 
-        if recipe.hasMissingIngredients {
+        if state.recipeMatch(for: recipe).hasMissingIngredients {
             OutlineActionButton(confirmed: state.groceryAdded, action: {
                 if state.groceryAdded {
                     state.viewGroceryListFromRecipe()

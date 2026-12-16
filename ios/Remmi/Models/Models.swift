@@ -102,9 +102,10 @@ struct KitchenItem: Identifiable, Equatable {
     }
 }
 
+/// One line of a recipe, as written ("2 cups cooked basmati rice"). Whether the kitchen has it is
+/// computed from the inventory (`RecipeMatch`), never stored here.
 struct Ingredient: Hashable {
     let name: String
-    let available: Bool
 }
 
 /// Colour family used for a recipe's artwork tiles.
@@ -113,7 +114,8 @@ enum RecipeTone {
 }
 
 struct Recipe: Identifiable, Equatable {
-    var id: String { name }
+    /// Stable identifier: `key` when set (community recipes), otherwise derived from the name.
+    var id: String { key ?? "recipe:\(name)" }
     let name: String
     let meta: String
     let cuisine: String
@@ -121,16 +123,14 @@ struct Recipe: Identifiable, Equatable {
     let ability: String
     let budget: String
     let dietary: [String]
-    let match: Int
-    let total: Int
     let tone: RecipeTone
     let ingredients: [Ingredient]
     let sharedBy: String
     let quote: String
     let cooked: Int
     let instructions: [String]
-
-    var hasMissingIngredients: Bool { ingredients.contains { !$0.available } }
+    /// A stable identifier for recipes whose names may repeat (community recipes).
+    var key: String? = nil
 }
 
 struct GroceryItem: Identifiable, Equatable {

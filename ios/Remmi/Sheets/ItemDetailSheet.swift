@@ -86,7 +86,8 @@ struct ItemDetailSheet: View {
     }
 
     private var normalizedInfo: some View {
-        let normalized = IngredientNormalizer.normalize(item.name)
+        // The name recipe matching uses (see IngredientMatcher), so this always agrees with the recipes.
+        let normalized = IngredientMatcher.identity(of: item.name)
         let isNormalized = normalized.lowercased() != item.name.lowercased()
 
         return Group {
