@@ -1,0 +1,1 @@
+../../../Remmi/Services/FridgeScanResult.swift

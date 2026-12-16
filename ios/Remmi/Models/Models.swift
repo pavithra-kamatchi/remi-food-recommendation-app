@@ -206,6 +206,23 @@ struct ScanResult: Hashable {
     var daysLeft: Int
     /// What the Remmi OCR server read for this receipt line. Nil for Apple Vision and demo results.
     var receiptLine: ReceiptLine? = nil
+    /// What the Remmi food detector saw for this item (fridge scans). Nil for receipts and demo results.
+    var detection: FoodDetection? = nil
+}
+
+/// One food the fridge detector found: its class, how many times it was detected and its best confidence.
+/// The user's edits change `ScanResult`, never this.
+struct FoodDetection: Hashable {
+    /// The detector's class name as returned, e.g. "banana".
+    let detectedName: String
+    /// Number of boxes of this class in the photo.
+    let count: Int
+    /// The highest confidence among those boxes, 0...1.
+    let confidence: Double
+
+    /// Below this, the review screen asks the user to check the item.
+    static let lowConfidenceThreshold = 0.5
+    var isLowConfidence: Bool { confidence < Self.lowConfidenceThreshold }
 }
 
 /// One purchased line as the OCR pipeline read it (`receipt-items/1`), kept so the user can see what was
