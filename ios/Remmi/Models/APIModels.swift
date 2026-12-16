@@ -108,6 +108,9 @@ struct APIRecipe: Decodable, Identifiable {
     let quote: String?
     let avg_rating: Double?
     let times_cooked: Int
+    let upvotes: Int?
+    let downvotes: Int?
+    let net_votes: Int?
     let created_at: String
 
     /// Convert to the local Recipe model for display. Which ingredients the kitchen covers is not stored on the
@@ -128,7 +131,10 @@ struct APIRecipe: Decodable, Identifiable {
             quote: quote ?? "A recipe from the Remmi community.",
             cooked: times_cooked,
             instructions: instructions,
-            key: "backend:\(id)"
+            key: "backend:\(id)",
+            upvotes: upvotes ?? 0,
+            downvotes: downvotes ?? 0,
+            netVotes: net_votes ?? 0
         )
     }
 }
@@ -180,6 +186,28 @@ struct APIRating: Decodable {
     let score: Double
     let cooked: Bool
     let created_at: String
+}
+
+// MARK: - Votes
+
+struct VoteRequest: Encodable {
+    let recipe_id: Int
+    let value: Int  // +1 upvote, -1 downvote, 0 remove
+}
+
+struct APIVote: Decodable {
+    let id: Int
+    let recipe_id: Int
+    let value: Int
+    let created_at: String
+}
+
+struct APIVoteSummary: Decodable {
+    let recipe_id: Int
+    let upvotes: Int
+    let downvotes: Int
+    let net_votes: Int
+    let user_vote: Int?
 }
 
 // MARK: - Grocery

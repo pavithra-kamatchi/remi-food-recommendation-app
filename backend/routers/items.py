@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -12,6 +12,12 @@ from database import get_db
 from models import KitchenItem, User
 from schemas import BulkItemCreate, ItemCreate, ItemResponse, ItemUpdate
 from services.ingredient_normalizer import normalize
+
+
+def _touch_inventory(db: Session, user: User) -> None:
+    """Mark that the user's inventory has changed, so recommendations are re-ranked."""
+    user.inventory_updated_at = datetime.utcnow()
+    db.flush()
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -66,6 +72,7 @@ def create_item(
 ):
     item = _make_item(user.id, body)
     db.add(item)
+    _touch_inventory(db, user)
     db.commit()
     db.refresh(item)
     return _to_response(item)
@@ -79,6 +86,7 @@ def bulk_create_items(
 ):
     items = [_make_item(user.id, data) for data in body.items]
     db.add_all(items)
+    _touch_inventory(db, user)
     db.commit()
     for item in items:
         db.refresh(item)
@@ -106,6 +114,7 @@ def update_item(
     if body.expiration_date is not None:
         item.expiration_date = body.expiration_date
 
+    _touch_inventory(db, user)
     db.commit()
     db.refresh(item)
     return _to_response(item)
@@ -121,4 +130,5 @@ def delete_item(
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
     db.delete(item)
+    _touch_inventory(db, user)
     db.commit()

@@ -243,7 +243,7 @@ DEFAULT_RECIPES = [
 
 
 def seed_default_recipes() -> None:
-    """Seed the database with the default recipes if it's empty."""
+    """Seed the database with the default recipes and fake vote data if it's empty."""
     db = SessionLocal()
     try:
         count = db.query(Recipe).count()
@@ -251,6 +251,7 @@ def seed_default_recipes() -> None:
             return  # Already seeded
 
         logger.info("Seeding default recipes...")
+        recipes = []
         for data in DEFAULT_RECIPES:
             recipe = Recipe(
                 name=data["name"],
@@ -267,11 +268,86 @@ def seed_default_recipes() -> None:
                 quote=data.get("quote"),
             )
             db.add(recipe)
+            recipes.append(recipe)
 
         db.commit()
         logger.info(f"Seeded {len(DEFAULT_RECIPES)} default recipes.")
+
+        # Seed fake votes so the UI has data to show from day one
+        _seed_fake_votes(db, recipes)
     finally:
         db.close()
+
+
+def _seed_fake_votes(db, recipes: list) -> None:
+    """Create fake vote counts for the seeded recipes.
+
+    Uses deterministic per-recipe counts so every fresh database looks the same.
+    Creates lightweight "ghost" user accounts (not real login accounts) to hold
+    the votes.
+    """
+    from models import RecipeVote, User
+    from auth import hash_password
+
+    # Predetermined vote distributions: (upvotes, downvotes) per recipe index
+    VOTE_DISTRIBUTIONS = [
+        (24, 2),   # Creamy spinach toast – popular
+        (18, 1),   # Avocado breakfast bowl
+        (31, 3),   # Tomato & egg skillet – most popular
+        (15, 4),   # Garlic chicken stir-fry
+        (42, 1),   # Black bean tacos – top rated
+        (28, 2),   # One-pan fried rice
+        (12, 3),   # Chicken & rice bowl
+        (20, 1),   # Spinach & garlic pasta
+        (9, 2),    # Egg fried rice with lime
+        (16, 0),   # Greek yogurt chicken marinade
+        (35, 2),   # Avocado lime rice bowl – very popular
+        (22, 5),   # Spicy black bean soup
+    ]
+
+    existing_votes = db.query(RecipeVote).count()
+    if existing_votes > 0:
+        return
+
+    logger.info("Seeding fake vote data...")
+    # Create ghost voters
+    ghost_users = []
+    for i in range(50):
+        user = User(
+            email=f"voter{i}@remmi.internal",
+            username=f"voter{i}",
+            hashed_password=hash_password(f"ghost{i}"),
+            first_name=f"Voter {i}",
+        )
+        db.add(user)
+        ghost_users.append(user)
+    db.flush()
+
+    total_votes = 0
+    for idx, recipe in enumerate(recipes):
+        if idx >= len(VOTE_DISTRIBUTIONS):
+            break
+        up, down = VOTE_DISTRIBUTIONS[idx]
+        db.refresh(recipe)
+
+        # Assign upvotes from the first `up` ghost users
+        for i in range(min(up, len(ghost_users))):
+            vote = RecipeVote(user_id=ghost_users[i].id, recipe_id=recipe.id, value=1)
+            db.add(vote)
+            total_votes += 1
+
+        # Assign downvotes from the end of the ghost user list
+        for i in range(min(down, len(ghost_users))):
+            voter_idx = len(ghost_users) - 1 - i
+            # Skip if this user already voted on this recipe
+            if voter_idx < up:
+                continue
+            vote = RecipeVote(user_id=ghost_users[voter_idx].id, recipe_id=recipe.id, value=-1)
+            db.add(vote)
+            total_votes += 1
+
+    db.commit()
+    logger.info(f"Seeded {total_votes} fake votes across {len(recipes)} recipes.")
 
 
 def seed_from_recipenlg(csv_path: str, limit: int = 10000) -> None:

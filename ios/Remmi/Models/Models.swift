@@ -133,6 +133,10 @@ struct Recipe: Identifiable, Equatable {
     var key: String? = nil
     /// Source credit for bundled open-data recipes. Student recipes leave this nil.
     var attribution: RecipeAttribution? = nil
+    /// Community vote counts.
+    var upvotes: Int = 0
+    var downvotes: Int = 0
+    var netVotes: Int = 0
 }
 
 struct RecipeAttribution: Equatable, Decodable {

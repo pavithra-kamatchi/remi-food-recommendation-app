@@ -32,6 +32,9 @@ def _to_response(recipe: Recipe) -> RecipeResponse:
         quote=recipe.quote,
         avg_rating=recipe.avg_rating,
         times_cooked=recipe.times_cooked,
+        upvotes=recipe.upvote_count,
+        downvotes=recipe.downvote_count,
+        net_votes=recipe.vote_total,
         created_at=recipe.created_at,
     )
 

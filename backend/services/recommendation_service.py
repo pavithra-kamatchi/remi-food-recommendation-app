@@ -3,6 +3,8 @@
 Content-based (TF-IDF):
   - Builds IDF vocabulary from all recipe ingredient lists
   - Computes cosine similarity between user's inventory and recipe ingredients
+  - Quantity-aware matching: uses unit_conversion.has_enough to check whether the
+    user actually has sufficient quantity, not just the right ingredient name
   - Weights: ingredient match (0.35), expiration urgency (0.25),
     preference fit (0.20), time fit (0.10), difficulty fit (0.10)
 
@@ -25,7 +27,8 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from models import KitchenItem, Rating, Recipe, User
-from services.ingredient_normalizer import normalize
+from services.ingredient_normalizer import normalize, parse
+from services.unit_conversion import has_enough, unit_category
 
 
 @dataclass
@@ -37,17 +40,43 @@ class ScoredRecipe:
     expiration_score: float
     matched_ingredients: list[str]
     missing_ingredients: list[str]
+    insufficient_ingredients: list[str]
+
+
+def _check_quantity(inv_item: KitchenItem, recipe_ingredient: str) -> bool | None:
+    """Check whether a kitchen item has enough quantity for a recipe ingredient.
+
+    Returns True (enough), False (not enough), or None (can't compare units).
+    """
+    inv_parsed = parse(inv_item.quantity)
+    rec_parsed = parse(recipe_ingredient)
+
+    if inv_parsed.quantity is None or rec_parsed.quantity is None:
+        return None  # can't tell
+    if inv_parsed.unit is None or rec_parsed.unit is None:
+        # Both are bare numbers: compare directly
+        if inv_parsed.unit is None and rec_parsed.unit is None:
+            return inv_parsed.quantity >= rec_parsed.quantity
+        return None
+
+    ingredient_name = normalize(inv_item.name)
+    return has_enough(
+        inv_parsed.quantity, inv_parsed.unit,
+        rec_parsed.quantity, rec_parsed.unit,
+        ingredient=ingredient_name,
+    )
 
 
 class RecommendationService:
     """Generates personalized recipe recommendations."""
 
     # Weight constants for the Linear Combination Scoring model
-    W_INGREDIENT = 0.35
+    W_INGREDIENT = 0.30
     W_EXPIRATION = 0.25
     W_PREFERENCE = 0.20
-    W_TIME = 0.10
-    W_DIFFICULTY = 0.10
+    W_TIME = 0.08
+    W_DIFFICULTY = 0.08
+    W_POPULARITY = 0.09  # community vote popularity
 
     # Hybrid blend
     CONTENT_WEIGHT = 0.6
@@ -79,12 +108,13 @@ class RecommendationService:
             if not self._passes_dietary(recipe, dietary):
                 continue
 
-            cs = content_scores.get(recipe.id, (0.0, [], []))
+            cs = content_scores.get(recipe.id, (0.0, [], [], []))
             cfs = cf_scores.get(recipe.id, 0.0)
 
             content_val = cs[0]
             matched = cs[1]
             missing = cs[2]
+            insufficient = cs[3] if len(cs) > 3 else []
 
             # Expiration urgency (part of content score breakdown)
             exp_score = self._expiration_urgency(inventory, recipe)
@@ -103,6 +133,7 @@ class RecommendationService:
                 expiration_score=exp_score,
                 matched_ingredients=matched,
                 missing_ingredients=missing,
+                insufficient_ingredients=insufficient,
             ))
 
         results.sort(key=lambda r: r.total_score, reverse=True)
@@ -135,6 +166,7 @@ class RecommendationService:
                 expiration_score=0.0,
                 matched_ingredients=matched,
                 missing_ingredients=missing,
+                insufficient_ingredients=[],
             ))
 
         results.sort(key=lambda r: r.total_score, reverse=True)
@@ -147,20 +179,26 @@ class RecommendationService:
         recipes: list[Recipe],
         inventory: list[KitchenItem],
         user: User,
-    ) -> dict[int, tuple[float, list[str], list[str]]]:
+    ) -> dict[int, tuple[float, list[str], list[str], list[str]]]:
         """Compute content-based score for each recipe.
 
-        Returns {recipe_id: (score, matched_ingredients, missing_ingredients)}.
+        Returns {recipe_id: (score, matched, missing, insufficient)}.
+        Quantity-aware: an ingredient the user has but not enough of counts as
+        ``insufficient`` (partial credit) rather than ``matched``.
         """
         idf = self._build_idf(recipes)
         inv_terms = [normalize(item.name) for item in inventory]
         inv_set = set(inv_terms)
         inv_vector = self._tfidf_vector(inv_terms, idf)
+        # Build a lookup: normalized name -> list of inventory items
+        inv_by_name: dict[str, list[KitchenItem]] = defaultdict(list)
+        for item in inventory:
+            inv_by_name[normalize(item.name)].append(item)
 
         time_available = user.time_available or 30
         cooking_ability = user.cooking_ability or "Easy"
 
-        scores: dict[int, tuple[float, list[str], list[str]]] = {}
+        scores: dict[int, tuple[float, list[str], list[str], list[str]]] = {}
 
         for recipe in recipes:
             ingredients = json.loads(recipe.ingredients or "[]")
@@ -170,9 +208,33 @@ class RecommendationService:
             # TF-IDF cosine similarity
             ingredient_score = self._cosine_similarity(inv_vector, rec_vector)
 
-            # Exact match tracking
-            matched = [t for t in rec_terms if t in inv_set]
-            missing = [t for t in rec_terms if t not in inv_set]
+            # Quantity-aware match tracking
+            matched: list[str] = []
+            missing: list[str] = []
+            insufficient: list[str] = []
+
+            for raw_ing, norm_name in zip(ingredients, rec_terms):
+                if norm_name not in inv_set:
+                    missing.append(norm_name)
+                    continue
+                # Check quantity
+                items_for_name = inv_by_name.get(norm_name, [])
+                if not items_for_name:
+                    missing.append(norm_name)
+                    continue
+                enough = _check_quantity(items_for_name[0], raw_ing)
+                if enough is False:
+                    insufficient.append(norm_name)
+                else:
+                    # True or None (can't tell) both count as matched
+                    matched.append(norm_name)
+
+            # Adjust ingredient score: insufficient items get partial credit (0.5)
+            if rec_terms:
+                n_total = len(rec_terms)
+                qty_score = (len(matched) + 0.5 * len(insufficient)) / n_total
+                # Blend TF-IDF similarity with quantity-aware overlap
+                ingredient_score = 0.6 * ingredient_score + 0.4 * qty_score
 
             # Expiration urgency
             urgency = self._expiration_urgency(inventory, recipe)
@@ -189,6 +251,9 @@ class RecommendationService:
             recipe_level = levels.get(recipe.ability, 2)
             difficulty_score = 1.0 if recipe_level <= user_level else 0.5
 
+            # Community popularity score (log-scaled net votes, 0-1)
+            popularity = self._popularity_score(recipe)
+
             # Weighted sum
             total = (
                 self.W_INGREDIENT * ingredient_score
@@ -196,9 +261,10 @@ class RecommendationService:
                 + self.W_PREFERENCE * pref_score
                 + self.W_TIME * time_score
                 + self.W_DIFFICULTY * difficulty_score
+                + self.W_POPULARITY * popularity
             )
 
-            scores[recipe.id] = (total, matched, missing)
+            scores[recipe.id] = (total, matched, missing, insufficient)
 
         return scores
 
@@ -268,6 +334,20 @@ class RecommendationService:
         if match_count == 0:
             return 0.0
         return urgency_sum / match_count
+
+    def _popularity_score(self, recipe: Recipe) -> float:
+        """Score based on community votes. Log-scaled to 0-1 range.
+
+        A recipe with 0 net votes scores 0.5; positive votes push towards 1.0,
+        negative towards 0.0. Uses log(1 + |net|) for diminishing returns.
+        """
+        net = recipe.vote_total
+        if net == 0:
+            return 0.5
+        # log1p gives diminishing returns; cap at ~50 net votes → ~1.0
+        magnitude = math.log1p(abs(net)) / math.log1p(50)
+        magnitude = min(1.0, magnitude)
+        return 0.5 + (0.5 * magnitude if net > 0 else -0.5 * magnitude)
 
     def _preference_fit(self, recipe: Recipe, user: User) -> float:
         """Score how well a recipe matches user preferences."""

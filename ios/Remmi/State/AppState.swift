@@ -68,6 +68,9 @@ final class AppState: ObservableObject {
     /// Rating state for the currently selected recipe.
     @Published var currentRating: Double = 0
 
+    /// Vote state for the currently selected recipe (from backend).
+    @Published var currentUserVote: Int = 0  // +1 upvote, -1 downvote, 0 none
+
     /// The last item removed from the kitchen, kept briefly so it can be undone.
     struct RemovedItem {
         let item: KitchenItem
@@ -208,6 +211,18 @@ final class AppState: ObservableObject {
         }
     }
 
+    // MARK: Backend Inventory Sync
+
+    /// Notify the backend that the inventory changed, so recommendations re-rank server-side.
+    /// Called after any add/remove/scan that changes `items`.
+    private func notifyInventoryChanged() {
+        guard useBackend, isLoggedIn else { return }
+        Task {
+            // Sync items to backend for server-side re-ranking
+            syncFromBackend()
+        }
+    }
+
     // MARK: Derived data
 
     var useSoon: [KitchenItem] { items.filter { $0.daysLeft <= 3 } }
@@ -339,6 +354,7 @@ final class AppState: ObservableObject {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         items.remove(at: index)
         recentlyRemoved = RemovedItem(item: item, index: index)
+        notifyInventoryChanged()
 
         undoTimer?.cancel()
         let timer = DispatchWorkItem { [weak self] in self?.recentlyRemoved = nil }
@@ -369,6 +385,7 @@ final class AppState: ObservableObject {
         form = ItemForm()
         sheet = nil
         tab = .kitchen
+        notifyInventoryChanged()
     }
 
     func importScan() {
@@ -391,6 +408,7 @@ final class AppState: ObservableObject {
         scanType = nil
         sheet = nil
         tab = .kitchen
+        notifyInventoryChanged()
     }
 
     // MARK: Recipes
@@ -399,6 +417,7 @@ final class AppState: ObservableObject {
         selectedRecipe = recipe
         recipeStep = .detail
         groceryAdded = false
+        currentUserVote = 0
     }
 
     func closeRecipe() {
@@ -439,6 +458,7 @@ final class AppState: ObservableObject {
         markCooked(recipe)
         apply(plan, removeUnsure: removeUnsure)
         selectedRecipe = nil
+        notifyInventoryChanged()
     }
 
     /// Applies a cooking plan in one change to `items`, so the recommendations update once.
@@ -553,6 +573,30 @@ final class AppState: ObservableObject {
         } else {
             userPreferences.dietaryRestrictions.append(restriction)
         }
+    }
+
+    // MARK: Voting
+
+    func voteOnRecipe(_ recipe: Recipe, value: Int) {
+        // Toggle: if already voted the same way, remove it
+        let newValue = currentUserVote == value ? 0 : value
+        currentUserVote = newValue
+
+        guard useBackend, isLoggedIn else { return }
+        Task {
+            if let recipes = try? await APIService.shared.getRecipes(query: recipe.name),
+               let match = recipes.first(where: { $0.name == recipe.name }) {
+                _ = try? await APIService.shared.castVote(recipeId: match.id, value: newValue)
+            }
+        }
+    }
+
+    func upvoteRecipe(_ recipe: Recipe) {
+        voteOnRecipe(recipe, value: 1)
+    }
+
+    func downvoteRecipe(_ recipe: Recipe) {
+        voteOnRecipe(recipe, value: -1)
     }
 
     // MARK: Community Recipes
