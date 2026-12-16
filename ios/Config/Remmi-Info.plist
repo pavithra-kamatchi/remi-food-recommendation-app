@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Merged by Xcode into the generated Info.plist (GENERATE_INFOPLIST_FILE = YES, INFOPLIST_FILE = Config/Remmi-Info.plist).
+  Kept outside the Remmi/ folder so it is not copied into the app as a resource.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Remmi uses the camera to photograph grocery receipts and your fridge so it can add what you bought to your kitchen.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Remmi sends receipt photos to the Remmi server on your local network to read the items.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Plain HTTP to the development server on the Mac (local addresses only; the internet still needs HTTPS). -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
