@@ -11,10 +11,16 @@ struct ScanSheet: View {
     @State private var editableItems: [EditableScanItem] = []
     /// The Remmi server's address, kept between launches.
     @AppStorage("remmiServerURL") private var serverURL = ReceiptScanAPI.defaultServerURL
+    /// The server field is a developer setting, hidden by default: long-press the scan screen's title to show
+    /// or hide it. It also opens on its own when no address has been saved yet.
+    @State private var showingServerSettings = false
     /// Receipts only: read with the experimental Apple Vision baseline instead of the server.
     @State private var useVisionBaseline = false
     /// Where the items on the review screen came from.
     @State private var reviewSource: ReviewSource = .remmiServer
+    /// The review item being edited, and the edits so far (saved only on "Save changes").
+    @State private var editingID: UUID?
+    @State private var draft = ScanResult(name: "", quantity: "", location: .pantry, daysLeft: 7)
 
     enum ReviewSource {
         case remmiServer, appleVision, demo
@@ -30,7 +36,9 @@ struct ScanSheet: View {
 
     var body: some View {
         Group {
-            if !editableItems.isEmpty {
+            if editingID != nil {
+                editItemView
+            } else if !editableItems.isEmpty {
                 reviewResults
             } else if scanner.isProcessing {
                 processingView
@@ -125,6 +133,14 @@ struct ScanSheet: View {
                     : "Experimental: Apple Vision reads the receipt on this device with simple line rules, not the Remmi OCR pipeline.")
                 : "Experimental: Apple Vision reads any text in the photo on this device. It does not recognise food itself."
         )
+        .onLongPressGesture(minimumDuration: 0.8) {
+            guard usesServer(scanType) else { return }
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            withAnimation(.easeOut(duration: 0.2)) { showingServerSettings.toggle() }
+        }
+        .onAppear {
+            if serverURL.trimmingCharacters(in: .whitespaces).isEmpty { showingServerSettings = true }
+        }
 
         if let error = scanner.errorMessage {
             HStack(alignment: .top, spacing: 8) {
@@ -141,14 +157,14 @@ struct ScanSheet: View {
             .padding(.bottom, 12)
         }
 
-        if usesServer(scanType) {
+        if usesServer(scanType) && showingServerSettings {
             VStack(alignment: .leading, spacing: 6) {
                 Text("REMMI SERVER").dmSans(8, weight: 700, tracking: 0.1, color: Color(hex: 0x758078))
                 StyledTextField(placeholder: "http://192.168.1.20:8000", text: $serverURL, style: .form)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(.URL)
-                Text("Start it on your Mac with python -m api. On an iPhone, use your Mac's Wi-Fi address.")
+                Text("Start it on your Mac with python -m api. On an iPhone, use your Mac's Wi-Fi address. Long-press the title to hide this.")
                     .dmSans(9, color: Color(hex: 0x8D958E))
             }
             .padding(.bottom, 14)
@@ -244,7 +260,7 @@ struct ScanSheet: View {
         SheetHeader(
             label: reviewSource.label,
             title: "\(included.count) items found",
-            intro: "Check each item: fix its name or quantity, untick it to leave it out, or remove it. Nothing is added until you confirm."
+            intro: "Tap an item to fix its name, quantity or storage. Untick it to leave it out, or remove it. Nothing is added until you confirm."
         )
 
         if reviewSource == .remmiServer, let outcome = scanner.receiptOutcome, outcome.receiptNeedsReview {
@@ -304,23 +320,29 @@ struct ScanSheet: View {
                         .accessibilityLabel(item.included ? "Included" : "Left out")
 
                         VStack(alignment: .leading, spacing: 0) {
-                            TextField("Item name", text: $item.result.name)
+                            Text(item.result.name.isEmpty ? "Unnamed item" : item.result.name)
                                 .dmSans(11, weight: 700)
-                                .autocorrectionDisabled()
-                            HStack(spacing: 4) {
-                                TextField("Quantity", text: $item.result.quantity)
-                                    .dmSans(9, color: Color(hex: 0x5F6961))
-                                    .fixedSize()
-                                Text("\u{00B7} \(item.result.location.rawValue) \u{00B7} ~\(item.result.daysLeft) days")
-                                    .dmSans(9, color: Color(hex: 0x8B928B))
-                            }
-                            .padding(.top, 3)
+                            Text("\(item.result.quantity) \u{00B7} \(item.result.location.rawValue) \u{00B7} ~\(item.result.daysLeft) days")
+                                .dmSans(9, color: Color(hex: 0x5F6961))
+                                .padding(.top, 3)
                             if let line = item.result.receiptLine {
                                 receiptDetail(line)
                             }
                         }
                         .padding(.leading, 11)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture { startEditing(item) }
+
+                        Button {
+                            startEditing(item)
+                        } label: {
+                            Icon(.pencil, size: 16)
+                                .foregroundStyle(Color(hex: 0x6A746C))
+                                .frame(width: 32, height: 32)
+                        }
+                        .buttonStyle(.flat)
+                        .accessibilityLabel("Edit \(item.result.name)")
 
                         Button {
                             let id = item.id
@@ -376,6 +398,73 @@ struct ScanSheet: View {
             }
         }
         .padding(.top, 4)
+    }
+
+    // MARK: - Edit Item
+
+    /// Same fields as "Add an item", for one scanned item. The receipt line stays as read, for reference.
+    @ViewBuilder
+    private var editItemView: some View {
+        SheetHeader(
+            label: "EDIT ITEM",
+            title: "Fix this item",
+            intro: draft.receiptLine.map { "On the receipt: \($0.descriptionRaw)" } ?? "Change anything that was read wrong."
+        )
+        VStack(spacing: 12) {
+            FormField(caption: "ITEM NAME") {
+                StyledTextField(placeholder: "e.g. Broccoli", text: $draft.name, style: .form, autoFocus: true)
+            }
+            HStack(alignment: .top, spacing: 9) {
+                FormField(caption: "QUANTITY") {
+                    StyledTextField(placeholder: "e.g. 1 head", text: $draft.quantity, style: .form)
+                }
+                FormField(caption: "STORAGE") {
+                    editSelect(options: StorageLocation.allCases.map { (value: $0, label: $0.rawValue) },
+                               selection: $draft.location)
+                }
+            }
+            HStack(alignment: .top, spacing: 9) {
+                FormField(caption: "EXPIRES IN") {
+                    editSelect(options: expiryOptions, selection: $draft.daysLeft)
+                }
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+            }
+        }
+        .padding(.bottom, 20)
+
+        SheetPrimaryButton(title: "Save changes",
+                           isEnabled: !draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
+            if let index = editableItems.firstIndex(where: { $0.id == editingID }) {
+                draft.name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                editableItems[index].result = draft
+                editableItems[index].included = true
+            }
+            editingID = nil
+        }
+        SheetSecondaryButton(title: "Cancel") { editingID = nil }
+    }
+
+    /// The usual expiry choices, plus the scan's own estimate when it is not one of them.
+    private var expiryOptions: [(value: Int, label: String)] {
+        var options = ItemForm.expiryOptions.map { (value: $0.days, label: $0.label) }
+        if let estimate = editableItems.first(where: { $0.id == editingID })?.result.daysLeft,
+           !options.contains(where: { $0.value == estimate }) {
+            options.append((value: estimate, label: "\(estimate) days (estimated)"))
+            options.sort { $0.value < $1.value }
+        }
+        return options
+    }
+
+    private func editSelect<Value: Hashable>(options: [(value: Value, label: String)], selection: Binding<Value>) -> some View {
+        SelectField(
+            options: options, selection: selection, height: 44, radius: 12, horizontalPadding: 11, fontSize: 11,
+            textColor: Color(hex: 0x2B352D), fill: .white, border: Palette.controlBorder
+        )
+    }
+
+    private func startEditing(_ item: EditableScanItem) {
+        draft = item.result
+        editingID = item.id
     }
 
     // MARK: - Helpers

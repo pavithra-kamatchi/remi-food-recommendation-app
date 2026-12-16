@@ -249,7 +249,7 @@ enum ReceiptScanError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noServerAddress:
-            return "Enter the Remmi server address first (your Mac's address, e.g. http://192.168.1.20:8000)."
+            return "Enter the Remmi server address first: long-press the \"Scan your receipt\" title to show the field (your Mac's address, e.g. http://192.168.1.20:8000)."
         case .invalidServerAddress(let text):
             return "\"\(text)\" is not a valid server address. Use the form http://192.168.1.20:8000."
         case .imageEncodingFailed:
@@ -259,7 +259,7 @@ enum ReceiptScanError: LocalizedError {
             case .timedOut:
                 return "The Remmi server at \(server) took too long to answer. Large photos can take a while on a laptop CPU; try again."
             case .cannotConnectToHost, .cannotFindHost, .networkConnectionLost, .dnsLookupFailed:
-                return "Couldn't reach the Remmi server at \(server). Check it is running (python -m api) and that this device is on the same network."
+                return "Couldn't reach the Remmi server at \(server). Check it is running (python -m api) and that this device is on the same network. Long-press the title to change the address."
             case .notConnectedToInternet:
                 return "This device is offline, so the receipt could not be sent to the Remmi server at \(server)."
             case .appTransportSecurityRequiresSecureConnection:
