@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The prototype's hand-drawn 24×24 stroke icons.
 enum IconName: String, CaseIterable {
-    case home, kitchen, recipes, grocery, user, camera, plus, chevron, back, close, check, snow, leaf, clock, search, trash
+    case home, kitchen, recipes, grocery, user, camera, plus, chevron, back, close, check, snow, leaf, clock, search, trash, pencil
 }
 
 private enum IconElement {
@@ -30,6 +30,7 @@ extension IconName {
         case .clock: [.circle(cx: 12, cy: 12, r: 9), .path("M12 7v5l3 2")]
         case .search: [.circle(cx: 11, cy: 11, r: 7), .path("m20 20-4-4")]
         case .trash: [.path("M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6")]
+        case .pencil: [.path("M4 20h4L19 9l-4-4L4 16z"), .path("m13 7 4 4")]
         }
     }
 }

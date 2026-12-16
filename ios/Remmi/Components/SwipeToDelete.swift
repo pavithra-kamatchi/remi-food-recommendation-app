@@ -2,8 +2,9 @@ import SwiftUI
 
 /// Messages-style swipe to delete for a row inside a scroll view.
 ///
-/// Swipe left to reveal a Delete button; swipe far enough to delete in one
-/// motion. Tapping an open row, swiping right, or opening another row closes
+/// Swipe left to reveal a Delete button that covers about a third of the row;
+/// the item is deleted only when the button is tapped, never by the swipe
+/// alone. Tapping an open row, swiping right, or opening another row closes
 /// it. Only one row is open at a time: rows that share `openID` close each
 /// other.
 struct SwipeToDelete<Content: View>: View {
@@ -21,6 +22,8 @@ struct SwipeToDelete<Content: View>: View {
     @State private var deleting = false
 
     private let buttonWidth: CGFloat = 78
+    /// How far the row slides open: a third of its width, never narrower than the button.
+    private var revealWidth: CGFloat { max(buttonWidth, rowWidth / 3) }
     private var isOpen: Bool { openID == id }
 
     var body: some View {
@@ -63,9 +66,8 @@ struct SwipeToDelete<Content: View>: View {
             .foregroundStyle(.white)
             .frame(width: buttonWidth)
             .frame(maxHeight: .infinity)
-            // Stretches with the swipe, like Messages, while the label stays
-            // pinned to the leading edge of the revealed area.
-            .frame(width: max(0, -offset), alignment: .leading)
+            // Fills the revealed area, with the label centred in it.
+            .frame(width: max(0, -offset))
             .background(
                 RoundedRectangle(cornerRadius: 12)
                     .fill(Color(hex: 0xC0533F))
@@ -87,17 +89,17 @@ struct SwipeToDelete<Content: View>: View {
                     if horizontal == true { openID = id }
                 }
                 guard horizontal == true else { return }
-                offset = min(0, startOffset + value.translation.width)
+                // Stops at the reveal width, with a little give past it.
+                let raw = startOffset + value.translation.width
+                let over = -raw - revealWidth
+                offset = over > 0 ? -revealWidth - min(14, over * 0.2) : min(0, raw)
             }
             .onEnded { value in
                 defer { horizontal = nil }
                 guard horizontal == true, !deleting else { return }
                 let predicted = startOffset + value.predictedEndTranslation.width
-                let fullSwipe = rowWidth * 0.6
-                if -offset > fullSwipe || (-predicted > rowWidth && -offset > buttonWidth) {
-                    performDelete()
-                } else if -offset > buttonWidth / 2 || -predicted > buttonWidth {
-                    withAnimation(.snappy(duration: 0.25)) { offset = -buttonWidth }
+                if -offset > revealWidth / 2 || -predicted > revealWidth {
+                    withAnimation(.snappy(duration: 0.25)) { offset = -revealWidth }
                     openID = id
                 } else {
                     close()
