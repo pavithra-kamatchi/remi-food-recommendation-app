@@ -6,13 +6,16 @@ import Vision
 ///
 /// Receipts go to the Remmi OCR server (`scanReceiptOnServer`, backend/api): the Python pipeline's
 /// structured result. Apple Vision (`processImage`, VNRecognizeTextRequest plus simple line rules) is kept as
-/// a separately identified experimental baseline, and is what the fridge scan uses.
+/// a separately identified experimental baseline. Fridge photos go to the server's food detector
+/// (`scanFridgeOnServer`), with Apple Vision as the same experimental alternative.
 final class ScannerService: NSObject, ObservableObject {
 
     /// Which reader produced `extractedItems`.
     enum Engine: Equatable {
         /// The Remmi OCR server (EasyOCR + row reconstruction + contextual parser).
         case remmiServer
+        /// The Remmi server's food detector (Neha's YOLO baseline), for fridge photos.
+        case remmiDetector
         /// On-device Apple Vision with simple line rules: the experimental baseline.
         case appleVision
     }
@@ -20,6 +23,8 @@ final class ScannerService: NSObject, ObservableObject {
     @Published var engine: Engine = .remmiServer
     /// The server's receipt-level result (review flags, store, total) for the last server scan.
     @Published var receiptOutcome: ReceiptScanAPI.Outcome?
+    /// Set when the last fridge scan worked but found no food: the foods the detector knows, for the message.
+    @Published var fridgeFoundNothing: [String]?
 
     @Published var capturedImage: UIImage?
     @Published var recognizedText: String = ""
@@ -57,6 +62,33 @@ final class ScannerService: NSObject, ObservableObject {
         }
     }
 
+    // MARK: - Remmi food detector (fridge photos)
+
+    /// Sends a fridge photo to the Remmi server's food detector and maps its result for review. Finding no food
+    /// is reported as such (`fridgeFoundNothing`); a failure shows its message. Nothing is ever substituted.
+    func scanFridgeOnServer(_ image: UIImage, serverURL: String) {
+        engine = .remmiDetector
+        isProcessing = true
+        errorMessage = nil
+        receiptOutcome = nil
+        fridgeFoundNothing = nil
+        extractedItems = []
+        Task { @MainActor in
+            do {
+                let outcome = try await FridgeScanAPI.scan(image, serverURL: serverURL)
+                self.isProcessing = false
+                if outcome.results.isEmpty {
+                    self.fridgeFoundNothing = outcome.knownFoods
+                } else {
+                    self.extractedItems = outcome.results
+                }
+            } catch {
+                self.isProcessing = false
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
     // MARK: - Apple Vision (experimental baseline)
 
     /// Performs OCR on the given image using VNRecognizeTextRequest. Experimental baseline: on-device text
@@ -69,6 +101,7 @@ final class ScannerService: NSObject, ObservableObject {
 
         engine = .appleVision
         receiptOutcome = nil
+        fridgeFoundNothing = nil
         isProcessing = true
         errorMessage = nil
 
@@ -264,6 +297,7 @@ final class ScannerService: NSObject, ObservableObject {
         isProcessing = false
         errorMessage = nil
         receiptOutcome = nil
+        fridgeFoundNothing = nil
     }
 }
 

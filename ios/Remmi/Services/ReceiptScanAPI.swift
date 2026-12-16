@@ -84,12 +84,14 @@ enum ReceiptScanAPI {
         )
     }
 
-    static func endpointURL(_ serverURL: String) throws -> URL {
+    /// The server address as typed, normalised, plus `path` (the receipt endpoint unless another is given;
+    /// the fridge scan uses the same address).
+    static func endpointURL(_ serverURL: String, path: String = "/v1/receipts/scan") throws -> URL {
         var text = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { throw ReceiptScanError.noServerAddress }
         if !text.contains("://") { text = "http://" + text }
         while text.hasSuffix("/") { text.removeLast() }
-        guard let url = URL(string: text + "/v1/receipts/scan"), url.host != nil else {
+        guard let url = URL(string: text + path), url.host != nil else {
             throw ReceiptScanError.invalidServerAddress(serverURL)
         }
         return url

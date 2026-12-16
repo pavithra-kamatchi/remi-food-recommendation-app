@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// "Smart import": choose a scan source, capture with camera or photo library, read it (receipts: the Remmi
-/// OCR server; experimental: Apple Vision on the device), then review and correct the results before adding
-/// them to the kitchen.
+/// OCR server; fridge photos: the Remmi server's food detector; experimental: Apple Vision on the device), then
+/// review and correct the results before adding them to the kitchen.
 struct ScanSheet: View {
     @EnvironmentObject private var state: AppState
     @StateObject private var scanner = ScannerService()
@@ -14,7 +14,7 @@ struct ScanSheet: View {
     /// The server field is a developer setting, hidden by default: long-press the scan screen's title to show
     /// or hide it. It also opens on its own when no address has been saved yet.
     @State private var showingServerSettings = false
-    /// Receipts only: read with the experimental Apple Vision baseline instead of the server.
+    /// Read with the experimental Apple Vision baseline instead of the server (receipts and fridge photos).
     @State private var useVisionBaseline = false
     /// Where the items on the review screen came from.
     @State private var reviewSource: ReviewSource = .remmiServer
@@ -23,11 +23,12 @@ struct ScanSheet: View {
     @State private var draft = ScanResult(name: "", quantity: "", location: .pantry, daysLeft: 7)
 
     enum ReviewSource {
-        case remmiServer, appleVision, demo
+        case remmiServer, remmiDetector, appleVision, demo
 
         var label: String {
             switch self {
             case .remmiServer: "REVIEW SCAN \u{00B7} REMMI OCR"
+            case .remmiDetector: "REVIEW SCAN \u{00B7} REMMI FOOD DETECTOR"
             case .appleVision: "REVIEW SCAN \u{00B7} APPLE VISION (EXPERIMENTAL)"
             case .demo: "REVIEW SCAN \u{00B7} DEMO DATA"
             }
@@ -56,7 +57,11 @@ struct ScanSheet: View {
                 editableItems = scanner.extractedItems.map {
                     EditableScanItem(result: $0, included: !($0.receiptLine?.uncertain ?? false))
                 }
-                reviewSource = scanner.engine == .remmiServer ? .remmiServer : .appleVision
+                switch scanner.engine {
+                case .remmiServer: reviewSource = .remmiServer
+                case .remmiDetector: reviewSource = .remmiDetector
+                case .appleVision: reviewSource = .appleVision
+                }
             }
         }
     }
@@ -71,12 +76,12 @@ struct ScanSheet: View {
             intro: "Choose a source. You'll review every ingredient before it's added."
         )
         VStack(spacing: 9) {
-            choice(icon: .camera, title: "Scan a receipt", subtitle: "Best after a grocery shop") { state.scanType = .receipt }
-            choice(icon: .kitchen, title: "Scan your fridge", subtitle: "Photograph shelves or drawers") { state.scanType = .fridge }
+            choice(icon: .camera, title: "Scan a receipt", subtitle: "Best after a grocery shop") { startScan(.receipt) }
+            choice(icon: .kitchen, title: "Scan your fridge", subtitle: "Photograph shelves, a fruit bowl or a counter") { startScan(.fridge) }
         }
         HStack(spacing: 6) {
             Icon(.check, size: 14)
-            Text("Receipts are read by the Remmi OCR server. Fridge photos use Apple Vision on this device.").dmSans(9)
+            Text("Receipts are read by the Remmi OCR server, fridge photos by its food detector.").dmSans(9)
         }
         .foregroundStyle(Color(hex: 0x8D958E))
         .frame(maxWidth: .infinity)
@@ -108,18 +113,32 @@ struct ScanSheet: View {
 
     // MARK: - Capture
 
-    /// Receipts are read by the Remmi OCR server unless the user picks the experimental Apple Vision baseline.
-    /// The fridge scan always uses Apple Vision (the server reads receipts only).
+    /// Receipts go to the Remmi OCR server and fridge photos to its food detector, unless the user picks the
+    /// experimental Apple Vision baseline.
     private func usesServer(_ scanType: ScanType) -> Bool {
-        scanType == .receipt && !useVisionBaseline
+        !useVisionBaseline
     }
 
     private func process(_ image: UIImage, _ scanType: ScanType) {
-        if usesServer(scanType) {
-            scanner.scanReceiptOnServer(image, serverURL: serverURL)
-        } else {
+        guard usesServer(scanType) else {
             scanner.processImage(image)
+            return
         }
+        switch scanType {
+        case .receipt: scanner.scanReceiptOnServer(image, serverURL: serverURL)
+        case .fridge: scanner.scanFridgeOnServer(image, serverURL: serverURL)
+        }
+    }
+
+    /// A new scan of either kind starts on the server, with nothing left over from the last one.
+    private func startScan(_ scanType: ScanType) {
+        useVisionBaseline = false
+        scanner.reset()
+        state.scanType = scanType
+    }
+
+    private var knownFoodsText: String {
+        FridgeScanResult.knownFoodsText(scanner.fridgeFoundNothing ?? FridgeScanResult.defaultKnownFoods)
     }
 
     @ViewBuilder
@@ -131,7 +150,9 @@ struct ScanSheet: View {
                 ? (usesServer(scanType)
                     ? "Take a photo of your grocery receipt. The Remmi OCR server reads it, and you check every item before it's added."
                     : "Experimental: Apple Vision reads the receipt on this device with simple line rules, not the Remmi OCR pipeline.")
-                : "Experimental: Apple Vision reads any text in the photo on this device. It does not recognise food itself."
+                : (usesServer(scanType)
+                    ? "Photograph your fridge shelves, a fruit bowl or a counter. The Remmi food detector finds the food, and you check every item before it's added. It currently recognises: \(knownFoodsText)."
+                    : "Experimental: Apple Vision reads any text in the photo on this device. It does not recognise food itself.")
         )
         .onLongPressGesture(minimumDuration: 0.8) {
             guard usesServer(scanType) else { return }
@@ -140,6 +161,27 @@ struct ScanSheet: View {
         }
         .onAppear {
             if serverURL.trimmingCharacters(in: .whitespaces).isEmpty { showingServerSettings = true }
+        }
+
+        if scanType == .fridge, scanner.fridgeFoundNothing != nil {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("No food recognised in this photo").dmSans(11, weight: 700, color: Color(hex: 0x8A5A1F))
+                Text("The detector currently knows only: \(knownFoodsText). Try a closer, well-lit photo of those foods, or add other items by hand.")
+                    .dmSans(10, lineHeight: 1.45, color: Color(hex: 0x8A5A1F))
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    state.scanType = nil
+                    state.sheet = .add
+                } label: {
+                    Text("Add items manually").dmSans(10, weight: 700, color: Color(hex: 0x4F6254))
+                }
+                .buttonStyle(.flat)
+                .padding(.top, 4)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .card(radius: 14, fill: Color(hex: 0xFFF6E8), border: Color(hex: 0xEED9B6))
+            .padding(.bottom, 12)
         }
 
         if let error = scanner.errorMessage {
@@ -194,19 +236,20 @@ struct ScanSheet: View {
             .buttonStyle(.flat)
             #endif
 
-            if scanType == .receipt {
-                Button {
-                    useVisionBaseline.toggle()
-                    scanner.errorMessage = nil
-                } label: {
-                    Text(useVisionBaseline ? "Use the Remmi OCR server instead"
-                                           : "Try the experimental on-device reader (Apple Vision)")
-                        .dmSans(10, weight: 600, color: Color(hex: 0x6A746C))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 36)
-                }
-                .buttonStyle(.flat)
+            Button {
+                useVisionBaseline.toggle()
+                scanner.errorMessage = nil
+                scanner.fridgeFoundNothing = nil
+            } label: {
+                Text(useVisionBaseline
+                     ? (scanType == .receipt ? "Use the Remmi OCR server instead" : "Use the Remmi food detector instead")
+                     : (scanType == .receipt ? "Try the experimental on-device reader (Apple Vision)"
+                                             : "Try the experimental on-device text reader (Apple Vision)"))
+                    .dmSans(10, weight: 600, color: Color(hex: 0x6A746C))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
             }
+            .buttonStyle(.flat)
 
             SheetSecondaryButton(title: "Use demo data instead") {
                 useMockData(scanType)
@@ -240,15 +283,29 @@ struct ScanSheet: View {
         VStack(spacing: 16) {
             SheetHeader(
                 label: "PROCESSING",
-                title: scanner.engine == .remmiServer ? "Reading your receipt..." : "Analyzing image...",
-                intro: scanner.engine == .remmiServer
-                    ? "Uploading the photo to the Remmi OCR server and reading every line. This usually takes 5 to 30 seconds."
-                    : "Running Apple Vision text recognition on this device (experimental)."
+                title: processingTitle,
+                intro: processingIntro
             )
             ProgressView()
                 .progressViewStyle(.circular)
                 .scaleEffect(1.2)
                 .padding(.vertical, 20)
+        }
+    }
+
+    private var processingTitle: String {
+        switch scanner.engine {
+        case .remmiServer: "Reading your receipt..."
+        case .remmiDetector: "Finding food..."
+        case .appleVision: "Analyzing image..."
+        }
+    }
+
+    private var processingIntro: String {
+        switch scanner.engine {
+        case .remmiServer: "Uploading the photo to the Remmi OCR server and reading every line. This usually takes 5 to 30 seconds."
+        case .remmiDetector: "Uploading the photo to the Remmi food detector. This takes a few seconds (longer for the first scan, while the detector loads)."
+        case .appleVision: "Running Apple Vision text recognition on this device (experimental)."
         }
     }
 
@@ -260,7 +317,9 @@ struct ScanSheet: View {
         SheetHeader(
             label: reviewSource.label,
             title: "\(included.count) items found",
-            intro: "Tap an item to fix its name, quantity or storage. Untick it to leave it out, or remove it. Nothing is added until you confirm."
+            intro: reviewSource == .remmiDetector
+                ? "Tap an item to fix its name, count or storage. Untick it to leave it out, or remove it. Only foods the detector knows are listed; add anything else by hand."
+                : "Tap an item to fix its name, quantity or storage. Untick it to leave it out, or remove it. Nothing is added until you confirm."
         )
 
         if reviewSource == .remmiServer, let outcome = scanner.receiptOutcome, outcome.receiptNeedsReview {
@@ -327,6 +386,9 @@ struct ScanSheet: View {
                                 .padding(.top, 3)
                             if let line = item.result.receiptLine {
                                 receiptDetail(line)
+                            }
+                            if let detection = item.result.detection {
+                                detectionDetail(detection)
                             }
                         }
                         .padding(.leading, 11)
@@ -400,6 +462,22 @@ struct ScanSheet: View {
         .padding(.top, 4)
     }
 
+    /// What the detector saw for this item, and a warning when it was unsure.
+    @ViewBuilder
+    private func detectionDetail(_ detection: FoodDetection) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            let percent = Int((detection.confidence * 100).rounded())
+            Text("Detected \(detection.detectedName)\(detection.count > 1 ? " \u{00D7}\(detection.count)" : "") \u{00B7} \(percent)% confident")
+                .dmSans(9, color: Color(hex: 0x8B928B))
+            if detection.isLowConfidence {
+                Text("Low confidence: check this really is \(detection.detectedName) and the count is right")
+                    .dmSans(9, weight: 700, color: Color(hex: 0xB57A2D))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, 4)
+    }
+
     // MARK: - Edit Item
 
     /// Same fields as "Add an item", for one scanned item. The receipt line stays as read, for reference.
@@ -408,7 +486,9 @@ struct ScanSheet: View {
         SheetHeader(
             label: "EDIT ITEM",
             title: "Fix this item",
-            intro: draft.receiptLine.map { "On the receipt: \($0.descriptionRaw)" } ?? "Change anything that was read wrong."
+            intro: draft.receiptLine.map { "On the receipt: \($0.descriptionRaw)" }
+                ?? draft.detection.map { "The detector saw: \($0.detectedName)" }
+                ?? "Change anything that was read wrong."
         )
         VStack(spacing: 12) {
             FormField(caption: "ITEM NAME") {
