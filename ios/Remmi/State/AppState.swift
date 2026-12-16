@@ -42,6 +42,15 @@ final class AppState: ObservableObject {
     // New: Recommendation scores (cached)
     @Published var recommendedRecipes: [RecommendationEngine.ScoredRecipe] = []
 
+    /// The last item removed from the kitchen, kept briefly so it can be undone.
+    struct RemovedItem {
+        let item: KitchenItem
+        let index: Int
+    }
+
+    @Published var recentlyRemoved: RemovedItem?
+    private var undoTimer: DispatchWorkItem?
+
     private var lastID = 1_000
 
     private func nextID() -> Int {
@@ -146,8 +155,29 @@ final class AppState: ObservableObject {
 
     func removeSelectedItem() {
         guard let selectedItem else { return }
-        items.removeAll { $0.id == selectedItem.id }
         sheet = nil
+        removeItem(selectedItem)
+    }
+
+    /// Removes an item and offers a short-lived undo.
+    func removeItem(_ item: KitchenItem) {
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        items.remove(at: index)
+        recentlyRemoved = RemovedItem(item: item, index: index)
+        updateRecommendations()
+
+        undoTimer?.cancel()
+        let timer = DispatchWorkItem { [weak self] in self?.recentlyRemoved = nil }
+        undoTimer = timer
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: timer)
+    }
+
+    /// Puts the most recently removed item back where it was.
+    func undoRemove() {
+        guard let removed = recentlyRemoved else { return }
+        undoTimer?.cancel()
+        items.insert(removed.item, at: min(removed.index, items.count))
+        recentlyRemoved = nil
         updateRecommendations()
     }
 

@@ -5,53 +5,84 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var state: AppState
 
+    /// Full screen height, home indicator and status bar included.
+    private var screenHeight: CGFloat {
+        let scene = UIApplication.shared.connectedScenes.first { $0 is UIWindowScene } as? UIWindowScene
+        return scene?.screen.bounds.height ?? 932
+    }
+
     var body: some View {
-        GeometryReader { proxy in
-            ZStack {
-                mainContent
-                    .blur(radius: state.isOverlayPresented ? 3 : 0)
-                    .animation(state.isOverlayPresented ? .timingCurve(0.25, 0.1, 0.25, 1, duration: 0.2) : nil, value: state.isOverlayPresented)
-
-                if state.sheet != nil {
-                    BottomSheet(onDismiss: state.dismissSheet) {
-                        sheetContent
+        mainContent
+            .blur(radius: state.isOverlayPresented ? 3 : 0)
+            .animation(state.isOverlayPresented ? .timingCurve(0.25, 0.1, 0.25, 1, duration: 0.2) : nil, value: state.isOverlayPresented)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Sheets are drawn over the main screen, which always fills the
+            // iPhone, so they always span its full width and sit on its
+            // bottom edge. (Inside a GeometryReader + ZStack, iOS 27 gave them
+            // almost no size: a narrow panel, or one centred on the corner.)
+            .overlay {
+                ZStack(alignment: .bottom) {
+                    if state.sheet != nil {
+                        BottomSheet(onDismiss: state.dismissSheet) {
+                            sheetContent
+                        }
+                        .zIndex(2)
                     }
-                    .zIndex(2)
-                }
 
-                if let kind = state.activeRecipeFilter {
-                    BottomSheet(
-                        showsCloseButton: false,
-                        maxHeight: min(720, (proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom) * 0.88),
-                        onDismiss: state.dismissRecipeFilter
-                    ) {
-                        RecipeFilterSheet(kind: kind)
+                    if let kind = state.activeRecipeFilter {
+                        BottomSheet(
+                            showsCloseButton: false,
+                            maxHeight: min(720, screenHeight * 0.88),
+                            onDismiss: state.dismissRecipeFilter
+                        ) {
+                            RecipeFilterSheet(kind: kind)
+                        }
+                        .id(kind)
+                        .zIndex(3)
                     }
-                    .id(kind)
-                    .zIndex(3)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
-        }
-        .foregroundStyle(Palette.ink)
-        .tint(Palette.forest)
+            .foregroundStyle(Palette.ink)
+            .tint(Palette.forest)
     }
 
     private var mainContent: some View {
-        ZStack(alignment: .bottom) {
+        ZStack {
             Palette.page.ignoresSafeArea()
 
-            ScrollView {
-                page
-                    .padding(.top, 42)
-                    .padding(.horizontal, 22)
-                    .padding(.bottom, 112)
-                    .enterAnimation()
+            TabView(selection: $state.tab) {
+                ForEach(AppTab.allCases) { tab in
+                    ScrollView {
+                        page(for: tab)
+                            .padding(.top, 42)
+                            .padding(.horizontal, 22)
+                            .padding(.bottom, 30)
+                            .enterAnimation()
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                    .tag(tab)
+                    .tabItem {
+                        Label(tab.title, systemImage: tabSymbol(tab, selected: state.tab == tab))
+                    }
+                }
             }
-            .scrollDismissesKeyboard(.interactively)
-            // A fresh page (and scroll position) for each tab, as in the prototype.
-            .id(state.tab)
+            .tint(Palette.forest)
+            .toolbarBackground(Palette.page, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
+            .ignoresSafeArea(.keyboard)
 
-            BottomNav()
+            if let removed = state.recentlyRemoved {
+                VStack {
+                    Spacer()
+                    UndoBanner(itemName: removed.item.name, onUndo: state.undoRemove)
+                        .padding(.horizontal, 22)
+                        .padding(.bottom, 68)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .id(removed.item.id)
+                }
+                .allowsHitTesting(true)
+            }
 
             if let recipe = state.selectedRecipe {
                 RecipeModalView(recipe: recipe)
@@ -60,18 +91,27 @@ struct ContentView: View {
                     .zIndex(1)
             }
         }
-        // Keep the tab bar in place when the keyboard appears.
-        .ignoresSafeArea(.keyboard)
+        .animation(.easeOut(duration: 0.22), value: state.recentlyRemoved?.item.id)
     }
 
     @ViewBuilder
-    private var page: some View {
-        switch state.tab {
+    private func page(for tab: AppTab) -> some View {
+        switch tab {
         case .home: HomeView()
         case .kitchen: KitchenView()
         case .recipes: RecipesView()
         case .grocery: GroceryView()
         case .profile: ProfileView()
+        }
+    }
+
+    private func tabSymbol(_ tab: AppTab, selected: Bool) -> String {
+        switch tab {
+        case .home: selected ? "house.fill" : "house"
+        case .kitchen: selected ? "square.grid.2x2.fill" : "square.grid.2x2"
+        case .recipes: selected ? "book.closed.fill" : "book.closed"
+        case .grocery: selected ? "cart.fill" : "cart"
+        case .profile: selected ? "person.crop.circle.fill" : "person.crop.circle"
         }
     }
 

@@ -22,6 +22,9 @@ struct BottomSheet<Content: View>: View {
 
             panel.sheetUpAnimation()
         }
+        // Always fill the screen with the panel on the bottom edge, whatever
+        // size the parent offers.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 
     private var panel: some View {
