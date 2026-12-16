@@ -17,16 +17,24 @@ struct LoginView: View {
 
             // Logo area
             VStack(spacing: 0) {
-                Icon(.recipes, size: 48)
-                    .foregroundStyle(Color(hex: 0x36533F))
-                    .frame(width: 80, height: 80)
-                    .background(Circle().fill(Color(hex: 0xE5EDE2)))
+                // The chef mouse. The drawing is cropped flat at the bottom, so the
+                // last tenth fades softly into the page. It shrinks while registering
+                // to leave room for the two extra fields.
+                Image("login-mouse")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: isRegistering ? 110 : 170)
+                    .mask(
+                        LinearGradient(
+                            stops: [.init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .accessibilityHidden(true)
 
-                Text("Remmi").manrope(32, weight: 700, color: Color(hex: 0x273129))
-                    .padding(.top, 16)
-                Text("Cook smarter with what you have")
-                    .dmSans(12, color: Color(hex: 0x899089))
-                    .padding(.top, 4)
+                VarsityWordmark(text: "REMMI")
+                    .padding(.top, 10)
             }
 
             Spacer().frame(height: 40)
@@ -35,15 +43,15 @@ struct LoginView: View {
             VStack(spacing: 14) {
                 if isRegistering {
                     FormField(caption: "FIRST NAME") {
-                        StyledTextField(placeholder: "Your first name", text: $firstName, style: .form)
+                        StyledTextField(placeholder: "Your first name", text: $firstName, style: .login)
                     }
                     FormField(caption: "USERNAME") {
-                        StyledTextField(placeholder: "Choose a username", text: $username, style: .form)
+                        StyledTextField(placeholder: "Choose a username", text: $username, style: .login)
                     }
                 }
 
                 FormField(caption: "EMAIL") {
-                    StyledTextField(placeholder: "you@cornell.edu", text: $email, style: .form)
+                    StyledTextField(placeholder: "you@cornell.edu", text: $email, style: .login)
                 }
 
                 FormField(caption: "PASSWORD") {
@@ -52,9 +60,9 @@ struct LoginView: View {
                         .padding(.horizontal, 11)
                         .frame(height: 44)
                         .background(
-                            RoundedRectangle(cornerRadius: 12)
+                            Rectangle()
                                 .fill(.white)
-                                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.controlBorder, lineWidth: 1))
+                                .overlay(Rectangle().strokeBorder(Palette.controlBorder, lineWidth: 1))
                         )
                 }
 
@@ -71,11 +79,11 @@ struct LoginView: View {
                         ProgressView()
                             .progressViewStyle(.circular)
                             .tint(.white)
-                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .frame(width: 140, height: 50)
                     } else {
                         Text(isRegistering ? "Create account" : "Sign in")
                             .dmSans(13, weight: 700, color: .white)
-                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .frame(width: 140, height: 50)
                     }
                 }
                 .background(RoundedRectangle(cornerRadius: 16).fill(Palette.forest))
@@ -102,13 +110,13 @@ struct LoginView: View {
                 state.skipLogin()
             } label: {
                 Text("Continue without an account")
-                    .dmSans(10, color: Color(hex: 0x899089))
+                    .dmSans(11, weight: 600, color: Palette.forest)
                     .padding(.vertical, 12)
             }
             .buttonStyle(.flat)
         }
         .padding(.horizontal, 20)
-        .background(Palette.page.ignoresSafeArea())
+        .background(PlaidBackground().ignoresSafeArea())
     }
 
     private func submit() async {

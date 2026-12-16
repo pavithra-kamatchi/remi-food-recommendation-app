@@ -1,42 +1,24 @@
 import CoreText
 import SwiftUI
 
-/// The two typefaces used by the design (DM Sans for body copy, Manrope for headings).
-/// Both ship as variable fonts so weights and optical size match the web build exactly.
+/// The two text roles in the design: body copy (`dmSans`) and headings (`manrope`).
+/// Both are now set in SF Pro, Apple's system font; the role names are kept so the
+/// call sites did not have to change.
 enum FontFamily {
     case dmSans
     case manrope
 
-    fileprivate var postScriptName: String {
-        switch self {
-        case .dmSans: "DMSans-9ptRegular"
-        case .manrope: "Manrope-ExtraLight"
-        }
-    }
+    /// (ascent + descent) / unitsPerEm from SF Pro's `hhea` table (1950 + 494) / 2048:
+    /// the height SwiftUI gives a single line of text before any extra line spacing.
+    var naturalLineHeight: CGFloat { 1.193 }
 
-    /// (ascent + descent) / unitsPerEm from each font's `hhea` table: the height
-    /// SwiftUI gives a single line of text before any extra line spacing.
-    var naturalLineHeight: CGFloat {
-        switch self {
-        case .dmSans: 1.302
-        case .manrope: 1.366
-        }
-    }
-
-    var ascent: CGFloat {
-        switch self {
-        case .dmSans: 0.992
-        case .manrope: 1.066
-        }
-    }
+    /// SF Pro's ascender, 1950 / 2048.
+    var ascent: CGFloat { 0.952 }
 }
 
 enum RemmiFonts {
-    private static let weightAxis = NSNumber(value: 0x7767_6874) // 'wght'
-    private static let opticalSizeAxis = NSNumber(value: 0x6F70_737A) // 'opsz'
-    private static var cache: [String: Font] = [:]
-
-    /// Registers the bundled font files with the process. Call once at launch.
+    /// Registers the bundled font files (the Agbalumo logotype) with the process.
+    /// Call once at launch. SF Pro is built into iOS and needs no registering.
     static func register(bundle: Bundle = .main) {
         let urls = bundle.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []
         for url in urls {
@@ -44,24 +26,30 @@ enum RemmiFonts {
         }
     }
 
-    static func font(_ family: FontFamily, size: CGFloat, weight: CGFloat) -> Font {
-        let key = "\(family)-\(size)-\(weight)"
-        if let cached = cache[key] { return cached }
+    /// The "REMMI" wordmark, set in Agbalumo.
+    static func logotype(size: CGFloat) -> Font {
+        .custom("Agbalumo-Regular", fixedSize: size)
+    }
 
-        var variations: [NSNumber: NSNumber] = [weightAxis: NSNumber(value: Double(weight))]
-        if family == .dmSans {
-            // The design loads DM Sans from Google Fonts without the opsz axis, which
-            // serves it pinned at the default 14pt optical size.
-            variations[opticalSizeAxis] = NSNumber(value: 14)
+    /// SF Pro at `size` points and a CSS-style numeric `weight` (100–900).
+    /// iOS switches between SF Pro Text and SF Pro Display by size on its own.
+    static func font(_ family: FontFamily, size: CGFloat, weight: CGFloat) -> Font {
+        .system(size: size, weight: fontWeight(weight))
+    }
+
+    /// Maps a CSS weight to the nearest SwiftUI weight.
+    private static func fontWeight(_ weight: CGFloat) -> Font.Weight {
+        switch weight {
+        case ..<150: .ultraLight
+        case ..<250: .thin
+        case ..<350: .light
+        case ..<450: .regular
+        case ..<550: .medium
+        case ..<650: .semibold
+        case ..<750: .bold
+        case ..<850: .heavy
+        default: .black
         }
-        let attributes: [CFString: Any] = [
-            kCTFontNameAttribute: family.postScriptName,
-            kCTFontVariationAttribute: variations,
-        ]
-        let descriptor = CTFontDescriptorCreateWithAttributes(attributes as CFDictionary)
-        let font = Font(CTFontCreateWithFontDescriptor(descriptor, size, nil))
-        cache[key] = font
-        return font
     }
 }
 
