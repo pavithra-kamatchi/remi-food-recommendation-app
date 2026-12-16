@@ -7,7 +7,7 @@ Remmi helps students track kitchen ingredients, see what's expiring, and find re
 | Path | Contents |
 | --- | --- |
 | `ios/` | Native iPhone app (SwiftUI). This is the frontend. |
-| `backend/` | Python backend (not yet implemented). |
+| `backend/` | Python backend. Currently the OCR development environment only; setup in [`backend/README.md`](backend/README.md). |
 
 ## Running the iOS app
 
