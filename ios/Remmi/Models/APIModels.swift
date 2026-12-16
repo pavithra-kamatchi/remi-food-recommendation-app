@@ -95,14 +95,18 @@ struct APIScanItem: Decodable {
 struct APIRecipe: Decodable, Identifiable {
     let id: Int
     let name: String
+    /// The recipe's shared key (`mealdb:<id>` for catalog recipes), when it has one.
+    var key: String? = nil
     let cuisine: String
-    let minutes: Int
-    let ability: String
-    let budget: String
+    /// nil when the recipe's source does not give one.
+    let minutes: Int?
+    let ability: String?
+    let budget: String?
     let dietary: [String]
     let ingredients: [String]
     let instructions: [String]
     let source: String
+    var image_url: String? = nil
     let author_name: String?
     let author_year: String?
     let quote: String?
@@ -116,7 +120,7 @@ struct APIRecipe: Decodable, Identifiable {
         let tones: [RecipeTone] = [.sage, .oat, .clay]
         return Recipe(
             name: name,
-            meta: "\(minutes) min \u{00B7} \(ability)",
+            meta: [minutes.map { "\($0) min" }, ability].compactMap { $0 }.joined(separator: " \u{00B7} "),
             cuisine: cuisine,
             minutes: minutes,
             ability: ability,
@@ -128,7 +132,8 @@ struct APIRecipe: Decodable, Identifiable {
             quote: quote ?? "A recipe from the Remmi community.",
             cooked: times_cooked,
             instructions: instructions,
-            key: "backend:\(id)"
+            key: key ?? "backend:\(id)",
+            imageURL: image_url.flatMap(URL.init(string:))
         )
     }
 }

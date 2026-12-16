@@ -148,6 +148,21 @@ enum RecommendationEngine {
         return urgencySum / Double(matchCount)
     }
 
+    /// Score for a preference the recipe's source says nothing about (no cooking time, difficulty or
+    /// price): halfway between a match (1.0) and the lowest mismatch, so a recipe that is known to fit
+    /// ranks above one that might, and an unknown value is neither rewarded nor treated as a mismatch.
+    static let unknownFit = 0.5
+
+    private static func timeFit(_ minutes: Int?, available: Int) -> Double {
+        guard let minutes else { return (1.0 + 0.3) / 2 }
+        return minutes <= available ? 1.0 : 0.3
+    }
+
+    private static func difficultyFit(_ ability: String?, preferred: String) -> Double {
+        if preferred == "Any" || ability == preferred { return 1.0 }
+        return ability == nil ? (1.0 + 0.5) / 2 : 0.5
+    }
+
     /// Preference fit score: how well the recipe matches the user's stated preferences.
     private static func preferenceFitScore(recipe: Recipe, preferences: UserPreferences) -> Double {
         var score = 0.0
@@ -157,10 +172,12 @@ enum RecommendationEngine {
         factors += 1
         if preferences.cookingAbility == "Any" || recipe.ability == preferences.cookingAbility {
             score += 1.0
+        } else if recipe.ability == nil {
+            score += unknownFit // the source gives no difficulty
         } else {
             let levels = ["Easy": 1, "Medium": 2, "Hard": 3]
             let userLevel = levels[preferences.cookingAbility] ?? 2
-            let recipeLevel = levels[recipe.ability] ?? 2
+            let recipeLevel = recipe.ability.flatMap { levels[$0] } ?? 2
             if recipeLevel <= userLevel {
                 score += 0.7 // Recipe is easier than user's level
             } else {
@@ -172,16 +189,22 @@ enum RecommendationEngine {
         factors += 1
         if preferences.budgetPreference == "Any" || recipe.budget == preferences.budgetPreference {
             score += 1.0
+        } else if recipe.budget == nil {
+            score += unknownFit // the source gives no price
         } else {
             score += 0.5
         }
 
         // Time match
         factors += 1
-        if recipe.minutes <= preferences.timeAvailable {
-            score += 1.0
-        } else if recipe.minutes <= preferences.timeAvailable * 2 {
-            score += 0.4
+        if let minutes = recipe.minutes {
+            if minutes <= preferences.timeAvailable {
+                score += 1.0
+            } else if minutes <= preferences.timeAvailable * 2 {
+                score += 0.4
+            }
+        } else {
+            score += unknownFit // the source gives no cooking time
         }
 
         // Fitness goal match (approximate based on dietary tags)
@@ -262,8 +285,8 @@ enum RecommendationEngine {
                 weights.ingredientMatch * ingredientScore
                 + weights.expirationUrgency * expirationScore
                 + weights.preferencesFit * preferenceScore
-                + weights.timeFit * (recipe.minutes <= preferences.timeAvailable ? 1.0 : 0.3)
-                + weights.difficultyFit * (recipe.ability == preferences.cookingAbility || preferences.cookingAbility == "Any" ? 1.0 : 0.5)
+                + weights.timeFit * timeFit(recipe.minutes, available: preferences.timeAvailable)
+                + weights.difficultyFit * difficultyFit(recipe.ability, preferred: preferences.cookingAbility)
 
             return ScoredRecipe(
                 recipe: recipe,

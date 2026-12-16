@@ -1,6 +1,8 @@
 import Foundation
 
-/// Loads the bundled, filtered open recipe catalog without a network request.
+/// Loads the bundled recipe catalog (`recipe-catalog.json`, built from TheMealDB by
+/// `tools/build_mealdb_catalog.py`) without a network request. The backend seeds the same file, so a
+/// recipe's `key` (`mealdb:<id>`) names the same recipe on both sides.
 enum RecipeCatalog {
     static let recipes: [Recipe] = {
         guard
@@ -17,42 +19,57 @@ enum RecipeCatalog {
         guard let records = try? JSONDecoder().decode([CatalogRecipe].self, from: data) else { return [] }
         return records.map(\.recipe)
     }
+
+    /// TheMealDB serves smaller copies of each photo at `<url>/small` (200 px) and `/medium` (350 px).
+    enum PhotoSize: String {
+        case small, medium, large
+    }
+
+    static func photoURL(_ url: URL, size: PhotoSize) -> URL {
+        url.host?.hasSuffix("themealdb.com") == true ? url.appendingPathComponent(size.rawValue) : url
+    }
 }
 
 private struct CatalogRecipe: Decodable {
+    struct Line: Decodable {
+        let line: String
+        let measure: String
+        let name: String
+    }
+
     let key: String
     let name: String
-    let meta: String
+    let category: String
     let cuisine: String
-    let minutes: Int
-    let ability: String
-    let budget: String
+    let minutes: Int?
+    let ability: String?
+    let budget: String?
     let dietary: [String]
-    let tone: String
-    let ingredients: [String]
-    let sharedBy: String
-    let quote: String
-    let cooked: Int
+    let ingredients: [Line]
     let instructions: [String]
+    let imageURL: String?
     let attribution: RecipeAttribution
 
     var recipe: Recipe {
-        Recipe(
+        let tones: [RecipeTone] = [.sage, .oat, .clay]
+        let number = Int(key.split(separator: ":").last ?? "") ?? 0
+        return Recipe(
             name: name,
-            meta: meta,
+            meta: "\(category) \u{00B7} \(ingredients.count) ingredients",
             cuisine: cuisine,
             minutes: minutes,
             ability: ability,
             budget: budget,
             dietary: dietary,
-            tone: RecipeTone(rawValue: tone) ?? .sage,
-            ingredients: ingredients.map { Ingredient(name: $0) },
-            sharedBy: sharedBy,
-            quote: quote,
-            cooked: cooked,
+            tone: tones[number % tones.count],
+            ingredients: ingredients.map { Ingredient(name: $0.line) },
+            sharedBy: attribution.provider,
+            quote: "",
+            cooked: 0,
             instructions: instructions,
             key: key,
-            attribution: attribution
+            attribution: attribution,
+            imageURL: imageURL.flatMap(URL.init(string:))
         )
     }
 }

@@ -1,30 +1,70 @@
 import SwiftUI
 
-/// `.recipe-art`: gradient tile with an icon (Recipes list).
+/// A recipe photo, loaded only when it comes on screen and cached (`RecipePhotoLoader`). Until it
+/// arrives, or when it cannot be loaded, `placeholder` shows instead.
+struct RecipePhoto<Placeholder: View>: View {
+    let url: URL?
+    @ViewBuilder let placeholder: () -> Placeholder
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            placeholder()
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .transition(.opacity)
+            }
+        }
+        .accessibilityHidden(true)
+        .task(id: url) {
+            guard let url else { image = nil; return }
+            if let cached = RecipePhotoLoader.shared.cachedImage(for: url) {
+                image = cached
+                return
+            }
+            image = nil
+            let loaded = await RecipePhotoLoader.shared.image(for: url)
+            withAnimation(.easeOut(duration: 0.2)) { image = loaded }
+        }
+    }
+}
+
+/// `.recipe-art`: gradient tile with an icon (Recipes list), or the recipe's photo when it has one.
 struct RecipeArt: View {
     let tone: RecipeTone
     let icon: IconName
+    var photo: URL? = nil
     var size: CGFloat = 77
     var iconSize: CGFloat = 30
 
     var body: some View {
-        Icon(icon, size: iconSize)
-            .foregroundStyle(tone.artForeground)
-            .frame(width: size, height: size)
-            .background(CSSLinearGradient(angle: 145, colors: tone.artGradient))
-            .clipShape(RoundedRectangle(cornerRadius: 15))
+        RecipePhoto(url: photo.map { RecipeCatalog.photoURL($0, size: .medium) }) {
+            Icon(icon, size: iconSize)
+                .foregroundStyle(tone.artForeground)
+                .frame(width: size, height: size)
+                .background(CSSLinearGradient(angle: 145, colors: tone.artGradient))
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: 15))
     }
 }
 
-/// `.compact-recipe-art`: flat 48pt tile used on Home.
+/// `.compact-recipe-art`: flat 48pt tile used on Home, or the recipe's photo when it has one.
 struct CompactRecipeArt: View {
     let tone: RecipeTone
+    var photo: URL? = nil
 
     var body: some View {
-        Icon(.leaf, size: 23)
-            .foregroundStyle(tone.artForeground)
-            .frame(width: 48, height: 48)
-            .background(RoundedRectangle(cornerRadius: 12).fill(tone.compactFill))
+        RecipePhoto(url: photo.map { RecipeCatalog.photoURL($0, size: .small) }) {
+            Icon(.leaf, size: 23)
+                .foregroundStyle(tone.artForeground)
+                .frame(width: 48, height: 48)
+                .background(tone.compactFill)
+        }
+        .frame(width: 48, height: 48)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -37,7 +77,7 @@ struct HomeRecipeRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 0) {
-                CompactRecipeArt(tone: recipe.tone)
+                CompactRecipeArt(tone: recipe.tone, photo: recipe.imageURL)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(recipe.name).dmSans(12, weight: 700)
                     Text(recipe.meta)
@@ -68,7 +108,7 @@ struct LargeRecipeRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 0) {
-                RecipeArt(tone: recipe.tone, icon: icon)
+                RecipeArt(tone: recipe.tone, icon: icon, photo: recipe.imageURL)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(recipe.meta.uppercased())
                         .dmSans(9, weight: 500, color: Color(hex: 0x477052))
@@ -76,7 +116,7 @@ struct LargeRecipeRow: View {
                         .dmSans(13, weight: 700)
                         .padding(.top, 4)
                     Text(recipe.attribution.map {
-                        "Public domain · \($0.author) (\($0.year))"
+                        [recipe.cuisine, "via \($0.provider)"].filter { !$0.isEmpty }.joined(separator: " · ")
                     } ?? "Shared by \(recipe.sharedBy)")
                         .dmSans(8, color: Color(hex: 0x899089))
                         .lineLimit(1)

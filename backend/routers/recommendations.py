@@ -19,6 +19,7 @@ router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 def _recipe_response(recipe) -> RecipeResponse:
     return RecipeResponse(
         id=recipe.id,
+        key=recipe.key,
         name=recipe.name,
         cuisine=recipe.cuisine,
         minutes=recipe.minutes,
@@ -28,6 +29,8 @@ def _recipe_response(recipe) -> RecipeResponse:
         ingredients=json.loads(recipe.ingredients or "[]"),
         instructions=json.loads(recipe.instructions or "[]"),
         source=recipe.source,
+        image_url=recipe.image_url,
+        source_url=recipe.source_url,
         author_name=recipe.author_name,
         author_year=recipe.author_year,
         quote=recipe.quote,

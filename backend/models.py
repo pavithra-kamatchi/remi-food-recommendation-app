@@ -76,15 +76,22 @@ class Recipe(Base):
     __tablename__ = "recipes"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    # The id the iOS app uses for the same recipe ("mealdb:<id>", or "recipe:<name>" for the app's
+    # original recipes), so ratings and rankings refer to one recipe on both sides.
+    key = Column(String(120), unique=True, index=True, nullable=True)
     name = Column(String(300), nullable=False)
     cuisine = Column(String(100), default="")
-    minutes = Column(Integer, default=30)
-    ability = Column(String(20), default="Easy")  # Easy, Medium, Hard
-    budget = Column(String(20), default="Under $5")
+    # minutes, ability and budget are NULL when the recipe's source does not give them (no made-up
+    # default: every insert states them).
+    minutes = Column(Integer, nullable=True)
+    ability = Column(String(20), nullable=True)  # Easy, Medium, Hard
+    budget = Column(String(20), nullable=True)
     dietary = Column(Text, default="[]")  # JSON array
     ingredients = Column(Text, default="[]")  # JSON array of strings
     instructions = Column(Text, default="[]")  # JSON array of strings
-    source = Column(String(20), default="dataset")  # dataset, community
+    source = Column(String(20), default="dataset")  # dataset, community, catalog
+    image_url = Column(String(500), nullable=True)
+    source_url = Column(String(500), nullable=True)
     author_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     author_name = Column(String(100), nullable=True)
     author_year = Column(String(50), nullable=True)

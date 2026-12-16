@@ -34,7 +34,33 @@ enum MockData {
         KitchenItem(id: 15, name: "Limes", quantity: "3 whole", location: .fridge, daysLeft: 6, added: "Nov 6"),
     ]
 
-    static let sampleRecipes: [Recipe] = [
+    /// The original recipes, each with a photo bundled in the app (public-domain / CC0 photos from
+    /// Wikimedia Commons; sources in data/sample-recipe-photos/sources.json).
+    static let sampleRecipes: [Recipe] = sampleRecipeData.map { recipe in
+        var recipe = recipe
+        recipe.imageURL = samplePhotoFiles[recipe.name].flatMap {
+            Bundle.main.url(forResource: $0, withExtension: "jpg")
+        }
+        return recipe
+    }
+
+    private static let samplePhotoFiles: [String: String] = [
+        "Creamy spinach toast": "sample-creamy-spinach-toast",
+        "Avocado breakfast bowl": "sample-avocado-breakfast-bowl",
+        "Tomato & egg skillet": "sample-tomato--egg-skillet",
+        "Garlic chicken stir-fry": "sample-garlic-chicken-stir-fry",
+        "Black bean tacos": "sample-black-bean-tacos",
+        "One-pan fried rice": "sample-one-pan-fried-rice",
+        "Chicken & rice bowl": "sample-chicken--rice-bowl",
+        "Spinach & garlic pasta": "sample-spinach--garlic-pasta",
+        "Egg fried rice with lime": "sample-egg-fried-rice-with-lime",
+        "Greek yogurt chicken marinade": "sample-greek-yogurt-chicken-marinade",
+        "Avocado lime rice bowl": "sample-avocado-lime-rice-bowl",
+        "Garlic butter mushroom toast": "sample-garlic-butter-mushroom-toast",
+        "Spicy black bean soup": "sample-spicy-black-bean-soup",
+    ]
+
+    private static let sampleRecipeData: [Recipe] = [
         // Original recipes
         Recipe(
             name: "Creamy spinach toast", meta: "12 min \u{00B7} Easy", cuisine: "Everyday", minutes: 12, ability: "Easy",

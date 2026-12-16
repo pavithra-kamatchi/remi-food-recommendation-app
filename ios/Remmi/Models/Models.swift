@@ -119,9 +119,11 @@ struct Recipe: Identifiable, Equatable {
     let name: String
     let meta: String
     let cuisine: String
-    let minutes: Int
-    let ability: String
-    let budget: String
+    /// Cooking time, difficulty and price as the recipe's author gave them; nil when the source does not
+    /// say (catalog recipes), so the app never shows or ranks on a made-up value.
+    let minutes: Int?
+    let ability: String?
+    let budget: String?
     let dietary: [String]
     let tone: RecipeTone
     let ingredients: [Ingredient]
@@ -129,17 +131,23 @@ struct Recipe: Identifiable, Equatable {
     let quote: String
     let cooked: Int
     let instructions: [String]
-    /// A stable identifier for recipes whose names may repeat (community recipes).
+    /// Stable identifier shared with the backend: `mealdb:<id>` for catalog recipes, `community:<uuid>` for
+    /// community recipes. Sample recipes leave it nil and use their name.
     var key: String? = nil
-    /// Source credit for bundled open-data recipes. Student recipes leave this nil.
+    /// Source credit for catalog recipes. Student recipes leave this nil.
     var attribution: RecipeAttribution? = nil
+    /// The recipe's photograph, when the source has one.
+    var imageURL: URL? = nil
 }
 
+/// Where a catalog recipe comes from, shown on the recipe and kept with it.
 struct RecipeAttribution: Equatable, Decodable {
-    let author: String
-    let workTitle: String
-    let year: String
-    let sourceURL: String
+    /// "TheMealDB".
+    let provider: String
+    /// The recipe's page at the provider.
+    let pageURL: String
+    /// The site the provider credits for the recipe, if any.
+    let originalSourceURL: String?
     let license: String
 }
 

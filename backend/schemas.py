@@ -106,15 +106,18 @@ class BulkItemCreate(BaseModel):
 
 class RecipeResponse(BaseModel):
     id: int
+    key: str | None = None
     name: str
     cuisine: str
-    minutes: int
-    ability: str
-    budget: str
+    minutes: int | None  # None when the recipe's source does not give one
+    ability: str | None
+    budget: str | None
     dietary: list[str]
     ingredients: list[str]
     instructions: list[str]
     source: str
+    image_url: str | None = None
+    source_url: str | None = None
     author_name: str | None
     author_year: str | None
     quote: str | None

@@ -1,13 +1,19 @@
-# Bundled recipe catalog
+# Recipe catalogs
 
-`ios/Remmi/Resources/recipe-catalog.json` contains 3,770 recipes adapted from the **Ye Old American Recipe Book** collection in the [Open Recipe Archive](https://github.com/AdamBouhmad/open-recipe-archive/tree/main/collections/ye-old-american). The upstream collection contains 5,605 public-domain recipes sourced from historical cookbooks. Every included recipe has at most eight listed ingredients and at most eight direction steps.
+| Folder | Status |
+|---|---|
+| [`themealdb/`](themealdb/README.md) | **Current.** 471 recipes, bundled in the app and seeded into the backend |
+| [`ye-old-american/`](ye-old-american/README.md) | Archived. 3,770 historical recipes, kept for earlier experiments; not shown |
 
-The upstream records identify cookbook authors, source titles, years, URLs, and public-domain status. That attribution is retained per recipe and displayed on its detail page. Ingredient lines and numbered directions are reformatted for Remmi; recipe text is not presented as a student submission.
+The app always also shows its 13 original recipes (`MockData.sampleRecipes`) and community-submitted recipes.
 
-To regenerate the app resource from an upstream `recipes.jsonl` file:
+## Notes for related work (recommendation integration, quantity matching)
 
-```sh
-python3 tools/prepare_recipe_catalog.py /path/to/recipes.jsonl ios/Remmi/Resources/recipe-catalog.json
-```
-
-Cooking minutes are estimated from step count only to keep the app's existing time filters and recommendation score working. The source does not provide cooking times, budget values, or dietary analysis. Dietary tags are therefore left empty and the budget is set to `Any`; treat the estimated time and `Easy` label as demo metadata, not verified recipe facts.
+- Recipe ids are now shared: `mealdb:<id>` (catalog), `recipe:<name>` (the 13 originals) and
+  `community:<uuid>` / `backend:<id>` (community). The backend stores the first two in `recipes.key`.
+- `Recipe.minutes`, `ability` and `budget` are optional (`Int?` / `String?` in Swift; nullable in the
+  backend). Both recommenders score an unknown value at 0.5 (`RecommendationEngine.unknownFit`,
+  `UNKNOWN_FIT` in `backend/services/recommendation_service.py`).
+- Ingredient lines keep TheMealDB's measures, which include British units and words (`"3 tbs"`, `"1 large"`,
+  `"Garnish"`, `"to taste"`, `"½ tsp"`). `catalog.json` also stores the measure and the ingredient name
+  separately for each line.

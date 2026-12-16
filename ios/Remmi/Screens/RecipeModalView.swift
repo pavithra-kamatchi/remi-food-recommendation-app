@@ -96,11 +96,15 @@ struct RecipeDetailContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Icon(.recipes, size: 47)
-                .foregroundStyle(recipe.tone.heroForeground)
-                .frame(maxWidth: .infinity)
-                .frame(height: 135)
-                .background(recipe.tone.heroFill)
+            RecipePhoto(url: recipe.imageURL.map { RecipeCatalog.photoURL($0, size: .large) }) {
+                Icon(.recipes, size: 47)
+                    .foregroundStyle(recipe.tone.heroForeground)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(recipe.tone.heroFill)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: recipe.imageURL == nil ? 135 : 190)
+            .clipped()
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(recipe.name).heading(25)
@@ -130,18 +134,20 @@ struct RecipeDetailContent: View {
     private var studentNote: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let attribution = recipe.attribution {
-                Text("Historical recipe · public domain").strutLine(11, weight: 700)
-                Text("\(attribution.author), \(attribution.workTitle) (\(attribution.year))")
+                Text("Recipe from \(attribution.provider)").strutLine(11, weight: 700)
+                Text("Recipe data and photo: \(attribution.provider). Ingredients, amounts and steps are shown as published; cooking time and price are not listed by the source.")
                     .dmSans(10, lineHeight: 1.45, color: Color(hex: 0x465148))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 6)
-                if let url = URL(string: attribution.sourceURL) {
-                    Link("View original source", destination: url)
-                        .dmSans(9, weight: 700, color: Color(hex: 0x41664A))
+                HStack(spacing: 14) {
+                    if let url = URL(string: attribution.pageURL) {
+                        Link("View on \(attribution.provider)", destination: url)
+                    }
+                    if let url = attribution.originalSourceURL.flatMap(URL.init(string:)) {
+                        Link("Original recipe", destination: url)
+                    }
                 }
-                Text("Ingredient list and directions reformatted for Remmi.")
-                    .strutLine(8, color: Color(hex: 0x8A928B))
-                    .padding(.top, 5)
+                .dmSans(9, weight: 700, color: Color(hex: 0x41664A))
             } else {
                 Text("Shared by \(recipe.sharedBy)").strutLine(11, weight: 700)
                 Text("“\(recipe.quote)”")

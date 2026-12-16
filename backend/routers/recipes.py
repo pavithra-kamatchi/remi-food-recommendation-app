@@ -18,6 +18,7 @@ router = APIRouter(prefix="/recipes", tags=["recipes"])
 def _to_response(recipe: Recipe) -> RecipeResponse:
     return RecipeResponse(
         id=recipe.id,
+        key=recipe.key,
         name=recipe.name,
         cuisine=recipe.cuisine,
         minutes=recipe.minutes,
@@ -27,6 +28,8 @@ def _to_response(recipe: Recipe) -> RecipeResponse:
         ingredients=json.loads(recipe.ingredients or "[]"),
         instructions=json.loads(recipe.instructions or "[]"),
         source=recipe.source,
+        image_url=recipe.image_url,
+        source_url=recipe.source_url,
         author_name=recipe.author_name,
         author_year=recipe.author_year,
         quote=recipe.quote,
@@ -91,6 +94,15 @@ def community_recipes(
         .all()
     )
     return [_to_response(r) for r in recipes]
+
+
+@router.get("/by-key", response_model=RecipeResponse)
+def get_recipe_by_key(key: str, db: Session = Depends(get_db)):
+    """The recipe the iOS app knows by `key` (its `Recipe.id`, e.g. "mealdb:53077")."""
+    recipe = db.query(Recipe).filter(Recipe.key == key).first()
+    if not recipe:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    return _to_response(recipe)
 
 
 @router.get("/{recipe_id}", response_model=RecipeResponse)

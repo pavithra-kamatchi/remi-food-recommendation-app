@@ -1,0 +1,43 @@
+{
+  "source_meals": 791,
+  "qualifying": 516,
+  "selected": 471,
+  "target": 500,
+  "excluded": {
+    "more than 12 ingredients": 216,
+    "requires alcohol": 33,
+    "premium or hard-to-find ingredient": 19,
+    "instructions over 2500 characters": 5,
+    "category: Goat": 2
+  },
+  "desserts_qualifying": 120,
+  "desserts_selected": 75,
+  "selected_by_category": {
+    "Vegetarian": 80,
+    "Dessert": 75,
+    "Side": 70,
+    "Beef": 45,
+    "Chicken": 42,
+    "Seafood": 40,
+    "Pork": 37,
+    "Miscellaneous": 28,
+    "Lamb": 16,
+    "Breakfast": 15,
+    "Starter": 10,
+    "Pasta": 7,
+    "Vegan": 6
+  },
+  "selected_cuisines": 62,
+  "rules": {
+    "max_ingredients": 12,
+    "max_instruction_chars": 2500,
+    "excluded_categories": [
+      "Goat"
+    ],
+    "dessert_share": 0.15
+  },
+  "selected_with_dietary_tags": {
+    "Vegetarian": 76,
+    "Vegan": 6
+  }
+}

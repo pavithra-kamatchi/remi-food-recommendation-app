@@ -27,6 +27,10 @@ from sqlalchemy.orm import Session
 from models import KitchenItem, Rating, Recipe, User
 from services.ingredient_normalizer import normalize
 
+# Preference score for a fact the recipe's source does not give (cooking time, difficulty, price):
+# halfway between a match and a mismatch, matching the iOS engine.
+UNKNOWN_FIT = 0.5
+
 
 @dataclass
 class ScoredRecipe:
@@ -181,13 +185,19 @@ class RecommendationService:
             pref_score = self._preference_fit(recipe, user)
 
             # Time fit
-            time_score = 1.0 if recipe.minutes <= time_available else 0.3
+            if recipe.minutes is None:
+                time_score = (1.0 + 0.3) / 2  # the source gives no cooking time
+            else:
+                time_score = 1.0 if recipe.minutes <= time_available else 0.3
 
             # Difficulty fit
             levels = {"Easy": 1, "Medium": 2, "Hard": 3}
             user_level = levels.get(cooking_ability, 2)
             recipe_level = levels.get(recipe.ability, 2)
-            difficulty_score = 1.0 if recipe_level <= user_level else 0.5
+            if recipe.ability is None:
+                difficulty_score = (1.0 + 0.5) / 2  # the source gives no difficulty
+            else:
+                difficulty_score = 1.0 if recipe_level <= user_level else 0.5
 
             # Weighted sum
             total = (
@@ -279,6 +289,8 @@ class RecommendationService:
         cooking_ability = user.cooking_ability or "Easy"
         if cooking_ability == "Any" or recipe.ability == cooking_ability:
             score += 1.0
+        elif recipe.ability is None:
+            score += UNKNOWN_FIT
         else:
             levels = {"Easy": 1, "Medium": 2, "Hard": 3}
             if levels.get(recipe.ability, 2) <= levels.get(cooking_ability, 2):
@@ -291,13 +303,17 @@ class RecommendationService:
         budget = user.budget_preference or "Any"
         if budget == "Any" or recipe.budget == budget:
             score += 1.0
+        elif recipe.budget is None:
+            score += UNKNOWN_FIT
         else:
             score += 0.5
 
         # Time
         factors += 1
         time_available = user.time_available or 30
-        if recipe.minutes <= time_available:
+        if recipe.minutes is None:
+            score += UNKNOWN_FIT
+        elif recipe.minutes <= time_available:
             score += 1.0
         elif recipe.minutes <= time_available * 2:
             score += 0.4

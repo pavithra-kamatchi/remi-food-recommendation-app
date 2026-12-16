@@ -133,6 +133,12 @@ actor APIService {
         return try await request("GET", path)
     }
 
+    /// The backend's copy of a recipe, found by the id the app and the backend share (`Recipe.id`).
+    func getRecipe(key: String) async throws -> APIRecipe {
+        let encoded = key.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? key
+        return try await request("GET", "/recipes/by-key?key=\(encoded)")
+    }
+
     func getCommunityRecipes() async throws -> [APIRecipe] {
         try await request("GET", "/recipes/community")
     }

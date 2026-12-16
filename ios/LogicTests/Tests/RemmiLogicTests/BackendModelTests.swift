@@ -29,6 +29,23 @@ final class BackendModelTests: XCTestCase {
         let b = try JSONDecoder().decode(APIRecipe.self, from: Data(json.utf8)).toRecipe()
         XCTAssertEqual(a, b)
     }
+
+    /// A catalog recipe from the backend keeps the key the app uses, and unknown facts stay unknown.
+    func testBackendCatalogRecipeKeepsTheSharedKey() throws {
+        let catalog = """
+        {"id": 40, "key": "mealdb:53077", "name": "Cabbage Soup (Shchi)", "cuisine": "Russian", "minutes": null,
+         "ability": null, "budget": null, "dietary": ["Vegetarian"], "ingredients": ["3 tbs Unsalted Butter"],
+         "instructions": ["Melt the butter."], "source": "catalog",
+         "image_url": "https://www.themealdb.com/images/media/meals/60oc3k1699009846.jpg",
+         "author_name": "TheMealDB", "author_year": null, "quote": null, "avg_rating": null, "times_cooked": 0,
+         "created_at": "2026-12-15T00:00:00"}
+        """
+        let recipe = try JSONDecoder().decode(APIRecipe.self, from: Data(catalog.utf8)).toRecipe()
+        XCTAssertEqual(recipe.id, "mealdb:53077")
+        XCTAssertNil(recipe.minutes)
+        XCTAssertEqual(recipe.meta, "")
+        XCTAssertNotNil(recipe.imageURL)
+    }
 }
 
 /// Signing out forgets the account on this device and returns to the sign-in screen.

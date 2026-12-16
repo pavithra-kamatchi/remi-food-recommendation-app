@@ -193,9 +193,10 @@ def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
     async def lifespan(app: FastAPI):
         if accounts:
             from database import create_tables
-            from seed import seed_default_recipes
+            from seed import seed_catalog_recipes, seed_default_recipes
             create_tables()
             seed_default_recipes()
+            seed_catalog_recipes()
             log.info("accounts database ready")
         if preload:
             try:

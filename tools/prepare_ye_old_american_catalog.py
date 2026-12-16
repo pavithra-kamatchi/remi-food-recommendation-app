@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the public-domain Ye Old American corpus into Remmi's bundled JSON."""
+"""Convert the public-domain Ye Old American corpus into the archived catalog JSON (no longer bundled)."""
 
 import json
 import re
@@ -61,7 +61,7 @@ def transform(source: dict) -> dict | None:
 
 def main() -> None:
     if len(sys.argv) != 3:
-        raise SystemExit("usage: prepare_recipe_catalog.py SOURCE.jsonl OUTPUT.json")
+        raise SystemExit("usage: prepare_ye_old_american_catalog.py SOURCE.jsonl OUTPUT.json")
     source_path, output_path = map(Path, sys.argv[1:])
     recipes = []
     with source_path.open(encoding="utf-8") as source_file:

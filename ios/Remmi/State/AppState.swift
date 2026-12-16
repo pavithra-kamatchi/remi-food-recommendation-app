@@ -199,11 +199,17 @@ final class AppState: ObservableObject {
         guard let recipe = selectedRecipe, useBackend, isLoggedIn else { return }
         currentRating = score
 
-        // Find backend recipe ID (by name match)
+        // The app and the backend share recipe ids, so ratings and community rankings refer to the
+        // same recipe even when two recipes have the same name.
         Task {
-            if let recipes = try? await APIService.shared.getRecipes(query: recipe.name),
-               let match = recipes.first(where: { $0.name == recipe.name }) {
-                _ = try? await APIService.shared.rateRecipe(recipeId: match.id, score: score, cooked: false)
+            let backendID: Int?
+            if recipe.id.hasPrefix("backend:") {
+                backendID = Int(recipe.id.dropFirst("backend:".count))
+            } else {
+                backendID = try? await APIService.shared.getRecipe(key: recipe.id).id
+            }
+            if let backendID {
+                _ = try? await APIService.shared.rateRecipe(recipeId: backendID, score: score, cooked: false)
             }
         }
     }
@@ -229,7 +235,7 @@ final class AppState: ObservableObject {
         let query = recipeSearch.lowercased()
         return allRecipes.filter { recipe in
             (query.isEmpty || recipe.name.lowercased().contains(query))
-                && timeMatches(recipe.minutes)
+                && Self.timeMatches(recipe.minutes, filter: recipeFilters.time)
                 && (recipeFilters.ability == "Any" || recipe.ability == recipeFilters.ability)
                 && (recipeFilters.budget == "Any" || recipe.budget == recipeFilters.budget)
                 && recipeFilters.dietary.allSatisfy { recipe.dietary.contains($0) }
@@ -258,14 +264,17 @@ final class AppState: ObservableObject {
         recipeMatches[recipe.id] ?? RecipeAvailability.match(recipe: recipe, inventory: items)
     }
 
-    private func timeMatches(_ minutes: Int) -> Bool {
-        switch recipeFilters.time {
-        case "Any time": return true
+    /// A time filter keeps only recipes whose time is known to fit; a recipe without a stated time
+    /// passes only "Any time".
+    static func timeMatches(_ minutes: Int?, filter: String) -> Bool {
+        if filter == "Any time" { return true }
+        guard let minutes else { return false }
+        switch filter {
         case "Under 15 min": return minutes < 15
         case "Over 1 hour": return minutes > 60
         default:
             let limits = ["20 min": 20, "25 minutes": 25, "30 min": 30, "45 min": 45, "1 hour": 60]
-            return minutes <= (limits[recipeFilters.time] ?? .max)
+            return minutes <= (limits[filter] ?? .max)
         }
     }
 

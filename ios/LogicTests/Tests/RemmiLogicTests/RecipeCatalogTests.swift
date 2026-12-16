@@ -1,7 +1,7 @@
 import XCTest
 @testable import RemmiLogic
 
-/// The bundled open recipe catalog (ios/Remmi/Resources/recipe-catalog.json) with the real engine.
+/// The bundled TheMealDB catalog (ios/Remmi/Resources/recipe-catalog.json) with the real engine.
 final class RecipeCatalogTests: XCTestCase {
 
     private func catalog() throws -> [Recipe] {
@@ -12,13 +12,65 @@ final class RecipeCatalogTests: XCTestCase {
         return RecipeCatalog.decode(try Data(contentsOf: url))
     }
 
-    func testCatalogDecodesWithUniqueIdsWithinLimits() throws {
+    func testCatalogDecodesWithSharedKeysAndCredit() throws {
         let recipes = try catalog()
-        XCTAssertEqual(recipes.count, 3_770)
+        XCTAssertEqual(recipes.count, 471)
         XCTAssertEqual(Set(recipes.map(\.id)).count, recipes.count)
-        XCTAssertTrue(recipes.allSatisfy { $0.ingredients.count <= 8 && $0.instructions.count <= 8 })
+        XCTAssertTrue(recipes.allSatisfy { $0.id.hasPrefix("mealdb:") && $0.key == $0.id })
+        XCTAssertTrue(recipes.allSatisfy { $0.ingredients.count <= 12 && !$0.instructions.isEmpty })
+        XCTAssertTrue(recipes.allSatisfy { $0.attribution?.provider == "TheMealDB" && $0.imageURL != nil })
         let sampleIDs = Set(MockData.sampleRecipes.map(\.id))
         XCTAssertTrue(recipes.allSatisfy { !sampleIDs.contains($0.id) }, "catalog ids never collide with the sample recipes")
+    }
+
+    /// The source gives no cooking time, difficulty or price, so none is made up.
+    func testCatalogLeavesUnstatedFactsUnknown() throws {
+        let recipes = try catalog()
+        XCTAssertTrue(recipes.allSatisfy { $0.minutes == nil && $0.ability == nil && $0.budget == nil })
+        XCTAssertFalse(recipes.contains { $0.meta.contains("min") })
+        XCTAssertTrue(recipes.allSatisfy { Set($0.dietary).isSubset(of: ["Vegetarian", "Vegan"]) })
+    }
+
+    /// Amounts and units stay on each ingredient line ("3 tbs Unsalted Butter").
+    func testIngredientLinesKeepTheirMeasures() throws {
+        let soup = try XCTUnwrap(try catalog().first { $0.id == "mealdb:53077" })
+        XCTAssertEqual(soup.name, "Cabbage Soup (Shchi)")
+        XCTAssertEqual(soup.ingredients.first?.name, "3 tbs Unsalted Butter")
+        XCTAssertTrue(soup.ingredients.contains { $0.name == "Sour Cream (garnish)" })
+        XCTAssertEqual(soup.dietary, ["Vegetarian"])
+    }
+
+    func testPhotoSizesUseTheProvidersThumbnails() {
+        let url = URL(string: "https://www.themealdb.com/images/media/meals/a.jpg")!
+        XCTAssertEqual(RecipeCatalog.photoURL(url, size: .small).absoluteString, url.absoluteString + "/small")
+        let other = URL(string: "https://example.com/a.jpg")!
+        XCTAssertEqual(RecipeCatalog.photoURL(other, size: .small), other)
+    }
+
+    /// A time filter only shows recipes known to fit; recipes without a time remain under "Any time".
+    func testTimeFilterNeverGuessesUnknownTimes() {
+        XCTAssertTrue(AppState.timeMatches(nil, filter: "Any time"))
+        for filter in ["Under 15 min", "20 min", "30 min", "1 hour", "Over 1 hour"] {
+            XCTAssertFalse(AppState.timeMatches(nil, filter: filter), filter)
+        }
+        XCTAssertTrue(AppState.timeMatches(25, filter: "30 min"))
+        XCTAssertFalse(AppState.timeMatches(40, filter: "30 min"))
+    }
+
+    /// With the same ingredients, a recipe known to fit the user's time ranks above one whose time is unknown,
+    /// and the unknown one above a recipe known not to fit.
+    func testUnknownTimeScoresBetweenFitAndMisfit() {
+        func recipe(_ name: String, minutes: Int?) -> Recipe {
+            Recipe(name: name, meta: "", cuisine: "", minutes: minutes, ability: "Easy", budget: "Any", dietary: [],
+                   tone: .sage, ingredients: [Ingredient(name: "2 eggs")], sharedBy: "", quote: "", cooked: 0,
+                   instructions: [])
+        }
+        let ranked = RecommendationEngine.recommend(
+            recipes: [recipe("slow", minutes: 120), recipe("unknown", minutes: nil), recipe("quick", minutes: 10)],
+            inventory: MockData.starterItems,
+            preferences: UserPreferencesData().toEnginePreferences()
+        )
+        XCTAssertEqual(ranked.map(\.recipe.name), ["quick", "unknown", "slow"])
     }
 
     /// Every kitchen change re-ranks every recipe on the main thread, so a re-rank must stay quick. The first

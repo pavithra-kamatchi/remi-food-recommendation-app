@@ -21,7 +21,8 @@ from models import Recipe
 
 logger = logging.getLogger(__name__)
 
-# The 12 default recipes matching MockData.swift
+# The 13 original recipes, matching MockData.sampleRecipes in the iOS app. Each is stored with the
+# key the app uses for it ("recipe:<name>").
 DEFAULT_RECIPES = [
     {
         "name": "Creamy spinach toast",
@@ -222,6 +223,24 @@ DEFAULT_RECIPES = [
         "quote": "My go-to girl dinner. Healthy, cheap, and actually delicious.",
     },
     {
+        "name": "Garlic butter mushroom toast",
+        "cuisine": "Everyday",
+        "minutes": 10,
+        "ability": "Easy",
+        "budget": "Under $5",
+        "dietary": ["Vegetarian"],
+        "ingredients": ["2 slices sourdough", "3 cloves garlic", "1 tbsp olive oil", "1 cup mushrooms", "1 tbsp butter"],
+        "instructions": [
+            "Slice mushrooms and mince garlic.",
+            "Melt butter with olive oil, saut\u00e9 mushrooms until golden (5 min).",
+            "Add garlic and cook 1 more minute. Season with salt and pepper.",
+            "Pile onto toasted sourdough. Finish with fresh thyme if you have it.",
+        ],
+        "author_name": "Will",
+        "author_year": "2nd year",
+        "quote": "When you want something fancy but only have 10 minutes.",
+    },
+    {
         "name": "Spicy black bean soup",
         "cuisine": "Latin American",
         "minutes": 25,
@@ -242,34 +261,96 @@ DEFAULT_RECIPES = [
 ]
 
 
+CATALOG_PATH = Path(__file__).resolve().parent.parent / "data/recipe-catalog/themealdb/catalog.json"
+
+
+def sample_key(name: str) -> str:
+    """The id the iOS app gives an original recipe (`Recipe.id` without a key)."""
+    return f"recipe:{name}"
+
+
 def seed_default_recipes() -> None:
-    """Seed the database with the default recipes if it's empty."""
+    """Add any of the 13 original recipes that are missing, and give older rows their shared key."""
     db = SessionLocal()
     try:
-        count = db.query(Recipe).count()
-        if count > 0:
-            return  # Already seeded
-
-        logger.info("Seeding default recipes...")
+        added = 0
         for data in DEFAULT_RECIPES:
-            recipe = Recipe(
-                name=data["name"],
-                cuisine=data["cuisine"],
-                minutes=data["minutes"],
-                ability=data["ability"],
-                budget=data["budget"],
-                dietary=json.dumps(data["dietary"]),
-                ingredients=json.dumps(data["ingredients"]),
-                instructions=json.dumps(data["instructions"]),
-                source="community",
-                author_name=data.get("author_name"),
-                author_year=data.get("author_year"),
-                quote=data.get("quote"),
+            key = sample_key(data["name"])
+            if db.query(Recipe).filter(Recipe.key == key).first():
+                continue
+            # Databases seeded before keys existed: match the original row by name.
+            existing = (
+                db.query(Recipe)
+                .filter(Recipe.key.is_(None), Recipe.name == data["name"], Recipe.author_id.is_(None))
+                .first()
             )
-            db.add(recipe)
-
+            if existing:
+                existing.key = key
+                continue
+            db.add(
+                Recipe(
+                    key=key,
+                    name=data["name"],
+                    cuisine=data["cuisine"],
+                    minutes=data["minutes"],
+                    ability=data["ability"],
+                    budget=data["budget"],
+                    dietary=json.dumps(data["dietary"]),
+                    ingredients=json.dumps(data["ingredients"]),
+                    instructions=json.dumps(data["instructions"]),
+                    source="community",
+                    author_name=data.get("author_name"),
+                    author_year=data.get("author_year"),
+                    quote=data.get("quote"),
+                )
+            )
+            added += 1
         db.commit()
-        logger.info(f"Seeded {len(DEFAULT_RECIPES)} default recipes.")
+        if added:
+            logger.info(f"Seeded {added} default recipes.")
+    finally:
+        db.close()
+
+
+def seed_catalog_recipes(path: Path = CATALOG_PATH) -> int:
+    """Add the TheMealDB catalog recipes (the same file the iOS app bundles) that are not stored yet.
+
+    Rows are matched by key, so reseeding never duplicates a recipe or loses its ratings. Cooking
+    time, difficulty and price stay NULL: the source does not give them.
+    """
+    if not path.exists():
+        logger.warning("Recipe catalog not found at %s", path)
+        return 0
+    records = json.loads(path.read_text(encoding="utf-8"))
+    db = SessionLocal()
+    try:
+        known = {key for (key,) in db.query(Recipe.key).filter(Recipe.key.like("mealdb:%"))}
+        added = 0
+        for record in records:
+            if record["key"] in known:
+                continue
+            db.add(
+                Recipe(
+                    key=record["key"],
+                    name=record["name"],
+                    cuisine=record["cuisine"],
+                    minutes=record["minutes"],
+                    ability=record["ability"],
+                    budget=record["budget"],
+                    dietary=json.dumps(record["dietary"]),
+                    ingredients=json.dumps([line["line"] for line in record["ingredients"]]),
+                    instructions=json.dumps(record["instructions"]),
+                    source="catalog",
+                    author_name=record["attribution"]["provider"],
+                    image_url=record["imageURL"],
+                    source_url=record["attribution"]["pageURL"],
+                )
+            )
+            added += 1
+        db.commit()
+        if added:
+            logger.info(f"Seeded {added} catalog recipes from {path.name}.")
+        return added
     finally:
         db.close()
 
@@ -440,5 +521,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     seed_default_recipes()
+    seed_catalog_recipes()
     if args.dataset:
         seed_from_recipenlg(args.dataset, args.limit)
