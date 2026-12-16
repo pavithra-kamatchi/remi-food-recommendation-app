@@ -6,6 +6,10 @@ import Foundation
 /// - Constraint-based filtering (dietary restrictions as hard filters)
 /// - Weighted scoring: ingredient overlap, expiration urgency, user preferences, cooking time
 /// - Linear Combination Scoring model
+///
+/// Which kitchen item counts as which recipe ingredient is decided by `RecipeAvailability` (deterministic,
+/// whole-name matching), so the scores, the "X of Y" counts and the missing lists always agree. The scoring
+/// formulas and weights are unchanged. Equal scores are ordered by recipe name, then recipe id.
 enum RecommendationEngine {
 
     // MARK: - Scoring Weights
@@ -36,6 +40,8 @@ enum RecommendationEngine {
         let preferenceScore: Double
         let matchedIngredients: Int
         let totalIngredients: Int
+        /// Per-ingredient availability against the inventory the score was computed from.
+        let match: RecipeMatch
     }
 
     // MARK: - TF-IDF
@@ -47,7 +53,7 @@ enum RecommendationEngine {
         var documentFrequency: [String: Int] = [:]
 
         for recipe in recipes {
-            let uniqueTerms = Set(recipe.ingredients.map { IngredientNormalizer.normalize($0.name) })
+            let uniqueTerms = Set(recipe.ingredients.map { IngredientMatcher.identity(of: $0.name) })
             for term in uniqueTerms {
                 documentFrequency[term, default: 0] += 1
             }
@@ -101,41 +107,41 @@ enum RecommendationEngine {
     // MARK: - Scoring Components
 
     /// Ingredient match score using TF-IDF cosine similarity.
+    ///
+    /// A kitchen item used by a recipe line counts as that line's term (so "Basmati rice" counts as the
+    /// recipe's "rice"); any other item counts as its own term. Implicit ingredients (water) count as present.
     private static func ingredientMatchScore(
         inventory: [KitchenItem],
-        recipe: Recipe,
+        match: RecipeMatch,
         idf: [String: Double]
     ) -> (score: Double, matched: Int) {
-        let inventoryTerms = inventory.map { IngredientNormalizer.normalize($0.name) }
-        let recipeTerms = recipe.ingredients.map { IngredientNormalizer.normalize($0.name) }
+        var termForItem: [Int: String] = [:]
+        for line in match.lines {
+            for use in line.uses where termForItem[use.itemID] == nil { termForItem[use.itemID] = line.identity }
+        }
+        let inventoryTerms = inventory.map { termForItem[$0.id] ?? IngredientMatcher.identity(of: $0.name) }
+            + match.lines.filter { $0.status == .implicit }.map(\.identity)
+        let recipeTerms = match.lines.map(\.identity)
 
         let inventoryVector = tfidfVector(terms: inventoryTerms, idf: idf)
         let recipeVector = tfidfVector(terms: recipeTerms, idf: idf)
 
         let similarity = cosineSimilarity(inventoryVector, recipeVector)
-
-        // Also count exact matches for display
-        let inventorySet = Set(inventoryTerms)
-        let matched = recipeTerms.filter { inventorySet.contains($0) }.count
-
-        return (similarity, matched)
+        return (similarity, match.matchedCount)
     }
 
     /// Expiration urgency score: higher when recipe uses ingredients that expire soon.
-    private static func expirationUrgencyScore(inventory: [KitchenItem], recipe: Recipe) -> Double {
-        let recipeTerms = recipe.ingredients.map { IngredientNormalizer.normalize($0.name) }
+    private static func expirationUrgencyScore(inventory: [KitchenItem], match: RecipeMatch) -> Double {
+        let used = Set(match.usedItemIDs)
 
         var urgencySum = 0.0
         var matchCount = 0
 
-        for item in inventory {
-            let normalized = IngredientNormalizer.normalize(item.name)
-            if recipeTerms.contains(normalized) {
-                // Items expiring sooner get higher urgency (1.0 for today, decays over 30 days)
-                let urgency = max(0, 1.0 - Double(item.daysLeft) / 30.0)
-                urgencySum += urgency
-                matchCount += 1
-            }
+        for item in inventory where used.contains(item.id) {
+            // Items expiring sooner get higher urgency (1.0 for today, decays over 30 days)
+            let urgency = max(0, 1.0 - Double(item.daysLeft) / 30.0)
+            urgencySum += urgency
+            matchCount += 1
         }
 
         guard matchCount > 0 else { return 0 }
@@ -224,12 +230,15 @@ enum RecommendationEngine {
     /// Generates ranked recipe recommendations using the Linear Combination Scoring model.
     /// 1. Apply hard constraints (dietary restrictions)
     /// 2. Score each remaining recipe using weighted combination
-    /// 3. Sort by total score descending
+    /// 3. Sort by total score descending (ties: recipe name, then recipe id)
+    ///
+    /// `matches` may carry availability already computed for this inventory, keyed by recipe id.
     static func recommend(
         recipes: [Recipe],
         inventory: [KitchenItem],
         preferences: UserPreferences,
-        weights: Weights = .default
+        weights: Weights = .default,
+        matches: [String: RecipeMatch] = [:]
     ) -> [ScoredRecipe] {
         // Build IDF vocabulary from all recipes
         let idf = buildVocabulary(recipes: recipes)
@@ -241,10 +250,11 @@ enum RecommendationEngine {
 
         // Score each candidate
         var scored: [ScoredRecipe] = candidates.map { recipe in
+            let match = matches[recipe.id] ?? RecipeAvailability.match(recipe: recipe, inventory: inventory)
             let (ingredientScore, matched) = ingredientMatchScore(
-                inventory: inventory, recipe: recipe, idf: idf
+                inventory: inventory, match: match, idf: idf
             )
-            let expirationScore = expirationUrgencyScore(inventory: inventory, recipe: recipe)
+            let expirationScore = expirationUrgencyScore(inventory: inventory, match: match)
             let preferenceScore = preferenceFitScore(recipe: recipe, preferences: preferences)
 
             // Linear combination scoring
@@ -262,24 +272,31 @@ enum RecommendationEngine {
                 expirationScore: expirationScore,
                 preferenceScore: preferenceScore,
                 matchedIngredients: matched,
-                totalIngredients: recipe.ingredients.count
+                totalIngredients: recipe.ingredients.count,
+                match: match
             )
         }
 
-        // Sort by total score descending
-        scored.sort { $0.totalScore > $1.totalScore }
+        scored.sort(by: rankedBefore)
         return scored
+    }
+
+    /// Higher score first; equal scores by recipe name, then recipe id, so the order never depends on
+    /// input order or on the process.
+    static func rankedBefore(_ a: ScoredRecipe, _ b: ScoredRecipe) -> Bool {
+        if a.totalScore != b.totalScore { return a.totalScore > b.totalScore }
+        let nameA = a.recipe.name.lowercased(), nameB = b.recipe.name.lowercased()
+        if nameA != nameB { return nameA < nameB }
+        return a.recipe.id < b.recipe.id
     }
 
     /// Simple baseline recommendation that only considers ingredient overlap.
     /// Used for comparison/evaluation against the full weighted model.
     static func baselineRecommend(recipes: [Recipe], inventory: [KitchenItem]) -> [ScoredRecipe] {
-        let inventoryNames = Set(inventory.map { IngredientNormalizer.normalize($0.name) })
-
         var scored: [ScoredRecipe] = recipes.map { recipe in
-            let recipeTerms = recipe.ingredients.map { IngredientNormalizer.normalize($0.name) }
-            let matched = recipeTerms.filter { inventoryNames.contains($0) }.count
-            let overlapScore = recipeTerms.isEmpty ? 0 : Double(matched) / Double(recipeTerms.count)
+            let match = RecipeAvailability.match(recipe: recipe, inventory: inventory)
+            let matched = match.matchedCount
+            let overlapScore = match.totalCount == 0 ? 0 : Double(matched) / Double(match.totalCount)
 
             return ScoredRecipe(
                 recipe: recipe,
@@ -288,11 +305,12 @@ enum RecommendationEngine {
                 expirationScore: 0,
                 preferenceScore: 0,
                 matchedIngredients: matched,
-                totalIngredients: recipe.ingredients.count
+                totalIngredients: recipe.ingredients.count,
+                match: match
             )
         }
 
-        scored.sort { $0.totalScore > $1.totalScore }
+        scored.sort(by: rankedBefore)
         return scored
     }
 }

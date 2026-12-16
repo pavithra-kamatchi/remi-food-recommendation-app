@@ -30,6 +30,7 @@ struct CompactRecipeArt: View {
 
 /// `.home-recipe` row on the Home screen.
 struct HomeRecipeRow: View {
+    @EnvironmentObject private var state: AppState
     let recipe: Recipe
     let action: () -> Void
 
@@ -42,7 +43,8 @@ struct HomeRecipeRow: View {
                     Text(recipe.meta)
                         .dmSans(9, color: Color(hex: 0x858D86))
                         .padding(.vertical, 3)
-                    Text("\(recipe.match) of \(recipe.total) ingredients")
+                    let match = state.recipeMatch(for: recipe)
+                    Text("\(match.matchedCount) of \(match.totalCount) ingredients")
                         .dmSans(9, weight: 500, color: Color(hex: 0x477052))
                 }
                 .padding(.leading, 11)
@@ -58,6 +60,7 @@ struct HomeRecipeRow: View {
 
 /// `.large-recipe` row on the Recipes screen.
 struct LargeRecipeRow: View {
+    @EnvironmentObject private var state: AppState
     let recipe: Recipe
     let icon: IconName
     let action: () -> Void
@@ -76,7 +79,8 @@ struct LargeRecipeRow: View {
                         .dmSans(8, color: Color(hex: 0x899089))
                         .lineLimit(1)
                         .padding(.top, 4)
-                    (Text("\(recipe.match) of \(recipe.total)")
+                    let match = state.recipeMatch(for: recipe)
+                    (Text("\(match.matchedCount) of \(match.totalCount)")
                         .font(RemmiFonts.font(.dmSans, size: 8, weight: 700))
                         .foregroundStyle(Color(hex: 0x3F6248))
                         + Text(" ingredients ready"))
