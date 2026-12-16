@@ -200,10 +200,40 @@ struct ItemForm: Equatable {
 
 /// A single ingredient returned by a (mock) receipt or fridge scan.
 struct ScanResult: Hashable {
-    let name: String
-    let quantity: String
-    let location: StorageLocation
-    let daysLeft: Int
+    var name: String
+    var quantity: String
+    var location: StorageLocation
+    var daysLeft: Int
+    /// What the Remmi OCR server read for this receipt line. Nil for Apple Vision and demo results.
+    var receiptLine: ReceiptLine? = nil
+}
+
+/// One purchased line as the OCR pipeline read it (`receipt-items/1`), kept so the user can see what was
+/// read, corrected and flagged before importing. The user's edits change `ScanResult`, never this.
+struct ReceiptLine: Hashable {
+    /// The OCR text of the product description, sizes included, as read.
+    let descriptionRaw: String
+    /// The description without trailing numbers or quantity tokens. Never spell-corrected.
+    let nameRaw: String
+    /// The purchased quantity when the receipt prints one ("0.778 kg", "2").
+    let quantityText: String?
+    /// "weight" or "count" when a quantity was printed.
+    let quantityKind: String?
+    /// One package's size from the description, with its status ("64 oz", "1 gal (corrected)").
+    let packageSize: String?
+    /// purchased_weight, purchased_count or assumed_one_package.
+    let inventoryBasis: String?
+    let inventoryAssumed: Bool
+    let lineTotal: Double?
+    /// observed, corrected, ...
+    let priceProvenance: String?
+    /// The parser's "uncertain" lines: possibly not a purchase.
+    let uncertain: Bool
+    let reviewRequired: Bool
+    /// Review reasons in plain words.
+    let reviewReasons: [String]
+    /// Corrections the pipeline made while reading the line ("price: digit 8->6").
+    let corrections: [String]
 }
 
 struct CommunityPost: Identifiable {
