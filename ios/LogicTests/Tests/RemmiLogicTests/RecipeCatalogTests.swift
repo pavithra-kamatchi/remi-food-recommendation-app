@@ -23,12 +23,49 @@ final class RecipeCatalogTests: XCTestCase {
         XCTAssertTrue(recipes.allSatisfy { !sampleIDs.contains($0.id) }, "catalog ids never collide with the sample recipes")
     }
 
-    /// The source gives no cooking time, difficulty or price, so none is made up.
-    func testCatalogLeavesUnstatedFactsUnknown() throws {
+    /// The source gives no cooking time, difficulty or price, so every catalog recipe carries estimates,
+    /// marked as such, that the engine and the filters can use.
+    func testCatalogCarriesLabelledEstimates() throws {
         let recipes = try catalog()
-        XCTAssertTrue(recipes.allSatisfy { $0.minutes == nil && $0.ability == nil && $0.budget == nil })
-        XCTAssertFalse(recipes.contains { $0.meta.contains("min") })
+        let levels: Set<String> = ["Easy", "Medium", "Hard"]
+        let bands = Set(UserPreferencesData.budgetOptions).subtracting(["Any"])
+        XCTAssertTrue(recipes.allSatisfy(\.isEstimated))
+        XCTAssertTrue(recipes.allSatisfy { ($0.minutes ?? 0) >= 5 })
+        XCTAssertTrue(recipes.allSatisfy { recipe in recipe.ability.map { levels.contains($0) } ?? false })
+        XCTAssertTrue(recipes.allSatisfy { recipe in recipe.budget.map { bands.contains($0) } ?? false })
+        XCTAssertTrue(recipes.allSatisfy { $0.meta.contains("~") && $0.meta.hasSuffix("(est.)") })
         XCTAssertTrue(recipes.allSatisfy { Set($0.dietary).isSubset(of: ["Vegetarian", "Vegan"]) })
+        XCTAssertFalse(MockData.sampleRecipes.contains(where: \.isEstimated), "the authors' own values")
+        // The estimates spread out, so they can separate recipes in the ranking.
+        XCTAssertEqual(Set(recipes.compactMap(\.ability)), levels)
+        XCTAssertEqual(Set(recipes.compactMap(\.budget)), bands)
+        XCTAssertGreaterThan(recipes.filter { ($0.minutes ?? .max) <= 30 }.count, 100)
+    }
+
+    func testDurationsReadNaturally() {
+        XCTAssertEqual(RecipeCatalog.duration(40), "40 min")
+        XCTAssertEqual(RecipeCatalog.duration(60), "1 h")
+        XCTAssertEqual(RecipeCatalog.duration(95), "1 h 35 min")
+    }
+
+    /// With the same ingredients, a cheaper, quicker and easier recipe ranks above one that misses the user's
+    /// budget, time and ability, for catalog estimates as for authors' values.
+    func testEstimatedFactsChangeTheRanking() throws {
+        let recipes = try catalog()
+        var preferences = UserPreferencesData().toEnginePreferences()
+        preferences.timeAvailable = 30
+        preferences.cookingAbility = "Easy"
+        preferences.budgetPreference = "Under $5"
+        let fits = try XCTUnwrap(recipes.first { $0.minutes! <= 30 && $0.ability == "Easy" && $0.budget == "Under $5" })
+        let misses = try XCTUnwrap(recipes.first { $0.minutes! > 60 && $0.ability != "Easy" && $0.budget == "Over $15" })
+        func twin(_ recipe: Recipe) -> Recipe {
+            Recipe(name: recipe.name, meta: "", cuisine: "", minutes: recipe.minutes, ability: recipe.ability,
+                   budget: recipe.budget, dietary: [], tone: .sage, ingredients: [Ingredient(name: "2 eggs")],
+                   sharedBy: "", quote: "", cooked: 0, instructions: [], isEstimated: true)
+        }
+        let ranked = RecommendationEngine.recommend(recipes: [twin(misses), twin(fits)],
+                                                    inventory: MockData.starterItems, preferences: preferences)
+        XCTAssertEqual(ranked.map(\.recipe.name), [fits.name, misses.name])
     }
 
     /// Amounts and units stay on each ingredient line ("3 tbs Unsalted Butter").

@@ -28,6 +28,13 @@ enum RecipeCatalog {
     static func photoURL(_ url: URL, size: PhotoSize) -> URL {
         url.host?.hasSuffix("themealdb.com") == true ? url.appendingPathComponent(size.rawValue) : url
     }
+
+    /// "40 min", "1 h 30 min", "12 h".
+    static func duration(_ minutes: Int) -> String {
+        guard minutes >= 60 else { return "\(minutes) min" }
+        let hours = minutes / 60, rest = minutes % 60
+        return rest == 0 ? "\(hours) h" : "\(hours) h \(rest) min"
+    }
 }
 
 private struct CatalogRecipe: Decodable {
@@ -44,6 +51,8 @@ private struct CatalogRecipe: Decodable {
     let minutes: Int?
     let ability: String?
     let budget: String?
+    /// Which of minutes, ability and budget `tools/recipe_estimates.py` worked out (TheMealDB gives none).
+    let estimated: [String]?
     let dietary: [String]
     let ingredients: [Line]
     let instructions: [String]
@@ -53,9 +62,15 @@ private struct CatalogRecipe: Decodable {
     var recipe: Recipe {
         let tones: [RecipeTone] = [.sage, .oat, .clay]
         let number = Int(key.split(separator: ":").last ?? "") ?? 0
+        let isEstimated = !(estimated ?? []).isEmpty
+        var meta = "\(category) \u{00B7} \(ingredients.count) ingredients"
+        if let minutes, let ability {
+            let time = (isEstimated ? "~" : "") + RecipeCatalog.duration(minutes)
+            meta = "\(category) \u{00B7} \(time) \u{00B7} \(ability)\(isEstimated ? " (est.)" : "")"
+        }
         return Recipe(
             name: name,
-            meta: "\(category) \u{00B7} \(ingredients.count) ingredients",
+            meta: meta,
             cuisine: cuisine,
             minutes: minutes,
             ability: ability,
@@ -69,7 +84,8 @@ private struct CatalogRecipe: Decodable {
             instructions: instructions,
             key: key,
             attribution: attribution,
-            imageURL: imageURL.flatMap(URL.init(string:))
+            imageURL: imageURL.flatMap(URL.init(string:)),
+            isEstimated: isEstimated
         )
     }
 }

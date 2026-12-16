@@ -1,0 +1,725 @@
+row,ingredient,lines,examples,can_use
+1,vinegar,7,2.5 tbsp Vinegar | 1/2 tbs Vinegar | 1-½ cups Vinegar,None
+2,egg noodles,1,175g Egg Noodles,None
+3,chilli powder,6,1 tsp Chilli powder | 1 tbs Chilli Powder | 2 tsp Chilli Powder,None
+4,ghee,3,3 tbs Ghee | 2 tbsp Ghee | 1 tablespoon Ghee,None
+5,english mustard,1,1 tsp English Mustard,None
+6,jersey royal potatoes,1,300g Jersey Royal Potatoes,none
+7,bramley apples,2,200g/7oz Bramley apples | 2 large Bramley Apples,none
+8,sugar snap peas,2,200g Sugar Snap Peas,none
+9,apricot jam,1,3 tbs Apricot Jam,none
+10,shaoxing wine,1,1 tablespoon Shaoxing Wine,none
+11,onion salt,3,2 teaspoons onion salt | 1/2 tsp Onion Salt | 1 1/2 tsp Onion Salt,none
+12,dark brown sugar,1,2 tbsp Dark Brown Sugar,none
+13,cumin [ground],1,4 tsp ground Cumin,none
+14,coriander,28,2 tbsp chopped coriander | Coriander (garnish chopped) | Coriander (to serve),none
+15,bacon lardon,1,100g Bacon lardon,none
+16,khus khus,1,½ tbsp Khus khus,none
+17,iceberg lettuce,1,1/4 Iceberg Lettuce,none
+18,cheddar cheese,5,8 slices mild Cheddar Cheese | 50g Cheddar Cheese | 375g Cheddar Cheese,Cheddar cheese
+19,seafood stock,1,650ml Seafood stock,none
+20,molasses,4,1 tablespoon Molasses | 1/2 cup Molasses,none
+21,icing sugar,16,100g Icing Sugar | 1 tbls Icing Sugar | 1 tblsp Icing Sugar,none
+22,orange [zest],6,Zest of 1 Orange,none
+23,vegetable shortening,1,1 cup Vegetable Shortening,none
+24,spring onions,32,3 finely chopped Spring Onions | 1  bunch Spring Onions | 2 chopped Spring Onions,none
+25,blackberries,2,600g Blackberries | 120g Blackberries,none
+26,maple syrup,3,200ml Maple Syrup | 1 1/2 cup Maple Syrup | 2 tablespoons Maple Syrup,none
+27,sake,1,2 tbs Sake,none
+28,quinoa,1,1 cups Quinoa,none
+29,kielbasa,1,1 lb Kielbasa,none
+30,suet,2,60g Suet | 30g Suet,none
+31,sweet red peppers,1,1/2 cup Sweet Red Peppers,none
+32,lamb,9,1 lb Lamb | 1kg cubed Lamb | 900g Lamb,none
+33,oysters,1,8 Oysters,none
+34,chicken liver,1,1lb Chicken Liver,none
+35,unsalted pistachio,1,1 cup Unsalted Pistachio,none
+36,savoy cabbage,1,200g Savoy Cabbage,none
+37,fermented black beans,1,1/2 tsp Fermented Black Beans,none
+38,feather blade beef,1,800g Feather blade beef,none
+39,fish stock,3,650ml Fish Stock | 200ml Fish Stock | 1L Fish Stock,none
+40,speculaas spice mix,1,10g Speculaas Spice Mix,none
+41,hard taco shells,1,12 Hard Taco Shells,none
+42,breadcrumbs,10,100g fine breadcrumbs | 2 tblsp Breadcrumbs | 4 tbsp Breadcrumbs,none
+43,brown sugar,31,1 tablespoon Brown Sugar | 1 tbsp palm or soft light Brown sugar | 75g Brown Sugar,none
+44,mustard seeds,1,1/2 tsp Mustard Seeds,none
+45,parmesan cheese,4,1 cup grated Parmesan cheese | Grated Parmesan Cheese | 50g Parmesan Cheese,none
+46,fennel bulb,2,1 large fennel bulb | 1 trimmed and roughly chopped; reserve any fronds to garnish fennel bulb,none
+47,macaroni,3,8 ounces (230 grams) Macaroni | 150g Macaroni | 250g Macaroni,none
+48,dark chocolate chips,1,200g Dark Chocolate Chips,none
+49,rhubarb,2,450g Rhubarb | 1 cup Rhubarb,none
+50,hot mint,1,1/2 cup Hot Mint,none
+51,heavy cream,8,1/2 cup heavy cream | 1 cup (240 milliliters) Heavy Cream | ¼ cup Heavy Cream,none
+52,golden syrup,2,175g Golden Syrup | 3  tablespoons Golden Syrup,none
+53,digestive biscuits,4,175g/6oz digestive biscuits | 250g Digestive Biscuits | 200g shredded Digestive Biscuits,none
+54,bread,13,8 thin slices bread | 16 slices square Bread | Bread (to serve),Bread
+55,shrimp paste,1,1 teaspoon Shrimp Paste,none
+56,milk chocolate,2,150g Milk Chocolate | 500g Milk Chocolate,none
+57,strong white bread flour,1,500g Strong white bread flour,none
+58,vegetable stock cube,3,3 Vegetable Stock Cube | 1 Vegetable Stock Cube | 250ml Vegetable Stock Cube,none
+59,codfish bulljaw,3,Codfish Bulljaw (topping) | Codfish Bulljaw (as required) | 1/2 lb Codfish Bulljaw,none
+60,rapeseed oil,4,1 Rapeseed Oil | 2 tbs Rapeseed Oil | 1 tbs Rapeseed Oil,none
+61,lemon zest,4,1 teaspoon grated Lemon Zest | 2 strips Lemon Zest | 1 Lemon Zest,Lemon
+62,balsamic vinegar,1,3 tbsp Balsamic Vinegar,none
+63,figs,1,500g Figs,none
+64,bouillon cubes,1,4 Bouillon Cubes,none
+65,wood ear mushrooms,1,1/3 cup Wood Ear Mushrooms,none
+66,sweet sherry,1,3  tablespoons Sweet Sherry,none
+67,beef brisket,2,4-5 pound Beef Brisket | 1 Beef Brisket,none
+68,lemon [zest],7,Grated zest of 1 Lemon | Zest of 1 Lemon,Lemon
+69,yellow masarepa,1,2 Yellow Masarepa,none
+70,lemongrass stalks,5,2 Lemongrass Stalks | 3 Lemongrass Stalks | 2 chopped Lemongrass Stalks,none
+71,ground nut oil,3,2 tablespoons Ground Nut Oil | 1 tablespoon Ground Nut Oil,none
+72,caster sugar,42,125g/4½oz caster sugar | 75g/3oz caster sugar | 1 tsp caster sugar,none
+73,jerusalem artichokes,2,200g Jerusalem Artichokes | 2 tsp Jerusalem Artichokes,none
+74,sirop de liège,1,4 tablespoons Sirop De Liège,none
+75,coco sugar,1,50g Coco Sugar,none
+76,blackcurrant jam,1,2 tablespoons Blackcurrant Jam,none
+77,bean sprouts,6,1 cup Bean Sprouts | 140g Bean Sprouts | 100g Bean Sprouts,none
+78,beef,18,1kg Beef | 600g stewing cut into strips Beef | 750g Beef,none
+79,caramel sauce,1,Caramel Sauce (drizzle),none
+80,bicarbonate of soda,4,1 tsp bicarbonate of soda | 1 tsp Bicarbonate Of Soda | 2 tsp Bicarbonate Of Soda,none
+81,ground clove,2,1/2 teaspoon Ground Clove | 1/2 tsp Ground Clove,none
+82,sweet quark,1,200g Sweet Quark,none
+83,walnuts,7,150g Walnuts | 140g Walnuts | 25g Walnuts,none
+84,barbeque sauce,1,Barbeque Sauce,none
+85,monterey jack cheese,1,1 pound (455 grams) Monterey Jack Cheese,none
+86,pistachio,2,3  tablespoons Pistachio | 200g Pistachio,none
+87,haricot beans,1,400g Haricot Beans,none
+88,sazon goya with azafran,2,1/2 tsp Sazon Goya With Azafran | 1/2 tbs Sazon Goya With Azafran,none
+89,dried red chillies,1,4 Dried Red Chillies,none
+90,mayonnaise,8,1 cup Mayonnaise | 2 tbs Mayonnaise | Mayonnaise (to serve),none
+91,pork back ribs,1,1kg Pork Back Ribs,none
+92,callaloo,1,525g Callaloo,none
+93,jasmine rice,5,Jasmine Rice (to serve) | Boiled Jasmine Rice | 4 cups Jasmine Rice,none
+94,saskatoon berries,1,5 Cups Saskatoon Berries,none
+95,onions,19,3 sliced thinly Onions | 2 sliced onions | 3 Onions,Onion
+96,colby jack cheese,1,8 slices Colby Jack Cheese,none
+97,white fish fillets,1,800g White Fish Fillets,none
+98,jumbo shrimp,1,1 lb Jumbo Shrimp,none
+99,marjoram,4,1 ½ teaspoons Marjoram | 1/2 teaspoon marjoram | 1 tsp Marjoram,none
+100,breadfruit,3,1/2 Breadfruit | 1 Breadfruit,none
+101,plum tomatoes,7,2 x 400g Plum Tomatoes | 400g Plum Tomatoes | 1 chopped Plum Tomatoes,Tomatoes
+102,scallions,12,2 chopped Scallions | 1/2 cup Scallions | Sliced Scallions,none
+103,sweet chilli sauce,2,sweet chilli sauce (drizzle) | sweet chilli sauce (to serve),none
+104,lard,4,150g Lard | 60g Lard | 2 tablespoons Lard,none
+105,ice cream,3,1 scoop ice cream | Ice Cream (to serve),none
+106,scotch bonnet,11,1 chopped Scotch Bonnet | 1 Scotch Bonnet | 1 sliced Scotch Bonnet,none
+107,red pepper [ground],1,Ground Red Pepper,none
+108,vanilla,5,1 1/2 cups Vanilla | Pod of Vanilla | 1 tsp Vanilla,none
+109,raw king prawns,4,500g Raw king prawns | 24 Raw King Prawns | 250g Raw King Prawns,none
+110,greek yogurt,10,150ml Greek yogurt | 250ml Greek Yogurt | 1 cup Greek Yogurt,none
+111,pretzels,3,75g Pretzels | Pretzels (top) | Pretzels (to serve),none
+112,borlotti beans,1,2 x 400g tins Borlotti Beans,none
+113,grape tomatoes,1,Halved Grape Tomatoes,none
+114,saffron,12,½ tsp dissolved in ½ cup warm milk Saffron | 2 pinches Saffron | ¼ tsp Saffron,none
+115,garlic sauce,1,1 tbs Garlic Sauce,none
+116,paella rice,5,300g Paella Rice | 450g Paella Rice | 250g Paella Rice,none
+117,pickled scallion heads,1,100g Pickled Scallion Heads,none
+118,lamb stock,1,1L Lamb Stock,none
+119,cashew nuts,1,12 Cashew nuts,none
+120,sweet potatoes,3,4 Sweet Potatoes | 1 large Sweet Potatoes | 2 Lbs Sweet Potatoes,none
+121,small potatoes,1,3 Lbs Small Potatoes,Potatoes
+122,ground nutmeg,7,1 teaspoon Ground Nutmeg | 1/4 tsp Ground Nutmeg | 1/2 tsp Ground Nutmeg,none
+123,garlic clove,27,2 cloves chopped Garlic Clove | 1 finely chopped Garlic Clove | 6 Garlic Clove,Garlic
+124,lime [juice+zest],5,zest and juice of 1 Lime | Zest and juice of 2 Lime | Zest and juice of 1 Lime,none
+125,baby squid,1,4 Baby Squid,none
+126,yeast,12,7g Yeast | 2 parts Yeast | 1/4 ounce Yeast,none
+127,chinese cabbage,1,1/2 Chinese Cabbage,none
+128,egg wash,2,Splash Egg Wash,none
+129,smoked haddock,1,250g Smoked Haddock,none
+130,carrot,1,2 sliced carrot,Carrots
+131,veal,1,4 meaty shanks Veal,none
+132,cabbage,9,4 cups Cabbage | 1/4 Cabbage | 1/2 Cabbage,none
+133,lasagne sheets,2,500g Lasagne Sheets | 350g Lasagne Sheets,none
+134,oyster sauce,6,1 tbs Oyster Sauce | 2 tablespoons Oyster Sauce | 1 tablespoon Oyster Sauce,none
+135,glace cherry,2,100g Glace Cherry | 85g Glace Cherry,none
+136,almond extract,7,½ tsp almond extract | 1 tsp almond extract | ¼ teaspoon Almond Extract,none
+137,"free-range egg, beaten",3,"1 free-range egg, beaten | 1 Free-range Egg, Beaten",Eggs
+138,granulated sugar,8,1-⅓ cups Granulated Sugar | 1/4 cup Granulated Sugar | 3/4 cup Granulated Sugar,Sugar
+139,makrut lime leaves,2,2 makrut lime leaves | 8 makrut lime leaves,none
+140,minced beef,7,500g Minced Beef | 450g Minced Beef | 900g Minced Beef,Ground beef
+141,dark chocolate,9,100g Dark Chocolate | 175g Dark Chocolate | 150g Dark Chocolate,none
+142,rice krispies,1,120g Rice Krispies,none
+143,stout,1,330ml Stout,none
+144,five spice powder,1,1 tsp Five Spice Powder,none
+145,rice paper sheets,1,20 Rice Paper Sheets,none
+146,butter,121,125g/4½oz butter | 75g/3oz butter | 25g/1oz butter,Butter
+147,birds-eye chillies,2,6 Birds-eye Chillies | 1 small Birds-eye Chillies,none
+148,conchs,2,Can Conchs | 2 Lbs Conchs,none
+149,truffle oil,1,Truffle Oil (to serve),none
+150,eggs,46,2 free-range eggs | 2 eggs | 4 Eggs,Eggs
+151,goat meat,2,1 kg Goat Meat | 3 Lbs Goat Meat,none
+152,basil leaves,7,50g torn basil leaves | Handful Basil Leaves | Basil Leaves (topping),none
+153,red wine,9,100ml red wine | 600ml Red Wine | 250ml Red Wine,none
+154,roasted pepper,1,450g Roasted pepper,Bell pepper
+155,ground pistachios,1,100g Ground Pistachios,None
+156,linguine pasta,1,280g Linguine Pasta,None
+157,basil,9,1/2 teaspoon basil | 2 tbs Basil | 1 tsp Basil,none
+158,shrimp,3,1/2 lb Shrimp | 20 Shrimp | 1 lb Shrimp,none
+159,lime juice,7,25 ml Lime juice | 1 tablespoon Lime juice | 50 ml Lime juice,none
+160,chicken stock cube,4,1 Chicken Stock Cube,none
+161,celery salt,3,1/2 teaspoon celery salt | 1 tbs Celery Salt | 1/4 tsp Celery Salt,none
+162,capers,2,2 tblsp Capers | 1/4 cup Capers,none
+163,cold water,4,2-3 tbsp cold water | 1 tbls Cold Water | 1 tablespoon Cold Water,none
+164,fennel,5,1 bulb chopped into ½-inch pieces Fennel | 1 small finely diced Fennel | 1 large Fennel,none
+165,minced garlic,3,1/2 teaspoon Minced garlic | 1 tsp Minced Garlic,Garlic
+166,spinach,4,1kg Spinach | 400g Spinach | 300g Spinach,Spinach
+167,rice stick noodles,1,1/2 bag Rice Stick Noodles,none
+168,sazon,1,1 Can Sazon,none
+169,vermicelli pasta,1,350g Vermicelli Pasta,Pasta
+170,raisins,13,1kg Raisins | 250g Raisins | 50g Raisins,none
+171,lemons,1,2 Lemons,Lemon
+172,tahini,1,1/4 cup Tahini,none
+173,ground coriander,2,1 tsp Ground Coriander | 1 tblsp Ground Coriander,none
+174,red pepper,33,1/2 tsp Red Pepper | 1 Red Pepper | 1 finely chopped Red Pepper,none
+175,sour pork sausage,1,2 cups Sour Pork Sausage,none
+176,biryani masala,1,1 tbsp Biryani masala,none
+177,christmas pudding,1,300g Christmas Pudding,none
+178,sausages,5,2 Sausages | 4 Sausages | 1 Sausages,none
+179,garlic,129,"2 cloves peeled and chopped garlic | 2 cloves garlic | 1 clove, peeled and sliced garlic",Garlic
+180,unsalted butter,22,2 tbs Unsalted Butter | 80g Unsalted Butter | 100g Unsalted Butter,Butter
+181,yellow pepper,6,1 Yellow Pepper | 1 sliced Yellow Pepper | 0.5 Yellow Pepper,none
+182,yautia,1,1/2 lb Yautia,None
+183,sugar,89,1 tsp Sugar | 25g/1oz sugar | 1 tbsp Sugar,Sugar
+184,peach juice,1,50 ml Peach Juice,none
+185,garlic bulb,1,1 Garlic Bulb,Garlic
+186,peanut cookies,1,175g Peanut Cookies,none
+187,chilli flakes,3,1/2 teaspoon Chilli Flakes | 2 tsp Chilli Flakes | 1 tsp Chilli Flakes,none
+188,fresh thyme,2,4 sprigs fresh thyme | 1 chopped Fresh Thyme,none
+189,rocket,2,Rocket (to serve) | 2 handfulls Rocket,none
+190,squid,8,300g Squid | 600g Squid | 400g Squid,none
+191,ground beef,8,250g Ground Beef | 450g Ground Beef | 1 lb Ground Beef,Ground beef
+192,white asparagus,1,8 White Asparagus,none
+193,candied peel,2,200g Candied Peel | 85g Candied Peel,none
+194,shiitake mushrooms,1,100g Shiitake Mushrooms,none
+195,asparagus,2,100g tips blanched briefly in boiling water asparagus | 8 Asparagus,none
+196,peaches,2,6 Peaches | 500g Peaches,none
+197,cod,1,600g Cod,none
+198,water chestnut,2,220g Water Chestnut | 85g Water Chestnut,none
+199,garlic powder,9,1/2 teaspoon garlic powder | 1/2 teaspoon Garlic powder | 1 teaspoon garlic powder,none
+200,chives,5,4 tbs Chives | 1 tbs minced Chives | Chives,none
+201,russet potato,3,1 small Russet Potato | 1 large Russet Potato,none
+202,mung bean sprouts,1,1 cup Mung Bean Sprouts,none
+203,thai red curry paste,1,1 ½ tbsp Thai Red Curry Paste,none
+204,salted butter,3,75g/3oz Salted Butter | 1/2 cup Salted Butter | 125g Salted Butter,Butter
+205,butter beans,2,400g Butter Beans | 1200g Butter Beans,none
+206,plain flour,43,175g/6oz plain flour | 1 tbsp Plain flour | 2 tablespoons plain flour,none
+207,chimichurri sauce,2,Chimichurri sauce (drizzle) | Chimichurri sauce (to serve),none
+208,all-purpose seasoning,3,1 tsp All-purpose Seasoning | 1/2 tsp All-purpose Seasoning,none
+209,graham cracker crumbs,1,1 1/2 cups Graham Cracker Crumbs,none
+210,kosher salt,11,1/2 teaspoon Kosher salt | 1 tsp Kosher Salt | 2 tsp Kosher Salt,Salt
+211,pork chops,2,2 Pork Chops | 1 lb Pork Chops,none
+212,västerbottensost cheese,1,100g västerbottensost cheese,none
+213,flaked almonds,3,50g/1¾oz flaked almonds | Handful Flaked Almonds,none
+214,cloves,12,3 Cloves | 4 Cloves | 1 tsp Cloves,none
+215,mackerel,1,4 Mackerel,none
+216,green beans,3,300g Green Beans | 100g Green Beans | 280g Green Beans,none
+217,black beans,3,1 can Black Beans | Black Beans (to serve) | 3 cans Black Beans,Black beans
+218,dried cranberries,2,50g Dried cranberries | 1/2 cup Dried cranberries,none
+219,semi-skimmed milk,1,600ml Semi-skimmed Milk,none
+220,dulce de leche,4,400g Dulce de leche | 150g Dulce de leche | 200g Dulce de leche,none
+221,dutch stroop,1,200g Dutch Stroop,none
+222,potatoes,33,1 small peeled and coarsely grated potatoes | 4 Mashed Potatoes | 450g waxy Potatoes,Potatoes
+223,baking powder,35,1 tsp Baking Powder | ½ tsp Baking Powder | 1 tbs Baking Powder,none
+224,coconut flakes,2,50g Coconut Flakes,none
+225,beef stock concentrate,1,1 Beef Stock Concentrate,none
+226,cinnamon stick,12,1 cinnamon stick | Cinnamon stick | 1 large Cinnamon stick,none
+227,coriander leaves,3,1  bunch Coriander Leaves | Coriander Leaves (to serve) | 2 tblsp Coriander Leaves,none
+228,tinned tomatos,6,400g Tinned Tomatos | 200g Tinned Tomatos | 500ml Tinned Tomatos,Tomatoes
+229,ground mustard,1,2 tsp Ground Mustard,none
+230,green salsa,1,2 tablespoons Green Salsa,none
+231,lobster,1,6 Lobster,none
+232,vanilla bean paste,1,1 tablespoon Vanilla Bean Paste,none
+233,passata,1,500g Passata,none
+234,all purpose flour,26,2 tblsp All purpose flour | 2 cups All purpose flour | 3 Cups All purpose flour,none
+235,fenugreek,1,3 tsp Dried fenugreek,none
+236,red chilli,25,18 dried Red Chilli | 1 large Red Chilli | 1 Red Chilli,none
+237,sea bass fillets,1,6 Sea Bass Fillets,none
+238,honey,12,2 teaspoons honey | 1 tblsp Honey | 2 tbs Honey,none
+239,orange [juice+zest],2,Zest and juice of 2 Orange | Juice/zest of one Orange,none
+240,ackee,1,400g Ackee,none
+241,almond essence,1,Dash Almond Essence,none
+242,sumac,1,2 tsp Sumac,none
+243,cornstarch,30,2 tsp Cornstarch | 1 tbs Cornstarch | 2 tbs Cornstarch,none
+244,green pepper,11,3/4 cup Green Pepper | 1 chopped Green Pepper | 4 whole Green Pepper,Bell pepper
+245,unwaxed lime,1,1 Unwaxed Lime,none
+246,whole wheat,1,300g soaked overnight in water whole wheat,none
+247,horseradish,1,2 tblsp Horseradish,none
+248,lime [juice],15,Juice of 1 Lime | Juice of 3 Lime | Juice of 2 Lime,none
+249,dark brown soft sugar,1,100g Dark Brown Soft Sugar,none
+250,lamb loin chops,2,2kg cut into 3cm cubes lamb loin chops | 12 Lamb Loin Chops,none
+251,harissa spice,4,2 tsp Harissa Spice | 1 1/2 tsp Harissa Spice | 3 tsp Harissa Spice,none
+252,ground onion,1,2 tsp Ground Onion,none
+253,kale,1,1 pound chopped Kale,none
+254,dark beer,2,3/4 cup Dark Beer | 200ml Dark Beer,none
+255,deli ham,1,8 oz Deli Ham,none
+256,dill,10,Handful Dill | 1 tbs Dill | 4 tbs Dill,none
+257,blueberries,1,250g Blueberries,none
+258,pumpkin,1,750g Pumpkin,none
+259,custard,3,125g Custard | 500g Custard | 1 ½ tbsp Custard,none
+260,caramelized sugar sauce,1,1 tsp Caramelized Sugar Sauce,None
+261,mascarpone,4,2 tubs Mascarpone | 250g Mascarpone | 750g Mascarpone,none
+262,stoned dates,1,100g Stoned Dates,none
+263,shredded coconut,1,1 cup Shredded Coconut,none
+264,boiling water,3,6 tablespoons Boiling Water | 3/4 cup Boiling Water | 450ml Boiling Water,none
+265,ginger paste,3,1 tbsp Ginger paste | 1/4 tsp Ginger Paste | 1 tablespoon Ginger Paste,none
+266,snow peas,1,1/2 lb Snow Peas,none
+267,ground cumin,11,2 tsp Ground Cumin | 1 teaspoon Ground Cumin | 1 tblsp Ground Cumin,none
+268,galangal paste,1,2 tablespoons Galangal Paste,none
+269,tobasco sauce,1,1/2 tsp Tobasco Sauce,none
+270,creme fraiche,5,400ml Creme Fraiche | 300ml Creme Fraiche | 150ml Creme Fraiche,none
+271,jalapeno,4,Sliced and Seeded Jalapeno | 1 Jalapeno | 1 sliced Jalapeno,none
+272,wholegrain bread,1,4 thick slices Wholegrain Bread,none
+273,tomato puree,35,2 tsp tomato puree | 5 tblsp Tomato Puree | 1 tbls Tomato Puree,Tomatoes
+274,dry sherry,9,100 ml Dry sherry | 250ml Dry sherry | 2 tbsp Dry sherry,none
+275,cashews,1,1 Cup Cashews,none
+276,strong white flour,1,250g Strong White Flour,none
+277,lemongrass,1,1 tblsp Lemongrass,none
+278,pecorino,1,30g roughly crumbled into 0.5cm pieces pecorino,none
+279,dried mint,3,1 tablespoon Dried Mint | 1 tsp Dried Mint | 1/2 tsp Dried Mint,none
+280,haddock,1,250g Haddock,none
+281,bamboo shoot,2,150g Bamboo Shoot | 1 cup Bamboo Shoot,none
+282,red chilli powder,1,1 tsp Red Chilli powder,none
+283,floury potatoes,2,900g Floury Potatoes | 600g Floury Potatoes,none
+284,cannellini beans,3,2 cups Cannellini Beans | 400g Cannellini Beans | 1 lb Cannellini Beans,none
+285,kampot pepper,1,1 tablespoon Kampot Pepper,none
+286,orange zest,3,2 strips Orange Zest | 1 Orange Zest | 20g Orange Zest,none
+287,grapefruit [juice],1,Juice of 1 Grapefruit,none
+288,white yam,1,1/2 lb White Yam,none
+289,turmeric powder,2,1 tsp Turmeric powder | 1 tablespoon Turmeric Powder,none
+290,gruyère,2,25g grated Gruyère | 140g Gruyère,none
+291,mincemeat,1,500g Mincemeat,none
+292,plantain,1,3 Plantain,none
+293,sunflower oil,10,4 tbsp Sunflower Oil | 2 tablespoons sunflower oil | 1 tablespoon Sunflower Oil,none
+294,sesame seed oil,17,2 tbs Sesame Seed Oil | 1/2 tbs Sesame Seed Oil | 1 tsp Sesame Seed Oil,none
+295,egg rolls,1,4-6 Egg Rolls,none
+296,cocoa,2,1 tsp Cocoa | 5 tbs Cocoa,none
+297,chili powder,3,1 tsp Chili Powder | 1 teaspoon chili powder | ½ tsp Chili Powder,none
+298,lamb fat,1,3 oz Lamb Fat,none
+299,celeriac,2,1 celeriac | 600g Celeriac,none
+300,szechuan peppercorns,1,2 tsp Szechuan Peppercorns,none
+301,chestnuts,1,240g Chestnuts,none
+302,chicken thighs,14,4 (650g) Chicken Thighs | 12 Chicken Thighs | 1 kg Chicken Thighs,none
+303,smoked ham,1,100g Smoked Ham,none
+304,pears,1,8 Pears,none
+305,avocado,4,Peeled and Sliced Avocado | 1 Avocado | 3 Avocado,none
+306,white flour,1,500g White Flour,none
+307,canola oil,4,2 tbs Canola Oil | Sprinking Canola Oil | 2 tablespoons Canola Oil,none
+308,plum sauce,1,Plum Sauce (to serve),none
+309,ready rolled shortcrust pastry,1,450g Ready rolled shortcrust pastry,none
+310,mustard powder,1,3/4 teaspoon Mustard Powder,none
+311,olive oil,78,3 tablespoons Olive oil | 120ml olive oil | 2 tbsp olive oil,Olive oil
+312,ginger garlic paste,1,2 tsp Ginger garlic paste,none
+313,flour,42,½ cup Flour | 1 1/2 cups Flour | 2-1/2 cups Flour,Flour
+314,toor dal,1,1 cup Toor dal,none
+315,raspberries,1,400g Raspberries,none
+316,dried oregano,6,1/2 tsp Dried Oregano | 1 tsp Dried Oregano | 1 tablespoon Dried Oregano,none
+317,black pepper [ground],1,ground black pepper,none
+318,apples,3,3 Apples | 6 Apples | 1 lb Apples,none
+319,jam,3,125ml Jam | 2 cups Jam | 6 tablespoons Jam,none
+320,pitted dates,1,2 1/2 cups Pitted Dates,none
+321,golden caster sugar,4,250g Golden Caster Sugar | 3 tsp Golden Caster Sugar | 100g Golden Caster Sugar,none
+322,basmati rice,5,2 tbsp basmati rice | 2 Cups Basmati rice | 300g Basmati Rice,none
+323,salt cod,4,450g Salt Cod | 300g Salt Cod | 1/2 lb Salt Cod,none
+324,sevaiiya,1,150g Sevaiiya,none
+325,white cabbage,5,1/4 White Cabbage | 1 sliced White Cabbage | 1/2 White Cabbage,none
+326,broad beans,2,200g Broad Beans | 100g Broad Beans,none
+327,double cream,27,50ml/2fl oz double cream | 225ml double cream | 3 tbsp Double Cream,none
+328,jerk,1,Pinch Jerk,none
+329,pul biber,1,1 tablespoon Pul Biber,none
+330,squash,2,1 Small Squash | 1 cut into 1/2-inch cubes Squash,none
+331,fish sauce,20,1 tbsp Fish Sauce | 1 tablespoon Fish Sauce | 2 tablespoons Fish Sauce,none
+332,apple cider vinegar,4,1 tsp Apple Cider Vinegar | 2 teaspoons (10ml) Apple Cider Vinegar | 2 tsp Apple Cider Vinegar,none
+333,cubed feta cheese,1,1 (200g) pack Cubed Feta cheese,none
+334,chicken,12,1.2 kg Chicken | 5 boneless Chicken | 1 whole Chicken,none
+335,hazlenuts,1,50g Hazlenuts,none
+336,tomato,23,2 x 400g tins Tomato | 1 chopped Tomato | Sliced Tomato,Tomatoes
+337,tabasco sauce,1,Dash Tabasco Sauce,none
+338,marzipan,2,1kg Marzipan | 250g Marzipan,none
+339,flank steak,1,2 Lbs Flank Steak,none
+340,peanut butter,2,175g Peanut Butter | 3  tablespoons Peanut Butter,none
+341,brown lentils,3,1 1/2 cups Brown Lentils | 12 ounces (340g) Brown Lentils | 3/4 cup Brown Lentils,none
+342,dried leaves of summer savoury,1,1 tsp Dried Leaves Of Summer Savoury,none
+343,sage,3,1/2 teaspoon sage | 1/2 handful Sage | Sage,none
+344,tamarind paste,4,1 tbsp Tamarind paste | 1/2 tbs Tamarind Paste | 2 tbs Tamarind Paste,none
+345,medjool dates,1,225g Medjool dates,none
+346,chopped tomatoes,9,1 (400g) tin Chopped tomatoes | 400g tinned chopped tomatoes | 1 cup Chopped tomatoes,Tomatoes
+347,hot chilli powder,1,2 tsp Hot Chilli Powder,none
+348,curry powder,6,4 teaspoons curry powder | 2 tsp Curry Powder | 1 tsp Curry Powder,none
+349,egg white,9,1 Egg White | Beaten Egg White | 5 Egg White,Eggs
+350,sour cream,9,3 tablespoons Sour Cream | 140g Sour Cream | 250ml Sour Cream,none
+351,paprika,31,2 tsp Paprika | 1 tablespoon paprika | 2 tbs Paprika,none
+352,white wine,16,250ml White wine | 150ml white wine | 1/2 cup white wine,none
+353,lime [zest],4,Grated Zest of 2 Lime | Zest of 2 Lime | Zest of 1 Lime,none
+354,freshly chopped parsley,2,pinch Freshly chopped parsley | Pinch Freshly Chopped Parsley,none
+355,mixed spice,1,1 ½ tbsp Mixed Spice,none
+356,lemons [zest],1,Grated Zest of 2 Lemons,Lemon
+357,semolina flour,2,1/2 cup Semolina Flour | 2 tablespoons Semolina Flour,none
+358,rice vinegar,9,1 tsp Rice Vinegar | 1 tbs Rice Vinegar | 2 tablespoons Rice Vinegar,none
+359,butternut squash,2,1 medium chopped Butternut Squash | 1/2 lb Butternut Squash,none
+360,hot smoked paprika,1,1 tablespoon Hot smoked paprika,none
+361,frozen mixed berries,1,200g Frozen Mixed Berries,none
+362,lemon [juice],7,Juice of 1 Lemon | Juice of 1/2 Lemon,Lemon
+363,mango,2,Mango (garnish) | Mango (topping),none
+364,sea salt,7,1 tsp Sea Salt | 1tsp Sea Salt | spinkling Sea Salt,none
+365,lemon juice,24,2 tbsp lemon juice | 1 tbsp lemon juice | 1 ½ teaspoons Lemon Juice,Lemon
+366,muscovado sugar,12,175g muscovado sugar | 100g Muscovado Sugar | 175g Muscovado Sugar,none
+367,freekeh,1,1 cup Freekeh,none
+368,lettuce,9,Leaves Lettuce | Sliced Lettuce | 1 Lettuce,none
+369,pickled garlics,1,2 diced Pickled Garlics,none
+370,stale bread,1,30g Stale bread,none
+371,caramel,1,150g Caramel,none
+372,lime,12,4 leaves Lime | Chopped Lime | 1/2 Lime,none
+373,onion,117,1 medium onion | 1 large peeled and chopped onion | 1 Onion,Onion
+374,refried beans,1,1 can Refried Beans,none
+375,orange juice,2,1/4 cup Orange Juice | 20 ml Orange Juice,none
+376,salmon,3,150g salmon | 250g Salmon | 400g Salmon,none
+377,grand marnier,2,2 tbs Grand Marnier | 4 tbs Grand Marnier,none
+378,goose fat,2,4 tbsp Goose Fat | 3 tsp Goose Fat,none
+379,pork belly slices,1,800g Pork belly slices,none
+380,coriander seeds,2,3 tsp Coriander seeds | 1 tsp Coriander Seeds,none
+381,celery,17,1 chopped into ½-inch pieces Celery | 1 stalk chopped Celery | 2 small stalks Celery,none
+382,hind shank,1,2 Lbs Hind Shank,none
+383,raw tiger prawns,3,10 Raw tiger prawns | 200g Raw tiger prawns | 150g Raw tiger prawns,none
+384,wild mushrooms,1,500g Wild Mushrooms,none
+385,german sausages,1,400g German Sausages,none
+386,rice noodles,8,125g Rice Noodles | Rice Noodles (to serve) | 100g Rice Noodles,none
+387,green chilli,11,1 tbs chopped Green Chilli | 2 Green chilli | 3 finely chopped Green Chilli,none
+388,potato starch,1,1 tablespoon Potato Starch,none
+389,jamaican curry powder,2,2.5 tbsp Jamaican Curry Powder,none
+390,chopped onion,1,1 Chopped onion,Onion
+391,zucchini,1,1 Diced Zucchini,none
+392,vanilla extract,32,1 tsp vanilla extract | 1tsp Vanilla Extract | 1 tsp Vanilla Extract,none
+393,monkfish,1,1 tail Monkfish,none
+394,cinnamon [ground],2,½ tsp ground cinnamon | 2 tsp ground Cinnamon,none
+395,unsweetened coconut milk,1,380g Unsweetened Coconut Milk,none
+396,oreo cream biscuits,1,25 Oreo Cream Biscuits,none
+397,sweetcorn,3,1 cup Sweetcorn | 2 Sweetcorn | 3 cans Sweetcorn,none
+398,wheat flour,1,4 cups Wheat Flour,none
+399,galangal,3,1 tblsp Galangal | 15g Galangal | 25g Galangal,none
+400,gruyere cheese,1,50g Gruyere cheese,none
+401,baby aubergine,1,6 small Baby Aubergine,none
+402,cream of tartar,1,1/4 tsp Cream Of Tartar,none
+403,lamb mince,4,400g lamb mince | 1kg Lamb Mince | 500g Lamb Mince,none
+404,demerara sugar,3,140g demerara sugar | 30g Demerara Sugar | 1 tbs Demerara Sugar,none
+405,apricot,2,100g Apricot | 200g Apricot,none
+406,chinese broccoli,1,30g Chinese Broccoli,none
+407,custard powder,1,3 tbs Custard Powder,none
+408,oil,23,Oil (for frying) | 2 quarts neutral frying Oil | Oil (drizzle),Olive Oil
+409,cherry tomatoes,2,12 Cherry Tomatoes | 6 Cherry Tomatoes,Tomatoes
+410,filo pastry,2,12 Filo Pastry | 500g Filo Pastry,none
+411,worcestershire sauce,8,Dash Worcestershire Sauce | 2 tsp Worcestershire Sauce | 1 tbs Worcestershire Sauce,none
+412,beef tenderloin,1,1 kg Beef Tenderloin,none
+413,pork knuckle,1,1 Pork knuckle,none
+414,ground black pepper,1,1 tsp Ground Black Pepper,none
+415,lamb shanks,1,4 Lamb Shanks,none
+416,malai,1,4 tablespoons Malai,none
+417,noodles,3,1/4 lb Noodles | 1/4 cup Noodles | 4 Noodles,none
+418,pitted black olives,1,50g cut in half lengthways pitted black olives,none
+419,red curry paste,1,2 tablespoons Red Curry Paste,none
+420,cayenne pepper,10,1/8 teaspoon Cayenne pepper | 1/2 tsp Cayenne Pepper | 1 tsp Cayenne Pepper,none
+421,falafel,1,12 Falafel,none
+422,unsalted beef stock,1,1 cup Unsalted Beef Stock,none
+423,allspice,16,1/2 teaspoon allspice | 2 tsp Allspice | 1 tsp Allspice,none
+424,chicken stock,29,450ml chicken stock | ½ cup Chicken Stock | 600ml chicken stock,none
+425,tomato purée,1,1 tbsp Tomato Purée,Tomatoes
+426,chestnut mushroom,2,250g chestnut mushroom | 250g Chestnut Mushroom,none
+427,ciabatta,1,2 Ciabatta,none
+428,seasoning,1,1/4 tsp Seasoning,none
+429,red potatoes,2,2 Lbs Red Potatoes | 8 Red Potatoes,none
+430,chilli bean paste,1,1 ½ tbsp Chilli Bean Paste,none
+431,bay leaves,13,4 Bay Leaves | 2 Bay Leaves | 3 Bay Leaves,none
+432,frozen seafood mix,1,400g Frozen Seafood mix,none
+433,white vinegar,2,2 tblsp White Vinegar | 1/4 cup White Vinegar,none
+434,coconut oil,2,75g Coconut Oil | 3  tablespoons Coconut Oil,none
+435,italian fennel sausages,1,6 cut into 1.5cm-thick slices Italian fennel sausages,none
+436,ginger,34,4cm piece finely chopped ginger | 2 tsp shredded Ginger | Thumb sized peeled and very finely grated Ginger,none
+437,plain chocolate,1,100g Plain Chocolate,none
+438,milk,68,350ml/12fl milk | 100ml milk | 1/2 cup milk,Milk
+439,minced pork,2,500g Minced Pork | 300g Minced Pork,none
+440,whipping cream,4,1 1/4 cup Whipping Cream | 750 ml Whipping Cream | 1 cup Whipping Cream,none
+441,challots,5,3 tablespoons minced Challots | 3 Challots | 350g Challots,none
+442,pepper,60,1 red Pepper | pinch Pepper | 1.5 tsp Pepper,none
+443,fruit mix,2,Fruit Mix (to serve) | 5 Fruit Mix,none
+444,vanilla sugar,2,10g vanilla sugar | 3 tsp vanilla sugar,none
+445,baguette,4,1 sliced Baguette | 2 Baguette | 1 Baguette,none
+446,vine leaves,1,50 vine leaves,none
+447,plum jam,1,200g Plum Jam,none
+448,fast action yeast,2,1 1/2 tsp Fast action yeast | 10g Fast action yeast,none
+449,chinese five spice powder,2,1/2 teaspoon Chinese five spice powder | 1/2 tsp Chinese five spice powder,none
+450,ground cardomom,2,1 tblsp Ground Cardomom | 1 tablespoon Ground Cardomom,none
+451,tomatoes [juice],1,1 cup chopped with juice Tomatoes,Tomatoes
+452,rosemary,11,1 fresh sprig Rosemary | 1 sprig Rosemary | 4 sprigs Rosemary,none
+453,bouquet garni,1,1 Bouquet Garni,none
+454,king prawns,2,240g large King Prawns | 24 Skinned King Prawns,none
+455,red pepper sauce,1,Red Pepper Sauce (to taste),none
+456,napa cabbage,2,1/2 Napa Cabbage | 1 head Napa Cabbage,none
+457,knafeh,1,400g Knafeh,none
+458,allspice berries,1,4 Allspice Berries,none
+459,nutmeg,13,"grated, to taste nutmeg | Grating Nutmeg | pinch Nutmeg",none
+460,yogurt,2,1 cup Yogurt | 100ml Yogurt,Yogurt
+461,soy sauce,39,4 teaspoons soy sauce | ½ tablespoon thick Soy sauce | 2 tblsp Soy Sauce,Soy sauce
+462,summer savoury,2,1 tsp Summer Savoury,none
+463,cardamom,13,2 Cardamom | 6 bashed to break shells Cardamom | 4 Cardamom,none
+464,coconut cream,2,400ml can Coconut cream | 200ml Coconut Cream,none
+465,ground walnuts,1,50g Ground Walnuts,none
+466,vegetable stock,9,1 litre hot vegetable stock | 600ml Vegetable Stock | 700ml Vegetable Stock,none
+467,almond paste,1,300g Almond Paste,none
+468,water,79,3 cups Water | 2-1/2 cups Water | 175ml Boiling water,none
+469,can of chickpeas,1,2 400g Cans Can of chickpeas,none
+470,dried shrimp,2,2 tablespoons Dried Shrimp | 50g Dried Shrimp,none
+471,cucumber,11,Sliced Cucumber | 1 Cucumber | 1/2 Cucumber,none
+472,corn tortillas,1,4 Corn Tortillas,none
+473,cassaba,1,1/2 lb Cassaba,none
+474,parsley,54,chopped Parsley | Large handful Parsley | 2 tablespoons chopped Parsley,none
+475,broccoli,3,1 Head chopped Broccoli | Broccoli (to serve) | 1 lb Broccoli,none
+476,peanuts,9,85g Peanuts | Crushed Peanuts | 100g Peanuts,none
+477,smoky paprika,1,½ tsp smoky paprika,none
+478,corn flour,11,1 tsp Corn Flour | 2 tbs Corn Flour | 1 tbs Corn Flour,none
+479,juniper berries,1,4 Juniper Berries,none
+480,caraway seed,1,1/8 teaspoon Caraway Seed,none
+481,canned tomatoes,1,1 Canned tomatoes,Tomatoes
+482,red wine vinegar,5,2 tblsp Red Wine Vinegar | 2 tsp Red Wine Vinegar | 2 tbs Red Wine Vinegar,none
+483,fillet of steak,1,250g Fillet Of Steak,none
+484,black eyed peas,1,800g Black Eyed Peas,none
+485,beef shin,2,600g Beef Shin | 1kg Beef Shin,none
+486,feta,1,1/2 cup Feta,none
+487,cider,1,100ml Cider,none
+488,prawns,8,200g peeled raw Prawns | 8 Prawns | 6 large Prawns,none
+489,pork,7,1.5 pounds sliced Pork | 350g Pork | 1/2 cup Pork,none
+490,egg plants,2,2 large Egg Plants | 1.5 pounds sliced Egg Plants,none
+491,white fish,1,200g White Fish,none
+492,lentils,2,250g Lentils | 1 cup Lentils,none
+493,dessert rice,1,150g Dessert Rice,none
+494,rose water,2,1 ½ tbsp Rose water | 1 tsp Rose water,none
+495,clove [ground],1,½ tsp ground clove,none
+496,sirloin steak tips,1,2 Lbs Sirloin Steak tips,none
+497,desiccated coconut,3,100g Desiccated Coconut | 350g Desiccated Coconut,none
+498,paccheri pasta,1,600g Paccheri Pasta,none
+499,bacon,13,3 rashers (100g) chopped dry-cured Bacon | 150g Bacon | 2 Bacon,none
+500,mixed peel,1,50g Mixed Peel,none
+501,garlic [ground],1,2 tsp ground Garlic,Garlic
+502,oats,2,2 cups Oats | 1 cup Oats,none
+503,peas,1,2/3 Cup Peas,none
+504,pink food colouring,1,½ tsp Pink Food Colouring,none
+505,duck sauce,2,1/4 cup Duck Sauce | Duck Sauce (to serve),none
+506,cooking apples,1,800g Cooking Apples,none
+507,leek,10,1 chopped Leek | 1 finely sliced Leek | 2 chopped Leek,none
+508,toffee popcorn,1,Toffee Popcorn (top),none
+509,chinese leaf,1,1/2 Chinese Leaf,none
+510,beef fillet,2,4 Beef Fillet | 2 small Beef Fillet,none
+511,mint,17,Leaves Mint | Mint (garnish with) | 4 tbs Mint,none
+512,vanilla pod,2,1 vanilla pod,none
+513,white wine vinegar,4,2 tsp White Wine Vinegar | 3 tbs White Wine Vinegar | 1 tbs White Wine Vinegar,none
+514,shortcrust pastry,2,350g Shortcrust Pastry | 4 Shortcrust Pastry,none
+515,high heat cooking oil,1,2 tablespoons High Heat Cooking Oil,none
+516,red snapper,1,2 Pounds Red Snapper,none
+517,nougatine,1,100g Nougatine,none
+518,shredded mexican cheese,2,2 cups Shredded Mexican Cheese | 1 1/2 cup Shredded Mexican Cheese,none
+519,sauerkraut,1,1 Jar Sauerkraut,none
+520,hotsauce,5,1 tsp Hotsauce | 1/2 tsp Hotsauce | Hotsauce,none
+521,smoked paprika,7,1 tsp Smoked Paprika | 1 tablespoon Smoked Paprika | ½ tsp Smoked Paprika,none
+522,skirty steak,1,2 Lbs Skirty Steak,none
+523,rice flour pancakes,1,100g Rice Flour Pancakes,none
+524,self-raising flour,13,175g self-raising flour | 200g Self-raising Flour | 225g Self-raising Flour,none
+525,tomato sauce,4,2 tbs Tomato Sauce | 1 Can Tomato Sauce | 1 cup Tomato Sauce,none
+526,gochujang,1,1/2 tbs Gochujang,none
+527,doubanjiang,1,1 1/2 tsp Doubanjiang,none
+528,lime leaves,2,8 Lime Leaves | 5 Lime Leaves,none
+529,pork shoulder,1,2kg Pork Shoulder,none
+530,sun-dried tomatoes,1,8 Sun-Dried Tomatoes,none
+531,mushrooms,12,8-ounce sliced mushrooms | 30g Mushrooms | 2 Mushrooms,none
+532,ricotta,4,3 tubs Ricotta | 500g Ricotta,none
+533,chopped chive,1,2 tablespoons Chopped Chive,none
+534,chocolate chips,2,100g Chocolate Chips | 2 cups Chocolate Chips,none
+535,rye bread,1,4 slices Rye Bread,none
+536,anchovy fillet,3,1  rinsed and patted dry anchovy fillet | 4 oz Anchovy Fillet,none
+537,black pudding,3,1 Slice Black Pudding | 2 sliced Black Pudding | 150g Black Pudding,none
+538,baked beans,1,100g Baked Beans,none
+539,hot smoked flaked salmon,1,150g Hot Smoked Flaked Salmon,none
+540,brandy,7,3 tbsp Brandy | 2 tbs Brandy | 1 tbs Brandy,none
+541,vegetable millk,2,100g Vegetable Millk | 700g Vegetable Millk,none
+542,mars bar,1,6 chopped Mars Bar,none
+543,beer,3,250g Beer | Splash Beer | 1 cup Beer,none
+544,chicken breast,9,4 pounded to 1cm thickness chicken breast | 3 Chicken Breast | 1 1/2 Chicken Breast,Chicken breast
+545,coconut milk,18,400g Coconut Milk | 2 cups Coconut Milk | 1 cup Coconut Milk,none
+546,prunes,4,120g Prunes | 1/4 cup Prunes | 200g Prunes,none
+547,ground pork,5,500g Ground Pork | 400g Ground Pork | 1 lb Ground Pork,none
+548,green olives,1,2 tablespoons Green Olives,none
+549,instant yeast,2,3 tsp Instant Yeast | 10g Instant Yeast,none
+550,peanut oil,3,2 tablespoons Peanut Oil,none
+551,massaman curry paste,1,4 tbsp Massaman curry paste,none
+552,warm water,1,1 1/2 cups Warm Water,none
+553,pineapple juice,1,1/4 cup Pineapple Juice,none
+554,red pepper paste,2,2 tablespoons Red Pepper Paste | Red Pepper Paste (to taste),none
+555,orange blossom water,5,2 tablespoons Orange Blossom Water | 1 tablespoon Orange Blossom Water | 1 ½ tbsp Orange Blossom Water,none
+556,couscous,1,Steamed Couscous,none
+557,daikon radish,1,1/2 cup Daikon Radish,none
+558,white chocolate,1,6 tablespoons White Chocolate,none
+559,vanilla powder,1,1 tsp Vanilla Powder,none
+560,puff pastry,4,400g Puff Pastry | 300g Puff Pastry | 500g Puff Pastry,none
+561,vegetables,1,Vegetables (to serve),none
+562,gruyere,1,50g Gruyere,none
+563,rye flour,1,2 1/2 cups Rye Flour,none
+564,dried cherries,1,1/2 cup Dried Cherries,none
+565,pomegranate molasses,1,2 tablespoons Pomegranate Molasses,none
+566,gingerbread spice,1,1 teaspoon Gingerbread Spice,none
+567,rigatoni,1,500g rigatoni,none
+568,lamb leg,1,500g Lamb Leg,none
+569,ancho chillies,1,2 ancho Ancho Chillies,none
+570,ground cinnamon,15,Pinch Ground Cinnamon | 1/2 teaspoon Ground Cinnamon | 2 tablespoons Ground Cinnamon,none
+571,roasted peanut,2,2 tablespoons Roasted Peanut | 1/4 cup Roasted Peanut,none
+572,pimento stuffed olives,1,1 cup Pimento Stuffed Olives,none
+573,lamb shoulder,2,800g Lamb Shoulder | 2.5kg Lamb Shoulder,none
+574,beef stock,19,2 cups beef stock | 500g Beef Stock | 400ml Beef Stock,none
+575,sirloin steak,5,4 Sirloin steak | 225g Sirloin steak | 750g Sirloin steak,none
+576,pecan nuts,3,400g Pecan Nuts | 100g Pecan Nuts | 200g Pecan Nuts,none
+577,full fat yogurt,1,½ cup Full fat yogurt,none
+578,dried white beans,2,200g Dried white beans | 1 tablespoon Dried white beans,none
+579,cream,4,¾ cup Cream | 1 cup Cream | 1/4 cup Cream,none
+580,parmesan,5,½ cup freshly grated Parmesan | 50g shavings Parmesan | 85g Parmesan,none
+581,clear honey,5,1 tblsp Clear Honey | 1 tablespoon Clear Honey | 3  tablespoons Clear Honey,none
+582,cream cheese,6,450g Cream Cheese | 100g Cream Cheese | 900g Cream Cheese,none
+583,turmeric,7,1/4 tsp Turmeric | ½ tsp Turmeric | 2 tbs Turmeric,none
+584,frozen peas,1,100g Frozen Peas,none
+585,starch,4,3 tbs Starch | 2 tbs Starch,none
+586,courgettes,4,2 sliced Courgettes | 2 finely chopped Courgettes | 1 medium Courgettes,none
+587,tomatoes,11,800g peeled and chopped tomatoes | 2 medium tomatoes | 2 finely chopped Tomatoes,Tomatoes
+588,yellow food colouring,1,1 pinch Yellow Food Colouring,none
+589,sherry vinegar,2,1 teaspoon Sherry vinegar | 2 tblsp Sherry vinegar,none
+590,vermicelli rice noodles,2,1/2 bag Vermicelli Rice Noodles | 6 oz Vermicelli Rice Noodles,none
+591,thyme,37,1 fresh sprig Thyme | 1 Sprig Thyme | 3 sprigs thyme,none
+592,diced tomatoes,3,1 can Diced Tomatoes | 1 cup Diced Tomatoes,Tomatoes
+593,pistachio paste,1,100g Pistachio Paste,none
+594,romano pepper,1,1 medium Romano Pepper,none
+595,thai green curry paste,1,280g Thai Green Curry Paste,none
+596,creamed corn,1,500ml Creamed Corn,none
+597,fennel seeds,2,2 tsp lightly toasted and then gently crushed fennel seeds | 1 tsp Fennel Seeds,none
+598,mussels,4,400g Mussels | Handful Mussels | 500g Mussels,none
+599,brown rice noodle,1,85g Brown Rice Noodle,none
+600,carrots,54,4 large Carrots | 3 chopped Carrots | 1 chopped into ½-inch pieces Carrots,Carrots
+601,tamarind ball,1,2 marble sized Tamarind ball,none
+602,mozzarella,5,2 sliced Mozzarella | 1 cup Mozzarella | 50g Mozzarella,none
+603,dried fruit,2,150g Dried Fruit | 500g Dried Fruit,none
+604,shortening,4,1/3 cup Shortening | 3  tablespoons Shortening | 1 cup Shortening,none
+605,peanut brittle,1,Crushed Peanut Brittle,none
+606,chorizo,8,300g Chorizo | 130g Chorizo | 200g Chorizo,none
+607,garam masala,3,1/4 tsp Garam Masala | 1 tsp Garam masala | 1 teaspoon garam masala,none
+608,sesame seed burger buns,2,2 Sesame Seed Burger Buns | 1 Sesame Seed Burger Buns,none
+609,cumin,20,1 tsp Cumin | 2 tsp Cumin | 1½ tablespoon Cumin,none
+610,chickpeas,6,400g Chickpeas | 800g Chickpeas | 14 oz jar Chickpeas,none
+611,chilli,6,"1 red deseeded and finely sliced, to serve chilli | 15g Chilli | 1 Chilli",none
+612,single cream,2,142ml Single Cream | 1 1/2 cup Single Cream,none
+613,egg yolks,22,2 free-range Egg Yolks | 2 Egg Yolks | Beaten Egg Yolks,Eggs
+614,banana,1,2 medium Banana,none
+615,chilled butter,1,75g/2½oz chilled butter,none
+616,pickle juice,1,1/4 cup Pickle Juice,none
+617,pork tenderloin,1,500g Pork Tenderloin,none
+618,radish,1,50g Radish,none
+619,pigs trotters,1,2 Pigs Trotters,none
+620,dill pickles,3,2 large Dill Pickles | 1 Dill Pickles | 2 Dill Pickles,none
+621,cilantro,13,2 tbs Cilantro | Leaves Cilantro | Chopped Cilantro,none
+622,fromage frais,1,2 tbsp Fromage Frais,none
+623,bread flour,1,500g Bread Flour,none
+624,pine nuts,4,1/4 cup Pine nuts | 2 tbsp Pine Nuts | Pine Nuts (to serve),none
+625,poppy seeds,1,1 tsp Poppy Seeds,none
+626,swede,3,200g Swede | 1/2 Swede | 1 Swede,none
+627,egg roll wrappers,1,12 Egg Roll Wrappers,none
+628,ground ginger,8,2 teaspoons Ground Ginger | 1/4 tsp Ground Ginger | 3 tsp Ground Ginger,none
+629,thai chilli jam,1,1 tblsp Thai Chilli Jam,none
+630,crusty bread,2,Crusty Bread (to serve),Bread
+631,cumin seeds,5,1/2 tsp Cumin seeds | 2 tsp Cumin seeds | ½ tbsp Cumin seeds,none
+632,chicken legs,3,2 (460g) Chicken Legs | 4 Chopped Chicken Legs | 1 Chicken Legs,none
+633,red onions,18,1 thinly sliced Red Onions | 1 finely sliced Red Onions | 2 finely chopped Red Onions,none
+634,almonds,17,50g Almonds | 100g Almonds | 85g Almonds,none
+635,gelatine leafs,1,5 Gelatine Leafs,none
+636,melted butter,9,2 tbsp Melted Butter | 50g Melted Butter | 1 1/2 cups Melted Butter,Butter
+637,sichuan pepper,2,1/2 tsp Sichuan pepper | 2 tsp Sichuan Pepper,none
+638,raspberry jam,2,1 tbsp raspberry jam | 200g Raspberry Jam,none
+639,turnips,2,2 turnips | 200g Turnips,none
+640,dijon mustard,2,1 tbs Dijon Mustard | 2 tablespoons Dijon Mustard,none
+641,lemon,10,Grated Lemon | Lemon (garnish) | 1 chopped Lemon,Lemon
+642,clams,4,1½ kg Clams | 500g Clams | 600g Clams,none
+643,palm sugar,3,1 tsp Palm Sugar | 1.5 tablespoon Palm Sugar | 50g Palm Sugar,none
+644,ground allspice,2,2 tablespoons Ground Allspice | 1/4 tsp Ground Allspice,none
+645,egg,62,1 beaten egg | 1 Egg | 1 beaten Egg,Eggs
+646,currants,2,200g Currants | 250g Currants,none
+647,cooking wine,2,1 tbs Cooking wine,none
+648,mature cheddar,1,25g Mature Cheddar,Cheddar cheese
+649,braeburn apples,1,300g Braeburn Apples,none
+650,almond flour,1,2 cups Almond Flour,none
+651,sesame seed,6,100g Sesame Seed | 2 tblsp Sesame Seed | 1/2 tbs Sesame Seed,none
+652,tiger prawns,3,450g Tiger Prawns | 8 Tiger Prawns | 200g Tiger Prawns,none
+653,duck legs,2,4 Duck Legs,none
+654,rice vermicelli,1,1 package thin Rice Vermicelli,none
+655,malt vinegar,1,3/4 cup Malt Vinegar,none
+656,panquehue cheese,1,2 tablespoons Panquehue Cheese,none
+657,pineapple chunks,1,10 oz Pineapple Chunks,none
+658,tomato ketchup,7,2 tbsp Tomato Ketchup | 2 tbs Tomato Ketchup | Tomato Ketchup,none
+659,cuban bread,1,8 oz Cuban Bread,none
+660,panang curry paste,1,1-2tbsp Panang Curry Paste,none
+661,orange,3,1 Orange | 3 Orange | 1 medium Orange,none
+662,coconut,5,100g Coconut | 1 Coconut | 1/2 cup Coconut,none
+663,coriander [ground],1,2 tsp ground Coriander,none
+664,lamb kidney,2,200g Lamb Kidney | 3 Lamb Kidney,none
+665,aubergine,3,1 small Aubergine | 3 Aubergine | 2 Aubergine,none
+666,cinnamon,34,1/2 tsp Cinnamon | 2 tsp cinnamon | 1 thin piece Cinnamon,none
+667,light brown soft sugar,2,250g Light Brown Soft Sugar | 2 tblsp Light Brown Soft Sugar,none
+668,ground almonds,5,125g/4½oz ground almonds | 75g/3oz ground almonds | 100g Ground Almonds,none
+669,crab meay,1,1 lb Crab Meay,none
+670,strawberries,3,450g Strawberries | 2 pint Strawberries | 500g Strawberries,none
+671,vinaigrette dressing,1,1 bottle Vinaigrette Dressing,none
+672,black pepper,37,1 teaspoon black pepper | 1/2 teaspoon Black pepper | 3 tbs Black Pepper,none
+673,seeds,1,130g Seeds,none
+674,beetroot,4,1 Beetroot | 2 Beetroot | 200g Beetroot,none
+675,beef stock cubes,1,2 Beef Stock Cubes,none
+676,lemon [juice+zest],2,The juice and zest of one lemon | Juice/zest of one Lemon,Lemon
+677,charlotte potatoes,1,350g charlotte potatoes,none
+678,madras paste,1,2 tbsp Madras Paste,none
+679,red pepper flakes,5,1/2 teaspoon red pepper flakes | 1 tsp Red Pepper Flakes | 1/4 tsp Red Pepper Flakes,none
+680,dry white wine,9,1 cup Dry White Wine | 250ml Dry White Wine | 150ml Dry White Wine,none
+681,whole milk,5,1 1/2 cups (360 milliliters) Whole Milk | 400ml Whole Milk | 500ml Whole Milk,none
+682,extra virgin olive oil,6,2 tbsp Extra Virgin Olive Oil | 4 tbsp Extra Virgin Olive Oil | 4 tablespoons Extra Virgin Olive Oil,Olive oil
+683,pickled scallion head brine,1,30 ml Pickled Scallion Head Brine,none
+684,cheese,1,2 sliced Cheese,Cheddar cheese
+685,chicken breasts,4,4 - 6 Chicken Breasts | 2 (280g) Chicken Breasts | 2 Chicken Breasts,Chicken breast
+686,black treacle,4,2 tbsp black treacle | 1 tbsp black treacle | 3 tbs Black Treacle,none
+687,mustard,11,1 Tbsp Mustard | 2 tbs Mustard | 2 tsp Mustard,none
+688,seasoned rice vinegar,1,2 tablespoons Seasoned Rice Vinegar,none
+689,rye grain,1,200g Rye Grain,none
+690,dark rum,2,5 tbs Dark Rum | 1/2 cup Dark Rum,none
+691,polish kabanos,1,75g Polish Kabanos,none
+692,oxtail,2,450g Oxtail | 2 Lbs Oxtail,none
+693,cocoa powder,4,2 tablespoons Cocoa Powder | 50g Cocoa Powder | 30g Cocoa Powder,none
+694,chopped parsley,2,2 tbsp chopped parsley | 2 tbs Chopped Parsley,none
+695,kidney beans,4,800g Kidney Beans | 2 cups Kidney Beans | 200g Kidney Beans,none
+696,star anise,5,2 Star Anise | 1 Star Anise | 3 Star Anise,none
+697,cilantro leaves,2,2 tablespoons Cilantro Leaves | 1/2 cup Cilantro Leaves,none
+698,oregano,5,4 sprigs oregano | 1/2 teaspoon oregano | 2 tsp dried Oregano,none
+699,sherry,2,100ml Sherry | 1 tablespoon Sherry,none
+700,orange [juice],1,Juice of 2 Orange,none
+701,unsweetened cocoa,2,30g Unsweetened Cocoa | 25g Unsweetened Cocoa,none
+702,tofu,3,450g Tofu | 2/3 Cup Tofu | 1 Tofu,none
+703,bay leaf,31,2 Bay Leaf | ½ Bay leaf | 1 Bay Leaf,none
+704,ham,4,150g Ham | 75g Ham | 8 slices Ham,none
+705,mozzarella balls,1,125g Mozzarella Balls,none
+706,shallots,12,24 Skinned shallots | 12 small Shallots | 3 Shallots,none
+707,ground sugar,1,Ground Sugar (sprinkling),none
+708,pumpkin puree,1,3 Cups Pumpkin Puree,none
+709,peppercorns,1,12 Peppercorns,none
+710,black olives,4,16 Black Olives | 100g Black Olives | 300g Black Olives,none
+711,vegetable oil,52,¼ cup Vegetable oil | 230ml frying vegetable oil | 2 tbs Vegetable Oil,none
+712,sriracha,1,1 tablespoon Sriracha,none
+713,bowtie pasta,1,16 ounces bowtie pasta,none
+714,"free-range eggs, beaten",1,"2 free-range eggs, beaten",Eggs
+715,sultanas,1,50g/2oz sultanas,none
+716,condensed milk,5,3  tablespoons Condensed Milk | 400g Condensed Milk | 14 oz jar Condensed Milk,none
+717,pita bread,3,6 Pita Bread | 1 Pita Bread,none
+718,powdered sugar,5,2 cups Powdered Sugar | 1 1/4 cup Powdered Sugar | 1 cup Powdered Sugar,none
+719,swiss cheese,1,4 oz Swiss Cheese,none
+720,rice,16,150g rice | 50g Rice | 2 cups Rice,Rice
+721,salt,138,1 tsp Salt | 1/2 tsp Salt | Salt (to taste),Salt
+722,dried apricots,1,85g Dried Apricots,none
+723,oyster mushrooms,2,120g Oyster Mushrooms | 300g Oyster Mushrooms,none
+724,buttermilk,1,3/4 cup Buttermilk,none

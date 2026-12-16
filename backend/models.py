@@ -82,7 +82,8 @@ class Recipe(Base):
     key = Column(String(120), unique=True, index=True, nullable=True)
     name = Column(String(300), nullable=False)
     cuisine = Column(String(100), default="")
-    # minutes, ability and budget are NULL when the recipe's source does not give them (no made-up
+    # minutes, ability and budget: the author's values, or for catalog recipes (source "catalog") estimates
+    # from tools/recipe_estimates.py, since TheMealDB gives none. NULL when neither exists (no made-up
     # default: every insert states them).
     minutes = Column(Integer, nullable=True)
     ability = Column(String(20), nullable=True)  # Easy, Medium, Hard

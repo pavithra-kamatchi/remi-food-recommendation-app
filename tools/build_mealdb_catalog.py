@@ -8,8 +8,10 @@ Writes  data/recipe-catalog/themealdb/catalog.json        (shared by the backend
         data/recipe-catalog/themealdb/selection-report.json
         ios/Remmi/Resources/recipe-catalog.json            (byte-identical copy bundled in the app)
 
-The selection is deterministic: the same snapshot always gives the same catalog. Fields the source
-does not provide (cooking time, price, difficulty, nutrition) are written as null, never estimated.
+The selection is deterministic: the same snapshot always gives the same catalog. TheMealDB gives no
+cooking time, difficulty or price, so those are estimated from each recipe's own ingredients and steps by
+the fixed rules in recipe_estimates.py, and the record lists them under "estimated". Nutrition is not
+stored.
 Recipe data and imagery: TheMealDB (https://www.themealdb.com/).
 """
 
@@ -19,6 +21,8 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+
+from recipe_estimates import estimate
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "data/recipe-catalog/themealdb/raw/meals.json"
@@ -54,7 +58,7 @@ ANIMAL_PRODUCT = re.compile(r"\b(milk|butter|cheese|cream|eggs?|honey|yog(?:h)?u
 PLANT_BASED = re.compile(r"\b(vegan|soya?|almond|oat|coconut|flax|rice|plant|cashew|peanut|cocoa)\b")
 
 # Measures that describe how an ingredient is used rather than how much of it.
-USAGE_MEASURE = re.compile(r"^(to |for |as )|^(garnish|topping|drizzle|sprinkl\w*|dusting)\b", re.I)
+USAGE_MEASURE = re.compile(r"^(to |for |as )|^(garnish|top|topping|fry|drizzle|sprinkl\w*|dusting)$|^(garnish|topping|drizzle|sprinkl\w*|dusting)\b", re.I)
 
 
 def ingredient_pairs(meal: dict) -> list[tuple[str, str]]:
@@ -119,20 +123,25 @@ def dietary_tags(meal: dict) -> list[str]:
 
 def to_record(meal: dict) -> dict:
     pairs = ingredient_pairs(meal)
+    steps = instruction_steps(meal["strInstructions"])
+    guess = estimate(pairs, steps)
     return {
         "key": f"mealdb:{meal['idMeal']}",
         "name": meal["strMeal"].strip(),
         "category": meal["strCategory"],
         "cuisine": meal.get("strArea") or meal.get("strCountry") or "",
-        "minutes": None,
-        "ability": None,
-        "budget": None,
+        "minutes": guess["minutes"],
+        "ability": guess["ability"],
+        "budget": guess["budget"],
+        # These three are worked out by recipe_estimates.py, not given by TheMealDB.
+        "estimated": ["minutes", "ability", "budget"],
+        "estimate_basis": guess["basis"],
         "dietary": dietary_tags(meal),
         "tags": [t.strip() for t in (meal.get("strTags") or "").split(",") if t.strip()],
         "ingredients": [
             {"line": ingredient_line(measure, name), "measure": measure, "name": name} for measure, name in pairs
         ],
-        "instructions": instruction_steps(meal["strInstructions"]),
+        "instructions": steps,
         "imageURL": meal["strMealThumb"],
         "attribution": {
             "provider": "TheMealDB",
@@ -190,6 +199,14 @@ def main() -> None:
     chosen, report = select(meals)
     records = [to_record(meal) for meal in chosen]
     report["selected_with_dietary_tags"] = dict(Counter(t for r in records for t in r["dietary"]))
+    report["estimated_ability"] = dict(Counter(r["ability"] for r in records).most_common())
+    report["estimated_budget"] = dict(Counter(r["budget"] for r in records).most_common())
+    minutes = sorted(r["minutes"] for r in records)
+    report["estimated_minutes"] = {
+        "median": minutes[len(minutes) // 2],
+        "30_or_less": sum(m <= 30 for m in minutes),
+        "over_60": sum(m > 60 for m in minutes),
+    }
     text = json.dumps(records, ensure_ascii=False, indent=1) + "\n"
     CATALOG.write_text(text, encoding="utf-8")
     APP_COPY.write_text(text, encoding="utf-8")

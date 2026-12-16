@@ -153,81 +153,63 @@ enum RecommendationEngine {
         return (blended, match.matchedCount)
     }
 
-    /// Expiration urgency score: higher when recipe uses ingredients that expire soon.
-    private static func expirationUrgencyScore(inventory: [KitchenItem], match: RecipeMatch) -> Double {
-        let used = Set(match.usedItemIDs)
-
-        var urgencySum = 0.0
-        var matchCount = 0
-
-        for item in inventory where used.contains(item.id) {
-            // Items expiring sooner get higher urgency (1.0 for today, decays over 30 days)
-            let urgency = max(0, 1.0 - Double(item.daysLeft) / 30.0)
-            urgencySum += urgency
-            matchCount += 1
-        }
-
-        guard matchCount > 0 else { return 0 }
-        return urgencySum / Double(matchCount)
+    /// One kitchen item's urgency: 1 if it expires today (or has expired), falling to 0 at 30 days.
+    static func itemUrgency(daysLeft: Int) -> Double {
+        min(1, max(0, 1.0 - Double(daysLeft) / 30.0))
     }
 
-    /// Score for a preference the recipe's source says nothing about (no cooking time, difficulty or
-    /// price): halfway between a match (1.0) and the lowest mismatch, so a recipe that is known to fit
-    /// ranks above one that might, and an unknown value is neither rewarded nor treated as a mismatch.
+    /// Expiration urgency: how much of the recipe is food that is about to expire. Each recipe line scores
+    /// the urgency of the most urgent kitchen item it uses (0 when it uses none), and the score is the
+    /// average over all of the recipe's lines. A recipe that uses one expiring item out of seven lines
+    /// scores a seventh of one that is all expiring food, so using up a lot of the kitchen beats touching
+    /// a single item.
+    static func expirationUrgencyScore(inventory: [KitchenItem], match: RecipeMatch) -> Double {
+        guard !match.lines.isEmpty else { return 0 }
+        var urgencyByItem: [Int: Double] = [:]
+        for item in inventory { urgencyByItem[item.id] = itemUrgency(daysLeft: item.daysLeft) }
+        let total = match.lines.reduce(0.0) { sum, line in
+            sum + (line.uses.compactMap { urgencyByItem[$0.itemID] }.max() ?? 0)
+        }
+        return total / Double(match.lines.count)
+    }
+
+    /// Score for a fact the recipe does not state (no cooking time, difficulty or price): between a match
+    /// (1.0) and the lowest mismatch, so a recipe that is known to fit ranks above one that might.
     static let unknownFit = 0.5
 
-    private static func timeFit(_ minutes: Int?, available: Int) -> Double {
-        guard let minutes else { return (1.0 + 0.3) / 2 }
-        return minutes <= available ? 1.0 : 0.3
+    /// Time fit: 1 within the user's time, 0.4 up to twice it, 0 beyond. Counted only here, not in
+    /// `preferenceFitScore`, so time has exactly the weight `Weights.timeFit`.
+    static func timeFit(_ minutes: Int?, available: Int) -> Double {
+        guard let minutes else { return unknownFit }
+        if minutes <= available { return 1.0 }
+        if minutes <= available * 2 { return 0.4 }
+        return 0
     }
 
-    private static func difficultyFit(_ ability: String?, preferred: String) -> Double {
+    /// Difficulty fit: 1 at the user's level (or "Any"), 0.7 for an easier recipe, 0.3 for a harder one.
+    /// Counted only here, not in `preferenceFitScore`, so difficulty has exactly the weight
+    /// `Weights.difficultyFit`.
+    static func difficultyFit(_ ability: String?, preferred: String) -> Double {
         if preferred == "Any" || ability == preferred { return 1.0 }
-        return ability == nil ? (1.0 + 0.5) / 2 : 0.5
+        guard let ability else { return unknownFit }
+        let levels = ["Easy": 1, "Medium": 2, "Hard": 3]
+        return (levels[ability] ?? 2) <= (levels[preferred] ?? 2) ? 0.7 : 0.3
     }
 
-    /// Preference fit score: how well the recipe matches the user's stated preferences.
-    private static func preferenceFitScore(recipe: Recipe, preferences: UserPreferences) -> Double {
+    /// Preference fit: budget and, when the user has one, fitness goal. Time and difficulty have their own
+    /// terms (`timeFit`, `difficultyFit`) and are not repeated here.
+    static func preferenceFitScore(recipe: Recipe, preferences: UserPreferences) -> Double {
         var score = 0.0
         var factors = 0
-
-        // Cooking ability match
-        factors += 1
-        if preferences.cookingAbility == "Any" || recipe.ability == preferences.cookingAbility {
-            score += 1.0
-        } else if recipe.ability == nil {
-            score += unknownFit // the source gives no difficulty
-        } else {
-            let levels = ["Easy": 1, "Medium": 2, "Hard": 3]
-            let userLevel = levels[preferences.cookingAbility] ?? 2
-            let recipeLevel = recipe.ability.flatMap { levels[$0] } ?? 2
-            if recipeLevel <= userLevel {
-                score += 0.7 // Recipe is easier than user's level
-            } else {
-                score += 0.3 // Recipe is harder
-            }
-        }
 
         // Budget match
         factors += 1
         if preferences.budgetPreference == "Any" || recipe.budget == preferences.budgetPreference {
             score += 1.0
         } else if recipe.budget == nil {
-            score += unknownFit // the source gives no price
+            score += unknownFit // no price given
         } else {
             score += 0.5
-        }
-
-        // Time match
-        factors += 1
-        if let minutes = recipe.minutes {
-            if minutes <= preferences.timeAvailable {
-                score += 1.0
-            } else if minutes <= preferences.timeAvailable * 2 {
-                score += 0.4
-            }
-        } else {
-            score += unknownFit // the source gives no cooking time
         }
 
         // Fitness goal match (approximate based on dietary tags)

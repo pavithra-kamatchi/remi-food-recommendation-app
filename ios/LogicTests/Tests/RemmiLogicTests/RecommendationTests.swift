@@ -39,6 +39,67 @@ final class RecommendationTests: XCTestCase {
         }
     }
 
+    /// Time and difficulty each count once: changing only one of them moves the total by exactly its weight
+    /// times the change in its fit, and leaves the preference-fit score alone.
+    func testTimeAndDifficultyAreCountedOnce() {
+        var preferences = neutral
+        preferences.timeAvailable = 30
+        preferences.cookingAbility = "Easy"
+        func score(minutes: Int, ability: String) -> RecommendationEngine.ScoredRecipe {
+            let recipe = Recipe(name: "Dish", meta: "", cuisine: "", minutes: minutes, ability: ability,
+                                budget: "Under $5", dietary: [], tone: .sage, ingredients: [Ingredient(name: "2 eggs")],
+                                sharedBy: "", quote: "", cooked: 0, instructions: [])
+            return RecommendationEngine.recommend(recipes: [recipe], inventory: MockData.starterItems,
+                                                  preferences: preferences)[0]
+        }
+        let weights = RecommendationEngine.Weights.default
+        let base = score(minutes: 20, ability: "Easy")
+        let slow = score(minutes: 120, ability: "Easy")
+        let hard = score(minutes: 20, ability: "Hard")
+        XCTAssertEqual(base.totalScore - slow.totalScore, weights.timeFit * (1.0 - 0.0), accuracy: 1e-9)
+        XCTAssertEqual(base.totalScore - hard.totalScore, weights.difficultyFit * (1.0 - 0.3), accuracy: 1e-9)
+        XCTAssertEqual(slow.preferenceScore, base.preferenceScore, accuracy: 1e-9)
+        XCTAssertEqual(hard.preferenceScore, base.preferenceScore, accuracy: 1e-9)
+    }
+
+    func testTimeAndDifficultyFits() {
+        XCTAssertEqual(RecommendationEngine.timeFit(30, available: 30), 1.0)
+        XCTAssertEqual(RecommendationEngine.timeFit(60, available: 30), 0.4)
+        XCTAssertEqual(RecommendationEngine.timeFit(61, available: 30), 0.0)
+        XCTAssertEqual(RecommendationEngine.timeFit(nil, available: 30), RecommendationEngine.unknownFit)
+        XCTAssertEqual(RecommendationEngine.difficultyFit("Medium", preferred: "Medium"), 1.0)
+        XCTAssertEqual(RecommendationEngine.difficultyFit("Easy", preferred: "Medium"), 0.7)
+        XCTAssertEqual(RecommendationEngine.difficultyFit("Hard", preferred: "Medium"), 0.3)
+        XCTAssertEqual(RecommendationEngine.difficultyFit("Hard", preferred: "Any"), 1.0)
+        XCTAssertEqual(RecommendationEngine.difficultyFit(nil, preferred: "Easy"), RecommendationEngine.unknownFit)
+    }
+
+    /// Urgency is how much of the recipe is expiring food: each line's most urgent kitchen item, averaged over
+    /// all lines, so a line the kitchen does not have counts as 0.
+    func testUrgencyIsTheShareOfTheRecipeThatIsExpiring() {
+        let kitchen = [makeItem(1, "Spinach", "1 bag", days: 0), makeItem(2, "Eggs", "6 eggs", days: 15),
+                       makeItem(3, "Tomatoes", "4 tomatoes", days: 45)]
+        let recipe = makeRecipe("Bowl", ["1 bag spinach", "2 eggs", "2 tomatoes", "1 lemon"])
+        let match = RecipeAvailability.match(recipe: recipe, inventory: kitchen)
+        // spinach 1.0, eggs 0.5, tomatoes 0 (more than 30 days), lemon 0 (not in the kitchen); 4 lines
+        XCTAssertEqual(RecommendationEngine.expirationUrgencyScore(inventory: kitchen, match: match), 1.5 / 4,
+                       accuracy: 1e-9)
+        XCTAssertEqual(RecommendationEngine.itemUrgency(daysLeft: -3), 1.0, "expired food caps at 1")
+    }
+
+    /// A recipe that uses most of the kitchen ranks above one that uses a single expiring item.
+    func testUsingMoreOfTheKitchenBeatsOneExpiringItem() {
+        let kitchen = [makeItem(1, "Spinach", "1 bag", days: 2), makeItem(2, "Eggs", "6 eggs", days: 10),
+                       makeItem(3, "Onion", "2 onions", days: 14), makeItem(4, "Tomatoes", "4 tomatoes", days: 5)]
+        let pancakes = makeRecipe("Pancakes", ["2 eggs", "1 cup flour", "1 cup milk", "1 tbsp sugar",
+                                               "1 tsp baking powder", "2 tbsp butter"])
+        let curry = makeRecipe("Spinach curry", ["1 bag spinach", "2 eggs", "1 onion", "2 tomatoes",
+                                                 "1 tsp cumin", "1 cup rice"])
+        let ranked = RecommendationEngine.recommend(recipes: [pancakes, curry], inventory: kitchen, preferences: neutral)
+        XCTAssertEqual(ranked.map(\.recipe.name), ["Spinach curry", "Pancakes"])
+        XCTAssertGreaterThan(ranked[0].expirationScore, ranked[1].expirationScore)
+    }
+
     func testBaselineUsesTheSameMatching() {
         let recipe = makeRecipe("Rice bowl", ["2 cups cooked rice", "1 lime"])
         let scored = RecommendationEngine.baselineRecommend(recipes: [recipe],

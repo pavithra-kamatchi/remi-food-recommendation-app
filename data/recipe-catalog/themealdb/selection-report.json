@@ -39,5 +39,21 @@
   "selected_with_dietary_tags": {
     "Vegetarian": 76,
     "Vegan": 6
+  },
+  "estimated_ability": {
+    "Easy": 318,
+    "Medium": 127,
+    "Hard": 26
+  },
+  "estimated_budget": {
+    "$5\u2013$10": 204,
+    "Under $5": 147,
+    "$10\u2013$15": 77,
+    "Over $15": 43
+  },
+  "estimated_minutes": {
+    "median": 40,
+    "30_or_less": 203,
+    "over_60": 162
   }
 }

@@ -102,15 +102,14 @@ def evaluate_scenario(
     hybrid = service.recommend(db, user, limit=k * 2)
     baseline = service.baseline_recommend(db, user, limit=k * 2)
 
-    # Define "relevant" as recipes with >= 50% ingredient overlap
+    # Define "relevant" as recipes the kitchen covers at least half of (matched as the app matches)
+    from services.ingredient_matcher import match_recipe
     all_recipes = db.query(Recipe).all()
-    inv_normalized = {normalize(n) for n in inventory_names}
+    kitchen = db.query(KitchenItem).filter(KitchenItem.user_id == user.id).all()
     relevant = set()
     for recipe in all_recipes:
-        ingredients = json.loads(recipe.ingredients or "[]")
-        rec_terms = [normalize(i) for i in ingredients]
-        overlap = sum(1 for t in rec_terms if t in inv_normalized) / len(rec_terms) if rec_terms else 0
-        if overlap >= 0.5:
+        match = match_recipe(json.loads(recipe.ingredients or "[]"), kitchen)
+        if match.lines and match.matched_count / len(match.lines) >= 0.5:
             relevant.add(recipe.id)
 
     hybrid_ids = [s.recipe.id for s in hybrid]

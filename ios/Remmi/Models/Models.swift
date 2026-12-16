@@ -119,8 +119,9 @@ struct Recipe: Identifiable, Equatable {
     let name: String
     let meta: String
     let cuisine: String
-    /// Cooking time, difficulty and price as the recipe's author gave them; nil when the source does not
-    /// say (catalog recipes), so the app never shows or ranks on a made-up value.
+    /// Cooking time, difficulty and price. Student and original recipes give them; for catalog recipes
+    /// (TheMealDB gives none) they are estimated from the recipe's ingredients and steps, and
+    /// `isEstimated` is set. Nil when neither is available.
     let minutes: Int?
     let ability: String?
     let budget: String?
@@ -142,6 +143,8 @@ struct Recipe: Identifiable, Equatable {
     var upvotes: Int = 0
     var downvotes: Int = 0
     var netVotes: Int = 0
+    /// Whether `minutes`, `ability` and `budget` are estimates (catalog recipes) rather than the author's.
+    var isEstimated: Bool = false
 }
 
 /// Where a catalog recipe comes from, shown on the recipe and kept with it.

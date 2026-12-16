@@ -325,8 +325,10 @@ def seed_default_recipes() -> None:
 def seed_catalog_recipes(path: Path = CATALOG_PATH) -> int:
     """Add the TheMealDB catalog recipes (the same file the iOS app bundles) that are not stored yet.
 
-    Rows are matched by key, so reseeding never duplicates a recipe or loses its ratings. Cooking
-    time, difficulty and price stay NULL: the source does not give them.
+    Rows are matched by key, so reseeding never duplicates a recipe or loses its ratings. Cooking time,
+    difficulty and price are the catalog's estimates (TheMealDB gives none); rows already stored take the
+    file's current estimates, so a database made before estimates existed gets them too. Returns the
+    number of recipes added.
     """
     if not path.exists():
         logger.warning("Recipe catalog not found at %s", path)
@@ -334,10 +336,12 @@ def seed_catalog_recipes(path: Path = CATALOG_PATH) -> int:
     records = json.loads(path.read_text(encoding="utf-8"))
     db = SessionLocal()
     try:
-        known = {key for (key,) in db.query(Recipe.key).filter(Recipe.key.like("mealdb:%"))}
+        known = {row.key: row for row in db.query(Recipe).filter(Recipe.key.like("mealdb:%"))}
         added = 0
         for record in records:
-            if record["key"] in known:
+            row = known.get(record["key"])
+            if row is not None:
+                row.minutes, row.ability, row.budget = record["minutes"], record["ability"], record["budget"]
                 continue
             db.add(
                 Recipe(

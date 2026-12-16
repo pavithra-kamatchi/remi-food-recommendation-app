@@ -3,15 +3,21 @@ import Foundation
 /// Decides whether a kitchen item can be used for a recipe ingredient, and reads the amounts on both.
 ///
 /// Two separate questions:
-/// - **Identity**: are two texts the same ingredient? ("2 chicken breasts" and "Chicken breast": yes.)
-/// - **Compatibility**: can what the kitchen holds stand in for what the recipe asks for? A specific variant
-///   satisfies its generic family ("basmati rice" for "rice"), and a few ingredients are made from another
-///   ("lemon" for "lemon juice"). Compatibility never goes the other way: "rice" does not satisfy
-///   "basmati rice", and "milk" is never "coconut milk".
+/// - **Identity** (parsing): are two texts the same ingredient? ("2 chicken breasts" and "Chicken breast":
+///   yes.) Amount, unit and preparation words are removed; "juice of 1 lemon" is "lemon juice".
+/// - **Compatibility** (matching): can what the kitchen holds stand in for what the recipe asks for? A
+///   specific variant satisfies its generic family ("basmati rice" for "rice"), and a few ingredients are made
+///   from another ("lemon" for "lemon juice", "egg" for "egg yolk"). Compatibility never goes the other way:
+///   "rice" does not satisfy "basmati rice", and "milk" is never "coconut milk" or "almond milk".
 ///
 /// Matching is by whole names only, never by substring ("salt" is not inside "unsalted butter", and "onion"
 /// is not "green onion"). Every result depends only on the input text: the tables are looked up by key and
 /// never iterated, so results are identical across processes and app launches.
+///
+/// The tables live in `ingredient-rules.json` (data/ingredient-rules/, bundled byte-identical in the app),
+/// which the backend's `services/ingredient_matcher.py` reads too, and both test suites check the same
+/// expected answers (data/ingredient-rules/test-cases.json). Keep the code here in step with that Python,
+/// line for line, so the app and the server never read an ingredient differently.
 ///
 /// This is deliberately separate from `IngredientNormalizer`, which another workstream owns.
 enum IngredientMatcher {
@@ -46,7 +52,7 @@ enum IngredientMatcher {
     }
 
     /// Ingredients that never need to be in the kitchen.
-    static func isImplicit(_ identity: String) -> Bool { identity == "water" }
+    static func isImplicit(_ identity: String) -> Bool { implicitIngredients.contains(identity) }
 
     // MARK: - Identity
 
@@ -111,8 +117,8 @@ enum IngredientMatcher {
         let nameWords: [String]
     }
 
-    /// Reads "2 cups cooked basmati rice", "½ onion", "200g spaghetti", "Handful baby spinach",
-    /// "6 eggs" or "0.778 kg" into an amount and the ingredient's name words.
+    /// Reads "2 cups cooked basmati rice", "½ onion", "200g spaghetti", "Handful baby spinach", "6 eggs",
+    /// "0.778 kg" or "Juice of 1 lemon" into an amount and the ingredient's name words.
     ///
     /// Results are remembered per text: every kitchen change re-ranks thousands of recipes, whose ingredient
     /// lines never change. The result depends only on the text, so remembering it changes nothing else.
@@ -123,58 +129,116 @@ enum IngredientMatcher {
     private static let parseCache = MemoCache<Parsed>()
     private static let identityCache = MemoCache<String>()
 
-    private static func parseUncached(_ text: String) -> Parsed {
+    private static func tokens(of text: String) -> [String] {
         var working = text.lowercased()
         for (glyph, value) in unicodeFractions {
             working = working.replacingOccurrences(of: glyph, with: " \(value) ")
         }
-        // "chicken breast, diced" or "rice (cooked)": the name ends at a comma or bracket.
+        // Notes in brackets are not part of the name: "rice (cooked)", "200g (soaked overnight) peas".
+        working = working.replacingOccurrences(of: #"\([^()]*\)"#, with: " ", options: .regularExpression)
+        // The name ends at a comma or an unclosed bracket: "chicken breast, diced".
         if let cut = working.firstIndex(where: { $0 == "," || $0 == "(" }) {
             working = String(working[..<cut])
         }
-        var tokens = working
+        return working
             .replacingOccurrences(of: "\u{2013}", with: "-")
             .split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" })
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".;:!?\"'")) }
             .filter { !$0.isEmpty }
+    }
 
-        // Leading number(s): "2", "1.5", "1/2", "1 1/2", "1-2" (the first), "200g" (number and unit).
+    private static func parseUncached(_ text: String) -> Parsed {
+        var tokens = tokens(of: text)
+
+        // Leading number(s): "2", "1.5", "1/2", "1 1/2", "1-2" (the first), "1 and 1/8", "200g" (number and
+        // unit), "2 x 400g" (800 g), "half".
         var value: Double?
         var attachedUnit: String?
+        if let first = tokens.first, let word = rules.leadingNumberWords[first], tokens.count > 1 {
+            value = word  // "half garlic"
+            tokens.removeFirst()
+        }
         while let first = tokens.first {
             if let number = number(from: first) {
                 value = (value ?? 0) + number
                 tokens.removeFirst()
-            } else if value == nil, let (number, unit) = numberWithUnit(first) {
+                continue
+            }
+            if value != nil, first == "and", tokens.count > 1, number(from: tokens[1]) != nil {
+                tokens.removeFirst()  // "1 and 1/8 cup"
+                continue
+            }
+            if let times = value, first == "x", tokens.count > 1, let (each, unit) = numberWithUnit(tokens[1]) {
+                value = times * each  // "2 x 400g": 800 g
+                attachedUnit = unit
+                tokens.removeFirst(2)
+                break
+            }
+            if value == nil, let (number, unit) = numberWithUnit(first) {
                 value = number
                 attachedUnit = unit
                 tokens.removeFirst()
-                break
-            } else {
-                break
+            }
+            break
+        }
+
+        // "Juice of 1 lemon" is lemon juice, "zest of 2 limes" lime zest; zest and juice together need the
+        // whole fruit. The amount is the number of fruit.
+        if attachedUnit == nil, let (parts, found) = partOf(tokens) {
+            var rest = found
+            if let first = rest.first, let count = number(from: first) ?? rules.partNumbers[first] {
+                value = count
+                rest.removeFirst()
+            }
+            var fruit = named(rest)
+            if !fruit.isEmpty {
+                fruit[fruit.count - 1] = singular(fruit[fruit.count - 1])
+                let words = parts.count == 1 ? fruit + parts.sorted() : fruit
+                let amount: Amount? = if let value, value > 0 {
+                    Amount(value: value, unit: countUnit, countNoun: nil)
+                } else {
+                    nil
+                }
+                return Parsed(original: text, amount: amount, nameWords: words)
             }
         }
 
-        var unit: Unit?
-        if let attachedUnit { unit = unitsByName[attachedUnit] }
-        // A unit word counts as a unit only after a number ("2 whole"), or when it is vague ("handful
-        // spinach"): "Whole milk" and "Head lettuce" are names.
-        if unit == nil, let first = tokens.first, let found = unitsByName[first],
-           value != nil || found.dimension == .vague {
-            unit = found
+        var unit: Unit? = attachedUnit.flatMap { unitsByName[$0] }
+        // A unit word counts as a unit only after a number ("2 whole"), or when it is vague or can only be a
+        // unit ("handful spinach", "bunch spring onions"): "Whole milk" and "Head lettuce" are names. Size and
+        // preparation words may come first: "small bunch mint", "large piece ginger".
+        var unitWord: String?
+        if unit == nil {
+            let at = tokens.firstIndex(where: { !preparationWords.contains($0) }) ?? tokens.count
+            if at < tokens.count, let found = unitsByName[tokens[at]],
+               value != nil || found.dimension == .vague || unitsWithoutNumber.contains(tokens[at]) {
+                unit = found
+                unitWord = tokens.remove(at: at)
+                if at < tokens.count, tokens[at] == "of" { tokens.remove(at: at) }
+            }
+        }
+        // A package or piece after the amount describes it ("14 oz jar enchilada sauce", "3cm piece ginger"),
+        // when a name follows it: in "1/2 tsp cloves" the word is the ingredient.
+        if unit != nil, tokens.count > 1, unitsWithoutNumber.contains(tokens[0]) {
             tokens.removeFirst()
-            if tokens.first == "of" { tokens.removeFirst() }
         }
 
-        var nameWords = tokens.filter { !preparationWords.contains($0) }
-        if nameWords.isEmpty { nameWords = tokens }
+        // "400g chopped tomatoes" is the canned product; "3 chopped tomatoes" is fresh tomatoes, chopped.
+        var nameWords = (unit != nil || value == nil) && isWholeName(tokens) ? tokens : named(tokens)
+        if nameWords.isEmpty, let word = unitWord, unitWordsThatNameIngredients.contains(word) {
+            nameWords = [word]  // "3 cloves" (the spice): the word is the ingredient, not its unit
+            unit = nil
+        }
 
         var countNoun: String?
         if unit == nil, value != nil {
             unit = countUnit
             countNoun = nameWords.isEmpty ? nil : nameWords.joined(separator: " ")
         }
-        if value == nil, let found = unit, found.dimension == .vague { value = 1 }
+        if value == nil, let found = unit,
+           found.dimension == .vague || unitWord.map({ unitsWithoutNumber.contains($0) }) == true {
+            value = 1
+        }
 
         let amount: Amount? = if let value, let unit, value > 0 {
             Amount(value: value, unit: unit, countNoun: countNoun)
@@ -212,27 +276,85 @@ enum IngredientMatcher {
 
     // MARK: - Words
 
+    private static func decimal(_ token: String) -> Double? {
+        if token.hasSuffix("-"), token.count > 1, isDecimal(String(token.dropLast())) {
+            return Double(token.dropLast())  // "1-" in "1-1/3 cups" (a mixed number)
+        }
+        return isDecimal(token) ? Double(token) : nil
+    }
+
+    /// Digits only, as in the backend: Double(_:) alone would also read "inf", "nan" and hexadecimal.
+    private static func isDecimal(_ token: String) -> Bool {
+        token.range(of: #"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$"#,
+                    options: .regularExpression) != nil
+    }
+
     private static func number(from token: String) -> Double? {
-        if let value = Double(token) { return value }
-        let parts = token.split(separator: "/")
-        if parts.count == 2, let top = Double(parts[0]), let bottom = Double(parts[1]), bottom > 0 {
+        if let value = decimal(token) { return value }
+        let parts = token.split(separator: "/").map(String.init)
+        if parts.count == 2, let top = decimal(parts[0]), let bottom = decimal(parts[1]), bottom > 0 {
             return top / bottom
         }
-        let range = token.split(separator: "-")
-        if range.count == 2, let low = Double(range[0]), Double(range[1]) != nil { return low }
+        let range = token.split(separator: "-").map(String.init)
+        if range.count == 2, let low = decimal(range[0]), decimal(range[1]) != nil { return low }
         return nil
     }
 
+    /// "200g" → (200, "g"); "1-2tbsp" → (1, "tbsp"); "150g/6oz" (two measures) → (150, "g").
     private static func numberWithUnit(_ token: String) -> (Double, String)? {
         guard let split = token.firstIndex(where: { $0.isLetter }), split != token.startIndex else { return nil }
-        guard let value = Double(token[..<split]) else { return nil }
         let unit = String(token[split...])
-        return unitsByName[unit] == nil ? nil : (value, unit)
+        if let value = number(from: String(token[..<split])), unitsByName[unit] != nil { return (value, unit) }
+        if token.contains("/"), let first = token.split(separator: "/").first {
+            return numberWithUnit(String(first))
+        }
+        return nil
+    }
+
+    /// A product whose name starts with a preparation word ("chopped tomatoes": the canned product).
+    private static func isWholeName(_ words: [String]) -> Bool {
+        guard let last = words.last else { return false }
+        return wholeNames.contains((words.dropLast() + [singular(last)]).joined(separator: " "))
+    }
+
+    /// The words that name the ingredient: preparation words go, and so does an "and" joining them
+    /// ("peeled and sliced oregano").
+    private static func named(_ words: [String]) -> [String] {
+        let kept = words.indices.filter { index in
+            let word = words[index]
+            if preparationWords.contains(word) { return false }
+            if word == "and", index > 0, index < words.count - 1,
+               preparationWords.contains(words[index - 1]), preparationWords.contains(words[index + 1]) {
+                return false
+            }
+            return true
+        }.map { words[$0] }
+        return kept.isEmpty ? words : kept
+    }
+
+    /// "juice of 1 lemon", "zest and juice of 1 lime", "juice/zest of one lemon": the parts named ("juice",
+    /// "zest" or both) and the tokens after them (the fruit, possibly with its count first).
+    private static func partOf(_ tokens: [String]) -> (parts: Set<String>, rest: [String])? {
+        var parts = Set<String>()
+        var index = 0
+        while index < tokens.count {
+            let token = tokens[index]
+            if let named = rules.partWords[token] {
+                parts.formUnion(named)
+            } else if !(!parts.isEmpty && token == "and") {
+                break
+            }
+            index += 1
+        }
+        guard !parts.isEmpty else { return nil }
+        if index < tokens.count, tokens[index] == "of" { index += 1 }
+        return (parts, Array(tokens[index...]))
     }
 
     /// Makes the last word of a name singular. The same rule is applied to both sides of every comparison.
+    /// Lengths are counted in Unicode scalars, as the backend counts them.
     static func singular(_ word: String) -> String {
-        if word.count <= 3 || keepAsIs.contains(word) { return word }
+        if word.unicodeScalars.count <= 3 || keepAsIs.contains(word) { return word }
         if word.hasSuffix("ies") { return String(word.dropLast(3)) + "y" }
         if word.hasSuffix("oes") { return String(word.dropLast(2)) }
         for ending in ["ches", "shes", "sses", "xes", "zes"] where word.hasSuffix(ending) {
@@ -244,148 +366,83 @@ enum IngredientMatcher {
         return word
     }
 
-    private static let keepAsIs: Set<String> = [
-        "hummus", "couscous", "asparagus", "molasses", "swiss", "grits", "series", "species", "chips",
-    ]
-
-    /// Words that describe preparation or state, not which ingredient it is. "Hot", "whole", "baby" and
-    /// "sweet" are not here on purpose: "hot sauce", "whole milk", "baby spinach", "sweet potato".
-    private static let preparationWords: Set<String> = [
-        "fresh", "ripe", "chopped", "diced", "minced", "sliced", "grated", "shredded", "cooked", "uncooked",
-        "raw", "organic", "free-range", "boneless", "skinless", "large", "small", "medium", "frozen",
-        "peeled", "halved", "finely", "roughly", "thinly", "softened", "melted", "beaten", "rinsed", "drained",
-    ]
-
     private static let unicodeFractions: [(String, String)] = [
         ("\u{00BD}", "0.5"), ("\u{2153}", "0.333"), ("\u{2154}", "0.667"), ("\u{00BC}", "0.25"), ("\u{00BE}", "0.75"),
     ]
 
     private static let countUnit = Unit(singular: "item", plural: "items", dimension: .count, factor: 1)
 
-    private static let unitList: [(names: [String], unit: Unit)] = {
-        func unit(_ singular: String, _ plural: String, _ dimension: Dimension, _ factor: Double) -> Unit {
-            Unit(singular: singular, plural: plural, dimension: dimension, factor: factor)
+    // MARK: - Rules (data/ingredient-rules/ingredient-rules.json, shared with the backend)
+
+    /// The tables, read from the bundled `ingredient-rules.json`. The backend reads the same file, so the two
+    /// sides cannot disagree about units, preparation words, aliases, variant families or made-from pairs.
+    struct Rules: Decodable {
+        struct UnitEntry: Decodable {
+            let names: [String]
+            let singular: String
+            let plural: String
+            let dimension: String
+            let factor: Double?
         }
-        func container(_ singular: String, _ plural: String) -> Unit {
-            unit(singular, plural, .container(singular), 1)
+
+        let units: [UnitEntry]
+        let unitsWithoutNumber: [String]
+        let unitWordsThatNameIngredients: [String]
+        let leadingNumberWords: [String: Double]
+        let partWords: [String: [String]]
+        let partNumbers: [String: Double]
+        let preparationWords: [String]
+        let wholeNames: [String]
+        let keepAsIs: [String]
+        let implicit: [String]
+        let aliases: [String: String]
+        let families: [String: String]
+        let madeFrom: [String: [String]]
+    }
+
+    static let rules: Rules = {
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
+        let bundle = Bundle.main
+        #endif
+        guard let url = bundle.url(forResource: "ingredient-rules", withExtension: "json") else {
+            fatalError("ingredient-rules.json is missing from the bundle")
         }
-        return [
-            (["whole"], unit("whole", "whole", .count, 1)),
-            (["item", "items"], unit("item", "items", .count, 1)),
-            (["piece", "pieces", "pc", "pcs"], unit("piece", "pieces", .count, 1)),
-            (["dozen"], unit("dozen", "dozen", .count, 12)),
-            (["g", "gram", "grams"], unit("g", "g", .mass, 1)),
-            (["kg", "kilogram", "kilograms"], unit("kg", "kg", .mass, 1000)),
-            (["oz", "ounce", "ounces"], unit("oz", "oz", .mass, 28.3495)),
-            (["lb", "lbs", "pound", "pounds"], unit("lb", "lb", .mass, 453.592)),
-            (["ml", "millilitre", "milliliter", "millilitres", "milliliters"], unit("ml", "ml", .volume, 1)),
-            (["l", "litre", "liter", "litres", "liters"], unit("l", "l", .volume, 1000)),
-            (["tsp", "teaspoon", "teaspoons"], unit("tsp", "tsp", .volume, 4.92892)),
-            (["tbsp", "tablespoon", "tablespoons"], unit("tbsp", "tbsp", .volume, 14.7868)),
-            (["cup", "cups"], unit("cup", "cups", .volume, 236.588)),
-            (["pint", "pints"], unit("pint", "pints", .volume, 473.176)),
-            (["quart", "quarts"], unit("quart", "quarts", .volume, 946.353)),
-            (["gallon", "gallons", "gal"], unit("gallon", "gallons", .volume, 3785.41)),
-            (["bag", "bags"], container("bag", "bags")),
-            (["can", "cans", "tin", "tins"], container("can", "cans")),
-            (["carton", "cartons"], container("carton", "cartons")),
-            (["bottle", "bottles"], container("bottle", "bottles")),
-            (["jar", "jars"], container("jar", "jars")),
-            (["box", "boxes"], container("box", "boxes")),
-            (["pack", "packs", "packet", "packets", "package", "packages"], container("pack", "packs")),
-            (["punnet", "punnets"], container("punnet", "punnets")),
-            (["loaf", "loaves"], container("loaf", "loaves")),
-            (["head", "heads"], container("head", "heads")),
-            (["bunch", "bunches"], container("bunch", "bunches")),
-            (["block", "blocks"], container("block", "blocks")),
-            (["tub", "tubs"], container("tub", "tubs")),
-            (["clove", "cloves"], container("clove", "cloves")),
-            (["slice", "slices"], container("slice", "slices")),
-            (["stick", "sticks"], container("stick", "sticks")),
-            (["handful", "handfuls"], unit("handful", "handfuls", .vague, 1)),
-            (["pinch", "pinches"], unit("pinch", "pinches", .vague, 1)),
-            (["dash", "dashes"], unit("dash", "dashes", .vague, 1)),
-            (["splash", "splashes"], unit("splash", "splashes", .vague, 1)),
-        ]
+        do {
+            return try JSONDecoder().decode(Rules.self, from: Data(contentsOf: url))
+        } catch {
+            fatalError("ingredient-rules.json does not decode: \(error)")
+        }
     }()
 
     private static let unitsByName: [String: Unit] = {
         var table: [String: Unit] = [:]
-        for entry in unitList {
-            for name in entry.names where table[name] == nil { table[name] = entry.unit }
+        for entry in rules.units {
+            let dimension: Dimension
+            switch entry.dimension {
+            case "count": dimension = .count
+            case "mass": dimension = .mass
+            case "volume": dimension = .volume
+            case "vague": dimension = .vague
+            default: dimension = .container(entry.singular)
+            }
+            let unit = Unit(singular: entry.singular, plural: entry.plural, dimension: dimension,
+                            factor: entry.factor ?? 1)
+            for name in entry.names where table[name] == nil { table[name] = unit }
         }
         return table
     }()
 
-    // MARK: - Ingredient tables
-
-    /// Whole-name aliases to one identity. Keys are written as `canonicalName` produces them before the
-    /// lookup (lowercase, preparation words removed, last word singular).
-    private static let aliases: [String: String] = [
-        "egg": "egg",
-        "sourdough": "sourdough bread",
-        "green onion": "scallion", "spring onion": "scallion", "scallion": "scallion",
-        "garlic clove": "garlic",
-        "chilli flake": "chili flakes", "chili flake": "chili flakes", "red pepper flake": "chili flakes",
-        "chilli": "chili", "chile": "chili",
-        "pepper": "black pepper", "ground black pepper": "black pepper", "ground pepper": "black pepper",
-        "sea salt": "salt", "kosher salt": "salt", "table salt": "salt", "fine salt": "salt",
-        "unsalted butter": "butter", "salted butter": "butter",
-        "jalape\u{00F1}o": "jalapeno",
-        "coriander leaf": "cilantro", "fresh coriander": "cilantro",
-        "garbanzo bean": "chickpea",
-        "greek yoghurt": "greek yogurt", "yoghurt": "yogurt", "natural yoghurt": "natural yogurt",
-        "extra virgin olive oil": "olive oil", "cooking oil": "oil",
-        "cheddar cheese": "cheddar", "parmesan cheese": "parmesan", "mozzarella cheese": "mozzarella",
-        "feta cheese": "feta",
-        "soya sauce": "soy sauce",
-        "cold water": "water", "warm water": "water", "hot water": "water", "boiling water": "water",
-        "tap water": "water",
-        "dairy milk": "milk", "cow milk": "milk",
-        "plain flour": "flour", "all-purpose flour": "flour",
-    ]
-
-    /// Specific variants and the generic ingredient they satisfy. Anything not listed has no family.
-    private static let families: [String: String] = [
-        // Rice
-        "basmati rice": "rice", "jasmine rice": "rice", "brown rice": "rice", "white rice": "rice",
-        "wild rice": "rice", "arborio rice": "rice", "sushi rice": "rice", "long grain rice": "rice",
-        // Fresh tomatoes (not paste, sauce or canned)
-        "cherry tomato": "tomato", "grape tomato": "tomato", "roma tomato": "tomato", "plum tomato": "tomato",
-        "heirloom tomato": "tomato", "vine tomato": "tomato", "beefsteak tomato": "tomato",
-        // Leaves and onions
-        "baby spinach": "spinach",
-        "red onion": "onion", "white onion": "onion", "yellow onion": "onion", "sweet onion": "onion",
-        // Dairy milk only; plant milks are their own family, and coconut milk has none.
-        "whole milk": "milk", "skim milk": "milk", "semi-skimmed milk": "milk", "2% milk": "milk",
-        "oat milk": "plant milk", "almond milk": "plant milk", "soy milk": "plant milk", "rice milk": "plant milk",
-        "greek yogurt": "yogurt", "plain yogurt": "yogurt", "natural yogurt": "yogurt",
-        "cheddar": "cheese", "mozzarella": "cheese", "parmesan": "cheese", "feta": "cheese", "gouda": "cheese",
-        "swiss cheese": "cheese", "monterey jack": "cheese",
-        // Meat
-        "chicken breast": "chicken", "chicken thigh": "chicken", "chicken drumstick": "chicken",
-        "chicken wing": "chicken", "ground chicken": "chicken",
-        "ground beef": "beef", "beef steak": "beef", "sirloin": "beef", "ribeye": "beef",
-        // Pantry
-        "spaghetti": "pasta", "penne": "pasta", "fusilli": "pasta", "linguine": "pasta", "fettuccine": "pasta",
-        "macaroni": "pasta", "rigatoni": "pasta",
-        "sourdough bread": "bread", "white bread": "bread", "whole wheat bread": "bread", "rye bread": "bread",
-        "olive oil": "oil", "vegetable oil": "oil", "canola oil": "oil", "sunflower oil": "oil",
-        "avocado oil": "oil", "sesame oil": "oil", "coconut oil": "oil",
-        "black bean": "bean", "kidney bean": "bean", "pinto bean": "bean", "cannellini bean": "bean",
-        "red lentil": "lentil", "green lentil": "lentil", "brown lentil": "lentil",
-        "red bell pepper": "bell pepper", "green bell pepper": "bell pepper", "yellow bell pepper": "bell pepper",
-        "russet potato": "potato", "yukon gold potato": "potato", "red potato": "potato",
-        "corn tortilla": "tortilla", "flour tortilla": "tortilla",
-    ]
-
-    /// Ingredients a recipe can get from a different kitchen item.
-    private static let madeFrom: [String: Set<String>] = [
-        "lemon juice": ["lemon"],
-        "lime juice": ["lime"],
-        "lemon zest": ["lemon"],
-        "lime zest": ["lime"],
-    ]
+    private static let unitsWithoutNumber = Set(rules.unitsWithoutNumber)
+    private static let unitWordsThatNameIngredients = Set(rules.unitWordsThatNameIngredients)
+    private static let preparationWords = Set(rules.preparationWords)
+    private static let wholeNames = Set(rules.wholeNames)
+    private static let keepAsIs = Set(rules.keepAsIs)
+    private static let implicitIngredients = Set(rules.implicit)
+    private static let aliases = rules.aliases
+    private static let families = rules.families
+    private static let madeFrom: [String: Set<String>] = rules.madeFrom.mapValues { Set($0) }
 }
 
 /// A thread-safe memo of results by input text, for pure functions of that text.
