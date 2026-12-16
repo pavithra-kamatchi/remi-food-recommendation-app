@@ -12,7 +12,7 @@ struct SheetPrimaryButton: View {
                 .dmSans(11, weight: 700, color: .white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 49)
-                .background(RoundedRectangle(cornerRadius: 15).fill(Color(hex: 0x355B40)))
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color(hex: 0x355B40)))
         }
         .buttonStyle(.flat)
         .disabled(!isEnabled)
@@ -51,7 +51,7 @@ struct OutlineActionButton<Label: View>: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
                 .card(
-                    radius: 14,
+                    radius: 7,
                     fill: confirmed ? Color(hex: 0xE8F0E5) : Color.white.opacity(0.75),
                     border: confirmed ? Color(hex: 0xCBDAC8) : Palette.controlBorder
                 )
@@ -72,7 +72,7 @@ struct CookedActionButton<Label: View>: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
-                .background(RoundedRectangle(cornerRadius: 14).fill(done ? Color(hex: 0x55745C) : Palette.forest))
+                .background(RoundedRectangle(cornerRadius: 7).fill(done ? Color(hex: 0x55745C) : Palette.forest))
         }
         .buttonStyle(.flat)
     }

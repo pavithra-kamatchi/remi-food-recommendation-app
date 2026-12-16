@@ -71,7 +71,6 @@ struct ScanSheet: View {
     @ViewBuilder
     private var chooser: some View {
         SheetHeader(
-            label: "SMART IMPORT",
             title: "Scan your groceries",
             intro: "Choose a source. You'll review every ingredient before it's added."
         )
@@ -94,7 +93,7 @@ struct ScanSheet: View {
                 Icon(icon)
                     .foregroundStyle(Color(hex: 0x48654F))
                     .frame(width: 45, height: 45)
-                    .background(RoundedRectangle(cornerRadius: 13).fill(Palette.mintFill))
+                    .background(RoundedRectangle(cornerRadius: 7).fill(Palette.mintFill))
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).dmSans(12, weight: 700)
                     Text(subtitle)
@@ -106,7 +105,7 @@ struct ScanSheet: View {
                 Icon(.chevron, size: 18).foregroundStyle(Color(hex: 0x9BA19B))
             }
             .padding(13)
-            .card(radius: 17, fill: .white, border: Palette.cardBorder)
+            .card(radius: 9, fill: .white, border: Palette.cardBorder)
         }
         .buttonStyle(.flat)
     }
@@ -144,7 +143,6 @@ struct ScanSheet: View {
     @ViewBuilder
     private func captureView(_ scanType: ScanType) -> some View {
         SheetHeader(
-            label: scanType == .receipt ? "RECEIPT SCAN" : "FRIDGE SCAN",
             title: scanType == .receipt ? "Scan your receipt" : "Scan your fridge",
             intro: scanType == .receipt
                 ? (usesServer(scanType)
@@ -180,7 +178,7 @@ struct ScanSheet: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .card(radius: 14, fill: Color(hex: 0xFFF6E8), border: Color(hex: 0xEED9B6))
+            .card(radius: 7, fill: Color(hex: 0xFFF6E8), border: Color(hex: 0xEED9B6))
             .padding(.bottom, 12)
         }
 
@@ -195,7 +193,7 @@ struct ScanSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(12)
-            .card(radius: 14, fill: Color(hex: 0xFBEFEA), border: Color(hex: 0xEBCFC5))
+            .card(radius: 7, fill: Color(hex: 0xFBEFEA), border: Color(hex: 0xEBCFC5))
             .padding(.bottom, 12)
         }
 
@@ -282,7 +280,6 @@ struct ScanSheet: View {
     private var processingView: some View {
         VStack(spacing: 16) {
             SheetHeader(
-                label: "PROCESSING",
                 title: processingTitle,
                 intro: processingIntro
             )
@@ -315,7 +312,6 @@ struct ScanSheet: View {
     private var reviewResults: some View {
         let included = editableItems.filter(\.included)
         SheetHeader(
-            label: reviewSource.label,
             title: "\(included.count) items found",
             intro: reviewSource == .remmiDetector
                 ? "Tap an item to fix its name, count or storage. Untick it to leave it out, or remove it. Only foods the detector knows are listed; add anything else by hand."
@@ -328,7 +324,7 @@ struct ScanSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .card(radius: 14, fill: Color(hex: 0xFFF6E8), border: Color(hex: 0xEED9B6))
+                .card(radius: 7, fill: Color(hex: 0xFFF6E8), border: Color(hex: 0xEED9B6))
                 .padding(.bottom, 12)
         }
 
@@ -427,7 +423,7 @@ struct ScanSheet: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 16)
-        .card(radius: 17, fill: .white, border: Palette.cardBorder)
+        .card(radius: 9, fill: .white, border: Palette.cardBorder)
     }
 
     /// What the receipt said for this line, how it was read, and why it needs checking.
@@ -484,7 +480,6 @@ struct ScanSheet: View {
     @ViewBuilder
     private var editItemView: some View {
         SheetHeader(
-            label: "EDIT ITEM",
             title: "Fix this item",
             intro: draft.receiptLine.map { "On the receipt: \($0.descriptionRaw)" }
                 ?? draft.detection.map { "The detector saw: \($0.detectedName)" }
@@ -537,7 +532,7 @@ struct ScanSheet: View {
 
     private func editSelect<Value: Hashable>(options: [(value: Value, label: String)], selection: Binding<Value>) -> some View {
         SelectField(
-            options: options, selection: selection, height: 44, radius: 12, horizontalPadding: 11, fontSize: 11,
+            options: options, selection: selection, height: 44, radius: 6, horizontalPadding: 11, fontSize: 11,
             textColor: Color(hex: 0x2B352D), fill: .white, border: Palette.controlBorder
         )
     }

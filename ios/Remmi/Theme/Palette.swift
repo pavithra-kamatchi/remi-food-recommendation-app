@@ -18,7 +18,7 @@ extension Color {
 enum Palette {
     static let ink = Color(hex: 0x1D2820)
     static let page = Color(hex: 0xFBF8F2)
-    static let forest = Color(hex: 0x356043)
+    static let forest = Color(hex: 0x3F7350) // soft clover; was 0x356043
     static let sectionLabel = Color(hex: 0x718075)
     static let subtitle = Color(hex: 0x818981)
     static let cardFill = Color.white.opacity(0.78)

@@ -17,15 +17,13 @@ struct SectionLabel: View {
     }
 }
 
-/// `.simple-header`: eyebrow, large title and optional subtitle.
+/// `.simple-header`: large title and optional subtitle.
 struct SimpleHeader: View {
-    let label: String
     let title: String
     var subtitle: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionLabel(label)
             Text(title).heading(30, lineHeight: 1.14)
             if let subtitle {
                 Text(subtitle)
@@ -37,9 +35,8 @@ struct SimpleHeader: View {
     }
 }
 
-/// `.section-title`: eyebrow + heading on the left, optional count on the right.
+/// `.section-title`: heading on the left, optional count on the right.
 struct SectionTitle: View {
-    let label: String
     var title: String?
     var count: String?
     var titleSize: CGFloat = 19
@@ -48,7 +45,6 @@ struct SectionTitle: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                SectionLabel(label)
                 if let title {
                     Text(title).heading(titleSize)
                 }

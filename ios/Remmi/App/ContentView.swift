@@ -67,7 +67,11 @@ struct ContentView: View {
                     .scrollDismissesKeyboard(.interactively)
                     .tag(tab)
                     .tabItem {
-                        Label(tab.title, systemImage: tabSymbol(tab, selected: state.tab == tab))
+                        Label {
+                            Text(tab.title)
+                        } icon: {
+                            Image(uiImage: TabIconImages.image(for: tab, selected: state.tab == tab))
+                        }
                     }
                 }
             }
@@ -109,16 +113,6 @@ struct ContentView: View {
         }
     }
 
-    private func tabSymbol(_ tab: AppTab, selected: Bool) -> String {
-        switch tab {
-        case .home: selected ? "house.fill" : "house"
-        case .kitchen: selected ? "square.grid.2x2.fill" : "square.grid.2x2"
-        case .recipes: selected ? "book.closed.fill" : "book.closed"
-        case .grocery: selected ? "cart.fill" : "cart"
-        case .profile: selected ? "person.crop.circle.fill" : "person.crop.circle"
-        }
-    }
-
     @ViewBuilder
     private var sheetContent: some View {
         switch state.sheet {
@@ -144,5 +138,29 @@ struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
         RemmiFonts.register()
         return ContentView().environmentObject(AppState())
+    }
+}
+
+/// The hand-drawn tab icons as images, which is what the system tab bar takes.
+/// Each is drawn once per state and kept in its own colours (the tab bar would
+/// otherwise tint it a single colour and lose the fill).
+@MainActor
+private enum TabIconImages {
+    private static var cache: [String: UIImage] = [:]
+
+    static func image(for tab: AppTab, selected: Bool) -> UIImage {
+        let key = "\(tab.rawValue)-\(selected)"
+        if let cached = cache[key] { return cached }
+        let icon = DoodleTabIcon(
+            tab: tab,
+            selected: selected,
+            ink: selected ? Palette.forest : Color(hex: 0x969E97),
+            fill: Palette.mintFill
+        )
+        let renderer = ImageRenderer(content: icon)
+        renderer.scale = 3
+        let image = (renderer.uiImage ?? UIImage()).withRenderingMode(.alwaysOriginal)
+        cache[key] = image
+        return image
     }
 }

@@ -47,7 +47,7 @@ struct RecipeArt: View {
                 .background(CSSLinearGradient(angle: 145, colors: tone.artGradient))
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 15))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 }
 
@@ -64,7 +64,26 @@ struct CompactRecipeArt: View {
                 .background(tone.compactFill)
         }
         .frame(width: 48, height: 48)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+/// How much of a recipe's ingredient list is in the kitchen: a small "Have it all"
+/// tag when nothing is missing, otherwise "4 of 6 ingredients".
+struct IngredientMatchTag: View {
+    let match: RecipeMatch
+
+    var body: some View {
+        if match.totalCount > 0 && match.matchedCount >= match.totalCount {
+            Text("Have it all")
+                .dmSans(9, weight: 700, lineHeight: 1.2, color: Palette.forest)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(RoundedRectangle(cornerRadius: 4).fill(Palette.mintFill))
+        } else {
+            Text("\(match.matchedCount) of \(match.totalCount) ingredients")
+                .dmSans(9, weight: 500, color: Color(hex: 0x477052))
+        }
     }
 }
 
@@ -83,16 +102,14 @@ struct HomeRecipeRow: View {
                     Text(recipe.meta)
                         .dmSans(9, color: Color(hex: 0x858D86))
                         .padding(.vertical, 3)
-                    let match = state.recipeMatch(for: recipe)
-                    Text("\(match.matchedCount) of \(match.totalCount) ingredients")
-                        .dmSans(9, weight: 500, color: Color(hex: 0x477052))
+                    IngredientMatchTag(match: state.recipeMatch(for: recipe))
                 }
                 .padding(.leading, 11)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Icon(.chevron, size: 17).foregroundStyle(Color(hex: 0x9DA49D))
             }
             .padding(11)
-            .card(radius: 17, fill: Palette.cardFill, border: Color(hex: 0xE4E2DA))
+            .card(radius: 9, fill: Palette.cardFill, border: Color(hex: 0xE4E2DA))
         }
         .buttonStyle(.flat)
     }
@@ -110,11 +127,12 @@ struct LargeRecipeRow: View {
             HStack(spacing: 0) {
                 RecipeArt(tone: recipe.tone, icon: icon, photo: recipe.imageURL)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(recipe.meta.uppercased())
-                        .dmSans(9, weight: 500, color: Color(hex: 0x477052))
+                    // Same order and style as the Home rows: name, then time and difficulty.
                     Text(recipe.name)
                         .dmSans(13, weight: 700)
-                        .padding(.top, 4)
+                    Text(recipe.meta)
+                        .dmSans(9, color: Color(hex: 0x858D86))
+                        .padding(.top, 3)
                     Text(recipe.attribution.map {
                         [recipe.cuisine, "via \($0.provider)"].filter { !$0.isEmpty }.joined(separator: " · ")
                     } ?? "Shared by \(recipe.sharedBy)")
@@ -122,17 +140,12 @@ struct LargeRecipeRow: View {
                         .lineLimit(1)
                         .padding(.top, 4)
                     HStack(spacing: 6) {
-                        let match = state.recipeMatch(for: recipe)
-                        (Text("\(match.matchedCount) of \(match.totalCount)")
-                            .font(RemmiFonts.font(.dmSans, size: 8, weight: 700))
-                            .foregroundStyle(Color(hex: 0x3F6248))
-                            + Text(" ingredients ready"))
-                            .dmSans(8, color: Color(hex: 0x758177))
+                        IngredientMatchTag(match: state.recipeMatch(for: recipe))
                         if recipe.netVotes > 0 {
                             Text("\u{00B7}").dmSans(8, color: Color(hex: 0xC5C5C0))
                             HStack(spacing: 2) {
                                 Image(systemName: "hand.thumbsup.fill")
-                                    .font(.system(size: 7))
+                                    .font(.system(size: 11))
                                 Text("\(recipe.netVotes)")
                                     .dmSans(8, weight: 600)
                             }
@@ -146,7 +159,7 @@ struct LargeRecipeRow: View {
                 Icon(.chevron, size: 18).foregroundStyle(Color(hex: 0x9DA49D))
             }
             .padding(12)
-            .card(radius: 17, fill: Palette.cardFill, border: Color(hex: 0xE4E2DA))
+            .card(radius: 9, fill: Palette.cardFill, border: Color(hex: 0xE4E2DA))
         }
         .buttonStyle(.flat)
     }

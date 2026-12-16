@@ -10,7 +10,6 @@ struct AddItemSheet: View {
 
     var body: some View {
         SheetHeader(
-            label: "MANUAL ENTRY",
             title: "Add an item",
             intro: "Add a few details so Remmi can track freshness."
         )
@@ -47,7 +46,7 @@ struct AddItemSheet: View {
 
     private func formSelect<Value: Hashable>(options: [(value: Value, label: String)], selection: Binding<Value>) -> some View {
         SelectField(
-            options: options, selection: selection, height: 44, radius: 12, horizontalPadding: 11, fontSize: 11,
+            options: options, selection: selection, height: 44, radius: 6, horizontalPadding: 11, fontSize: 11,
             textColor: Color(hex: 0x2B352D), fill: .white, border: Palette.controlBorder
         )
     }

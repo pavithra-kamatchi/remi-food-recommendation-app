@@ -70,8 +70,10 @@ final class SignOutTests: XCTestCase {
         XCTAssertNil(state.currentUser)
         XCTAssertTrue(state.showingLogin)
         XCTAssertTrue(state.groceryItems.isEmpty)
-        XCTAssertEqual(state.items.map(\.id), MockData.starterItems.map(\.id))
+        XCTAssertEqual(state.items.map(\.id), MockData.starterItems.map(\.id), "a signed-out guest gets the sample kitchen")
         XCTAssertNil(state.signInMessage)
-        XCTAssertEqual(state.displayFirstName, MockData.profile.firstName)
+        XCTAssertNil(state.displayFirstName)
+        XCTAssertNil(state.displayInitials)
+        XCTAssertEqual(state.displayFullName, "Guest")
     }
 }

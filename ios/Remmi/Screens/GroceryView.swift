@@ -9,7 +9,7 @@ struct GroceryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SimpleHeader(label: "SHOPPING", title: "Grocery list", subtitle: "\(state.uncheckedGroceryCount) items left to pick up")
+            SimpleHeader(title: "Grocery list", subtitle: "\(state.uncheckedGroceryCount) items left to pick up")
                 .padding(.bottom, 23)
             addField.padding(.bottom, 28)
             if state.groceryItems.isEmpty {
@@ -32,7 +32,7 @@ struct GroceryView: View {
                 Icon(.plus, size: 19)
                     .foregroundStyle(.white)
                     .frame(width: 48, height: 48)
-                    .background(RoundedRectangle(cornerRadius: 15).fill(Palette.forest))
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Palette.forest))
             }
             .buttonStyle(.flat)
             .disabled(!canAdd)
@@ -43,13 +43,6 @@ struct GroceryView: View {
 
     private var list: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                SectionLabel("YOUR LIST", bottomSpacing: 0)
-                Spacer(minLength: 0)
-                Text("\(state.groceryItems.count) items").dmSans(9, color: Color(hex: 0x899089))
-            }
-            .padding(.bottom, 9)
-
             VStack(spacing: 0) {
                 ForEach(state.groceryItems) { item in
                     GroceryRow(
@@ -62,7 +55,7 @@ struct GroceryView: View {
             }
             .padding(.vertical, 4)
             .padding(.horizontal, 16)
-            .card(radius: 20, fill: Palette.cardFill, border: Palette.cardBorder)
+            .card(radius: 10, fill: Palette.cardFill, border: Palette.cardBorder)
 
             if state.groceryItems.contains(where: \.checked) {
                 Button(action: state.clearCompletedGroceries) {
@@ -81,7 +74,7 @@ struct GroceryView: View {
             Icon(.grocery, size: 29)
                 .foregroundStyle(Color(hex: 0x4A6952))
                 .frame(width: 62, height: 62)
-                .background(RoundedRectangle(cornerRadius: 20).fill(Color(hex: 0xE4EDE1)))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0xE4EDE1)))
             Text("Your list is empty")
                 .heading(18)
                 .padding(.top, 17)
@@ -98,7 +91,7 @@ struct GroceryView: View {
                     .dmSans(10, weight: 700, color: Color(hex: 0x3D5E45))
                     .padding(.vertical, 11)
                     .padding(.horizontal, 16)
-                    .card(radius: 12, fill: Color.white.opacity(0.7), border: Color(hex: 0xD9DED7))
+                    .card(radius: 6, fill: Color.white.opacity(0.7), border: Color(hex: 0xD9DED7))
             }
             .buttonStyle(.flat)
             .padding(.top, 18)

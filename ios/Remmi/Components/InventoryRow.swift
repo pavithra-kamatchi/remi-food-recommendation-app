@@ -11,7 +11,7 @@ struct InventoryCard<Content: View>: View {
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity)
             .card(
-                radius: 20,
+                radius: 10,
                 fill: urgent ? Color(hex: 0xFFFDFA) : Palette.cardFill,
                 border: urgent ? Color(hex: 0xE5DDD0) : Palette.cardBorder
             )

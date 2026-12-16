@@ -11,6 +11,12 @@ struct BottomSheet<Content: View>: View {
 
     private let topPadding: CGFloat = 34
     private let bottomPadding: CGFloat = 27
+    /// Room left above the panel when it is as tall as it can get, so it never
+    /// runs up under the status bar.
+    private let topGap: CGFloat = 24
+
+    /// The height of the sheet's content, measured inside the scroll view.
+    @State private var contentHeight: CGFloat = 0
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -34,7 +40,7 @@ struct BottomSheet<Content: View>: View {
             .padding(.bottom, bottomPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(alignment: .top) {
-                UnevenRoundedRectangle(topLeadingRadius: 27, topTrailingRadius: 27)
+                UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14)
                     .fill(Palette.page)
                     .boxShadow(Color(red: 31 / 255, green: 42 / 255, blue: 33 / 255, opacity: 0.14), y: -18, blur: 50)
                     .ignoresSafeArea(edges: .bottom)
@@ -62,19 +68,24 @@ struct BottomSheet<Content: View>: View {
             .contentShape(Rectangle())
     }
 
-    @ViewBuilder
+    /// The content in a scroll view that hugs it: a short sheet is exactly as
+    /// tall as its content, a long one stops short of the top of the screen and
+    /// scrolls. The space offered shrinks while the keyboard is up, so the sheet
+    /// sits above it and every field can be scrolled to. It is always the same
+    /// scroll view (never swapped for a plain stack), so a text field keeps its
+    /// focus when the keyboard comes and goes.
     private var sizedContent: some View {
-        let stack = VStack(alignment: .leading, spacing: 0) { content }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        if let maxHeight {
-            MaxHeightLayout(maxHeight: maxHeight - topPadding - bottomPadding) {
-                ViewThatFits(in: .vertical) {
-                    stack
-                    ScrollView(showsIndicators: false) { stack }
-                }
+        let cap = (maxHeight ?? .infinity) - topPadding - bottomPadding
+        return MaxHeightLayout(maxHeight: cap, reserved: topGap) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
-        } else {
-            stack
+            .scrollBounceBehavior(.basedOnSize)
+            // Dragging the form down lowers the keyboard.
+            .scrollDismissesKeyboard(.interactively)
+            .frame(maxHeight: contentHeight > 0 ? contentHeight : nil)
         }
     }
 }
@@ -83,10 +94,13 @@ struct BottomSheet<Content: View>: View {
 /// (`.frame(maxHeight:)` would instead grow to the cap).
 private struct MaxHeightLayout: Layout {
     let maxHeight: CGFloat
+    /// Space to leave free out of the height on offer.
+    var reserved: CGFloat = 0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let child = subviews.first else { return .zero }
-        let height = min(proposal.height ?? maxHeight, maxHeight)
+        let offered = proposal.height.map { max(0, $0 - reserved) } ?? maxHeight
+        let height = min(offered, maxHeight)
         return child.sizeThatFits(ProposedViewSize(width: proposal.width, height: height))
     }
 
@@ -98,15 +112,13 @@ private struct MaxHeightLayout: Layout {
     }
 }
 
-/// Heading block shared by every sheet: eyebrow, title and optional intro copy.
+/// Heading block shared by every sheet: title and optional intro copy.
 struct SheetHeader: View {
-    let label: String
     let title: String
     var intro: String?
     var titleBottomSpacing: CGFloat = 0
 
     var body: some View {
-        SectionLabel(label)
         Text(title)
             .heading(24)
             .padding(.trailing, 42)

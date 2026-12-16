@@ -5,16 +5,11 @@ struct RecipesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header.padding(.bottom, 20)
-            Text("Recipes").heading(29, lineHeight: 1.15)
-            Text("Personalised ideas based on your kitchen, time and preferences.")
-                .dmSans(10, lineHeight: 1.45, color: Palette.subtitle)
-                .frame(maxWidth: 330, alignment: .leading)
-                .padding(.top, 7)
-                .padding(.bottom, 16)
+            // Same header as Kitchen and Grocery: title and a count.
+            SimpleHeader(title: "Recipes", subtitle: recipeCountText)
+                .padding(.bottom, 23)
             searchField
             filters.padding(.top, 13)
-            matchCount.padding(.top, 12)
 
             // Share recipe button
             Button {
@@ -27,41 +22,17 @@ struct RecipesView: View {
                 .foregroundStyle(Color(hex: 0x354139))
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
-                .card(radius: 14, fill: Color.white.opacity(0.75), border: Palette.controlBorder)
+                .card(radius: 7, fill: Color.white.opacity(0.75), border: Palette.controlBorder)
             }
             .buttonStyle(.flat)
             .padding(.top, 12)
 
             VStack(alignment: .leading, spacing: 0) {
-                SectionLabel("MATCHES YOUR KITCHEN")
                 Text("Ready to cook").heading(19)
             }
             .padding(.top, 25)
             .padding(.bottom, 11)
             recipeList
-        }
-    }
-
-    private var header: some View {
-        HStack(spacing: 0) {
-            HStack(spacing: 9) {
-                Icon(.recipes, size: 21)
-                    .foregroundStyle(Color(hex: 0x315D3E))
-                    .frame(width: 37, height: 37)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(hex: 0xE3EEE0)))
-                Text("Remmi").manrope(18, weight: 700, tracking: -0.03, color: Color(hex: 0x2F6240))
-            }
-            Spacer(minLength: 0)
-            Button {
-                state.select(.profile)
-            } label: {
-                Icon(.user, size: 20)
-                    .foregroundStyle(Color(hex: 0x315D3E))
-                    .frame(width: 37, height: 37)
-                    .background(Circle().fill(Color(hex: 0xE3EEE0)))
-            }
-            .buttonStyle(.flat)
-            .accessibilityLabel("Open profile")
         }
     }
 
@@ -92,7 +63,7 @@ struct RecipesView: View {
         .foregroundStyle(Color(hex: 0x7D877F))
         .padding(.horizontal, 14)
         .frame(height: 45)
-        .card(radius: 14, fill: Color.white.opacity(0.8), border: Palette.controlBorder)
+        .card(radius: 7, fill: Color.white.opacity(0.8), border: Palette.controlBorder)
     }
 
     private var filters: some View {
@@ -123,22 +94,17 @@ struct RecipesView: View {
                 }
                 .padding(.horizontal, 11)
                 .frame(height: 39)
-                .card(radius: 12, fill: Color.white.opacity(0.8), border: Palette.controlBorder)
+                .card(radius: 6, fill: Color.white.opacity(0.8), border: Palette.controlBorder)
             }
             .buttonStyle(.flat)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var matchCount: some View {
+    /// "484 recipes": how many match the search and filters.
+    private var recipeCountText: String {
         let count = state.filteredRecipes.count
-        // Rendered as a button in the design; it has no action.
-        return Text("\(count) matching \(count == 1 ? "recipe" : "recipes")")
-            .dmSans(11, weight: 700, color: .white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 45)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Palette.forest))
-            .accessibilityAddTraits(.isButton)
+        return "\(count) \(count == 1 ? "recipe" : "recipes")"
     }
 
     private var recipeList: some View {

@@ -12,9 +12,11 @@ struct FieldStyle {
     var showsFocusRing = true
 
     /// `.form-grid input`
-    static let form = FieldStyle(height: 44, radius: 12, horizontalPadding: 11, textColor: Color(hex: 0x2B352D), fill: .white)
+    static let form = FieldStyle(height: 44, radius: 6, horizontalPadding: 11, textColor: Color(hex: 0x2B352D), fill: .white)
+    /// Login screen fields: the form style with square corners.
+    static let login = FieldStyle(height: 44, radius: 0, horizontalPadding: 11, textColor: Color(hex: 0x2B352D), fill: .white)
     /// `.grocery-add input`
-    static let grocery = FieldStyle(height: 48, radius: 15, horizontalPadding: 14, textColor: Color(hex: 0x29332B), fill: Color.white.opacity(0.8))
+    static let grocery = FieldStyle(height: 48, radius: 8, horizontalPadding: 14, textColor: Color(hex: 0x29332B), fill: Color.white.opacity(0.8))
 }
 
 /// A bordered text field with the web build's focus treatment
@@ -47,7 +49,8 @@ struct StyledTextField: View {
         .card(radius: style.radius, fill: style.fill, border: focused ? Palette.focusBorder : Palette.controlBorder)
         .background {
             if focused && style.showsFocusRing {
-                RoundedRectangle(cornerRadius: style.radius + 3)
+                // A square field gets a square ring.
+                RoundedRectangle(cornerRadius: style.radius > 0 ? style.radius + 3 : 0)
                     .fill(Palette.focusRing)
                     .padding(-3)
             }
