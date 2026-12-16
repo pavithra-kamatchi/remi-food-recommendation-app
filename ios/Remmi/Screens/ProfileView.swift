@@ -3,6 +3,7 @@ import SwiftUI
 struct ProfileView: View {
     @EnvironmentObject private var state: AppState
     private let profile = MockData.profile
+    @State private var confirmingSignOut = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -19,13 +20,13 @@ struct ProfileView: View {
 
     private var profileCard: some View {
         HStack(spacing: 0) {
-            Text(profile.initials)
+            Text(state.displayInitials)
                 .dmSans(12, weight: 700, color: .white)
                 .frame(width: 53, height: 53)
                 .background(Circle().fill(Color(hex: 0x36533F)))
             VStack(alignment: .leading, spacing: 0) {
-                Text(profile.fullName).dmSans(14, weight: 700)
-                Text(profile.plan)
+                Text(state.displayFullName).dmSans(14, weight: 700)
+                Text(state.currentUser?.email ?? profile.plan)
                     .dmSans(10, color: Color(hex: 0x899089))
                     .padding(.top, 3)
             }
@@ -153,6 +154,62 @@ struct ProfileView: View {
                     .dmSans(9, color: Color(hex: 0x477052))
                     .padding(.top, 10)
             }
+
+            accountButton
+                .padding(.top, 12)
         }
+    }
+
+    /// Sign out when signed in (after a confirmation); otherwise sign in, which needs the Remmi server.
+    @ViewBuilder
+    private var accountButton: some View {
+        if state.isLoggedIn {
+            accountRow(icon: "rectangle.portrait.and.arrow.forward", title: "Sign out",
+                       subtitle: state.currentUser.map { "Signed in as \($0.email)" } ?? "Switch to offline mode",
+                       tint: Color(hex: 0x9A594B), fill: Color(hex: 0xF5EBE8)) {
+                confirmingSignOut = true
+            }
+            .alert("Sign out of Remmi?", isPresented: $confirmingSignOut) {
+                Button("Sign out", role: .destructive) { state.logout() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your account's kitchen and grocery list stay saved on the server. This phone goes back to the sign-in screen.")
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                accountRow(icon: "person.crop.circle.badge.checkmark", title: "Sign in",
+                           subtitle: "Sync your kitchen and rate recipes",
+                           tint: Color(hex: 0x36533F), fill: Palette.mintFill) {
+                    state.showSignIn()
+                }
+                if let message = state.signInMessage {
+                    Text(message)
+                        .dmSans(9, lineHeight: 1.4, color: Color(hex: 0x7E4A3F))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func accountRow(icon: String, title: String, subtitle: String, tint: Color, fill: Color,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .foregroundStyle(tint)
+                    .frame(width: 38, height: 38)
+                    .background(RoundedRectangle(cornerRadius: 11).fill(fill))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).dmSans(12, weight: 700, color: tint)
+                    Text(subtitle)
+                        .dmSans(9, color: Color(hex: 0x899089))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(13)
+            .card(radius: 17, fill: Palette.cardFill, border: Palette.cardBorder)
+        }
+        .buttonStyle(.flat)
     }
 }

@@ -5,6 +5,10 @@ the detected foods out.
     POST /v1/fridge/scan     multipart field `image` (JPEG or PNG)  ->  {"schema": "remmi-scan-api/1", "fridge": {"items": [...], "detections": [...]}, ...}
     GET  /health             is the server up, and are the OCR models (and the fridge detector, once used) loaded?
 
+The same server also serves the accounts backend (Neha's routers, unchanged, mounted when `accounts=True`, as the
+`app` below does): /auth, /users, /items, /recipes, /recommendations, /ratings, /grocery and /scan, backed by the
+SQLite database `backend/remmi.db` (created and seeded with the default recipes at start-up; not in git).
+
 The fridge endpoint runs Neha's YOLO detector (`services/yolo_service.py`, unchanged: the pretrained COCO YOLO11n
 model, its 10 food classes, confidence 0.25, one item per class with the detection count as quantity). Its model is
 loaded on the first fridge scan, not at start-up, so receipt scanning is never slowed down by it. The weights file
@@ -179,14 +183,20 @@ def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
                runner: Callable[[str, Any], dict] = _default_runner, preload: bool = True,
                detector_factory: Callable[[], Any] = _default_detector_factory,
                detector_runner: Callable[[str, Any], dict] = _default_detector_runner,
-               known_foods: Callable[[], list[str]] = _known_foods) -> FastAPI:
+               known_foods: Callable[[], list[str]] = _known_foods, accounts: bool = False) -> FastAPI:
     """`engine_factory`, `runner`, `detector_factory` and `detector_runner` are replaceable so the HTTP layer can be
-    tested without the models."""
+    tested without the models. `accounts` mounts the accounts backend and creates its database."""
     holder = EngineHolder(engine_factory)
     detector = EngineHolder(detector_factory)  # loaded lazily, on the first fridge scan
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        if accounts:
+            from database import create_tables
+            from seed import seed_default_recipes
+            create_tables()
+            seed_default_recipes()
+            log.info("accounts database ready")
         if preload:
             try:
                 holder.get()
@@ -198,6 +208,11 @@ def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
     app = FastAPI(title="Remmi API", version="1", lifespan=lifespan)
     app.state.engine = holder
     app.state.detector = detector
+
+    if accounts:
+        from routers import auth, grocery, items, ratings, recipes, recommendations, scan, users
+        for module in (auth, users, items, recipes, recommendations, ratings, grocery, scan):
+            app.include_router(module.router)
 
     @app.exception_handler(APIError)
     async def api_error(_: Request, exc: APIError):
@@ -290,4 +305,4 @@ def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
     return app
 
 
-app = create_app()
+app = create_app(accounts=True)

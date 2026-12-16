@@ -203,6 +203,16 @@ struct RecipeDetailContent: View {
             .padding(.top, 8)
         }
 
+        // Star rating
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Rate this recipe").dmSans(10, weight: 700, color: Color(hex: 0x506056))
+            StarRating(rating: $state.currentRating, size: 28)
+                .onChange(of: state.currentRating) {
+                    state.rateCurrentRecipe(score: state.currentRating)
+                }
+        }
+        .padding(.top, 14)
+
         let cooked = state.isCooked(recipe)
         CookedActionButton(done: cooked, action: { state.markCooked(recipe) }) {
             if cooked {

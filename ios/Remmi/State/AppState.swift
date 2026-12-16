@@ -2,6 +2,7 @@ import Combine
 import Foundation
 
 /// Single source of UI state, mirroring the React state in the Figma Make prototype.
+/// Supports both offline mode (mock data) and online mode (backend API).
 final class AppState: ObservableObject {
     @Published var tab: AppTab = .kitchen
     @Published var filter: LocationFilter = .all
@@ -26,14 +27,14 @@ final class AppState: ObservableObject {
     @Published var checkIn = CheckIn()
     @Published var form = ItemForm()
 
-    // New: User preferences for recommendation engine
+    // User preferences for recommendation engine
     @Published var userPreferences = UserPreferencesData() {
         didSet { if userPreferences != oldValue { updateRecommendations() } }
     }
     @Published var showingPreferencesEditor = false
     @Published var editingPreferenceType: String?
 
-    // New: Community recipes
+    // Community recipes
     @Published var communityRecipes: [CommunityRecipe] = [] {
         didSet { updateRecommendations() }
     }
@@ -46,7 +47,7 @@ final class AppState: ObservableObject {
     @Published var draftIngredientText = ""
     @Published var draftInstructionText = ""
 
-    // New: Recommendation scores (cached)
+    // Recommendation scores (cached)
     @Published var recommendedRecipes: [RecommendationEngine.ScoredRecipe] = []
     /// What the current kitchen covers for every recipe, keyed by recipe id. Recomputed with the scores.
     @Published private(set) var recipeMatches: [String: RecipeMatch] = [:]
@@ -54,6 +55,18 @@ final class AppState: ObservableObject {
     private var recommendationRank: [String: Int] = [:]
     /// A finished recipe whose effect on the kitchen needs the user's confirmation.
     @Published var pendingCooking: CookingPlan?
+
+    // MARK: Backend Integration
+
+    /// Whether to use the backend API or run in offline mode with mock data.
+    @Published var useBackend = false
+    @Published var isLoggedIn = false
+    @Published var currentUser: APIUser?
+    @Published var showingLogin = false
+    @Published var backendRecipes: [Recipe] = []
+
+    /// Rating state for the currently selected recipe.
+    @Published var currentRating: Double = 0
 
     /// The last item removed from the kitchen, kept briefly so it can be undone.
     struct RemovedItem {
@@ -73,6 +86,126 @@ final class AppState: ObservableObject {
 
     init() {
         updateRecommendations()
+        // Check if backend is available on startup
+        Task {
+            let available = await APIService.shared.checkAvailability()
+            await MainActor.run {
+                self.useBackend = available
+                if available {
+                    self.showingLogin = true
+                }
+            }
+        }
+    }
+
+    // MARK: Auth
+
+    func didLogin(user: APIUser) {
+        currentUser = user
+        isLoggedIn = true
+        showingLogin = false
+        // Sync preferences from backend
+        userPreferences.dietaryRestrictions = user.dietary_restrictions
+        userPreferences.cookingAbility = user.cooking_ability
+        userPreferences.budgetPreference = user.budget_preference
+        userPreferences.timeAvailable = user.time_available
+        userPreferences.fitnessGoal = user.fitness_goal
+        // Load data from backend
+        syncFromBackend()
+    }
+
+    func skipLogin() {
+        showingLogin = false
+        useBackend = false
+    }
+
+    /// The signed-in account's first name (or username), or the sample profile's when offline.
+    var displayFirstName: String {
+        guard let user = currentUser else { return MockData.profile.firstName }
+        let first = user.first_name.trimmingCharacters(in: .whitespaces)
+        return first.isEmpty ? user.username : first
+    }
+
+    /// Full name for the Profile card: the account's name when signed in.
+    var displayFullName: String {
+        currentUser == nil ? MockData.profile.fullName : displayFirstName
+    }
+
+    var displayInitials: String {
+        currentUser == nil ? MockData.profile.initials : String(displayFirstName.prefix(1)).uppercased()
+    }
+
+    /// Why "Sign in" could not open the login screen (the server could not be reached), for the Profile screen.
+    @Published var signInMessage: String?
+
+    /// From the Profile screen after "Continue without an account" or signing out: checks the server again (it
+    /// may have been started, or its address saved, since launch) and opens the login screen if it answers.
+    func showSignIn() {
+        signInMessage = nil
+        Task {
+            let available = await APIService.shared.checkAvailability()
+            await MainActor.run {
+                self.useBackend = available
+                if available {
+                    self.showingLogin = true
+                } else {
+                    self.signInMessage = "Couldn't reach the Remmi server. Start it on your Mac (python -m api --host 0.0.0.0) and check the address saved on the scan screen."
+                }
+            }
+        }
+    }
+
+    /// Signs out: forgets the login token and the account's data on this device, and shows the login screen.
+    /// Everything saved to the account stays on the server.
+    func logout() {
+        Task { await APIService.shared.logout() }
+        currentUser = nil
+        isLoggedIn = false
+        currentRating = 0
+        signInMessage = nil
+        showingLogin = true
+        items = MockData.starterItems
+        backendRecipes = []
+        groceryItems = []
+    }
+
+    /// Sync inventory, recipes, and grocery list from the backend.
+    func syncFromBackend() {
+        guard useBackend, isLoggedIn else { return }
+
+        Task {
+            // Load items
+            if let apiItems = try? await APIService.shared.getItems() {
+                await MainActor.run {
+                    self.items = apiItems.map { $0.toKitchenItem() }
+                    self.updateRecommendations()
+                }
+            }
+
+            // Load grocery list
+            if let apiGrocery = try? await APIService.shared.getGroceryList() {
+                await MainActor.run {
+                    self.groceryItems = apiGrocery.map {
+                        GroceryItem(id: $0.id, name: $0.name, source: $0.source, checked: $0.checked)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Rating
+
+    func rateCurrentRecipe(score: Double) {
+        guard let recipe = selectedRecipe, useBackend, isLoggedIn else { return }
+        currentRating = score
+
+        // Find backend recipe ID (by name match)
+        Task {
+            if let recipes = try? await APIService.shared.getRecipes(query: recipe.name),
+               let match = recipes.first(where: { $0.name == recipe.name }) {
+                _ = try? await APIService.shared.rateRecipe(recipeId: match.id, score: score, cooked: false)
+            }
+        }
     }
 
     // MARK: Derived data

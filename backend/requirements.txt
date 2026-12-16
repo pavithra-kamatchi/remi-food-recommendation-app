@@ -1,0 +1,32 @@
+# Backend API
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+python-multipart>=0.0.12,<1
+
+# Database
+sqlalchemy>=2.0,<3
+
+# Auth
+python-jose[cryptography]>=3.3,<4
+passlib[bcrypt]>=1.7,<2
+
+# ML / AI
+scikit-learn>=1.5,<2
+numpy>=2.0,<3
+pillow>=10,<14
+
+# YOLO for grocery detection
+ultralytics>=8.3,<9
+
+# OCR dependencies (also needed by backend/ocr/)
+torch>=2.1,<3
+torchvision>=0.16,<1
+easyocr==1.7.2
+opencv-python-headless>=4.8,<6
+
+# Dataset handling
+pyarrow>=14,<27
+
+# Testing
+pytest>=8,<10
+httpx>=0.27,<1

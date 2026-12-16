@@ -1,0 +1,4 @@
+# Install with --no-deps (see api/requirements.in): pip install --no-deps -r api/requirements-yolo.txt
+ultralytics==8.4.240
+ultralytics-thop==2.2.5
+ultralytics-platform==0.2.9

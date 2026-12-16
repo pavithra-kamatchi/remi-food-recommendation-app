@@ -1,8 +1,8 @@
 # Remmi backend
 
-Python backend for Remmi. It currently contains the **OCR component's
-development environment, dataset preparation and baseline EasyOCR engine**.
-No API or other backend code exists yet.
+Python backend for Remmi: **FastAPI server** with SQLite database, JWT authentication,
+receipt OCR (EasyOCR), fridge photo detection (YOLOv11), hybrid recommendation engine
+(TF-IDF + collaborative filtering), community recipe sharing, and evaluation suite.
 
 ```
 backend/

@@ -252,6 +252,8 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Remmi uses the camera to scan grocery receipts and photograph your fridge for inventory tracking.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Remmi needs access to your photo library to select receipt or fridge photos for scanning.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -282,6 +284,8 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Remmi uses the camera to scan grocery receipts and photograph your fridge for inventory tracking.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Remmi needs access to your photo library to select receipt or fridge photos for scanning.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

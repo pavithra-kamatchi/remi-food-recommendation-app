@@ -1,0 +1,143 @@
+"""SQLAlchemy ORM models."""
+
+from __future__ import annotations
+
+import json
+from datetime import date, datetime
+
+from sqlalchemy import (
+    Boolean,
+    Column,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import relationship
+
+from database import Base
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    username = Column(String(100), unique=True, nullable=False)
+    hashed_password = Column(String(255), nullable=False)
+    first_name = Column(String(100), nullable=False, default="")
+    dietary_restrictions = Column(Text, default="[]")  # JSON array
+    cooking_ability = Column(String(20), default="Easy")
+    budget_preference = Column(String(20), default="Any")
+    time_available = Column(Integer, default=30)  # minutes
+    fitness_goal = Column(String(30), default="None")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    items = relationship("KitchenItem", back_populates="user", cascade="all, delete-orphan")
+    ratings = relationship("Rating", back_populates="user", cascade="all, delete-orphan")
+    grocery_items = relationship("GroceryItem", back_populates="user", cascade="all, delete-orphan")
+
+    @property
+    def dietary_list(self) -> list[str]:
+        return json.loads(self.dietary_restrictions or "[]")
+
+    @dietary_list.setter
+    def dietary_list(self, value: list[str]) -> None:
+        self.dietary_restrictions = json.dumps(value)
+
+
+class KitchenItem(Base):
+    __tablename__ = "kitchen_items"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    name = Column(String(200), nullable=False)
+    normalized_name = Column(String(200), default="")
+    quantity = Column(String(100), default="1 item")
+    location = Column(String(20), default="fridge")  # fridge, pantry, freezer
+    expiration_date = Column(Date, nullable=True)
+    added_date = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="items")
+
+    @property
+    def days_left(self) -> int:
+        if not self.expiration_date:
+            return 30
+        delta = self.expiration_date - date.today()
+        return max(0, delta.days)
+
+
+class Recipe(Base):
+    __tablename__ = "recipes"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(300), nullable=False)
+    cuisine = Column(String(100), default="")
+    minutes = Column(Integer, default=30)
+    ability = Column(String(20), default="Easy")  # Easy, Medium, Hard
+    budget = Column(String(20), default="Under $5")
+    dietary = Column(Text, default="[]")  # JSON array
+    ingredients = Column(Text, default="[]")  # JSON array of strings
+    instructions = Column(Text, default="[]")  # JSON array of strings
+    source = Column(String(20), default="dataset")  # dataset, community
+    author_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    author_name = Column(String(100), nullable=True)
+    author_year = Column(String(50), nullable=True)
+    quote = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    ratings = relationship("Rating", back_populates="recipe", cascade="all, delete-orphan")
+
+    @property
+    def dietary_list(self) -> list[str]:
+        return json.loads(self.dietary or "[]")
+
+    @property
+    def ingredient_list(self) -> list[str]:
+        return json.loads(self.ingredients or "[]")
+
+    @property
+    def instruction_list(self) -> list[str]:
+        return json.loads(self.instructions or "[]")
+
+    @property
+    def avg_rating(self) -> float | None:
+        if not self.ratings:
+            return None
+        return sum(r.score for r in self.ratings) / len(self.ratings)
+
+    @property
+    def times_cooked(self) -> int:
+        return sum(1 for r in self.ratings if r.cooked)
+
+
+class Rating(Base):
+    __tablename__ = "ratings"
+    __table_args__ = (UniqueConstraint("user_id", "recipe_id", name="uq_user_recipe"),)
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=False, index=True)
+    score = Column(Float, nullable=False)  # 1.0 - 5.0
+    cooked = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="ratings")
+    recipe = relationship("Recipe", back_populates="ratings")
+
+
+class GroceryItem(Base):
+    __tablename__ = "grocery_items"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    name = Column(String(200), nullable=False)
+    source = Column(String(200), default="Added manually")
+    checked = Column(Boolean, default=False)
+
+    user = relationship("User", back_populates="grocery_items")

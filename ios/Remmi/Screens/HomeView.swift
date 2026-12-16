@@ -2,7 +2,6 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var state: AppState
-    private let profile = MockData.profile
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -23,7 +22,7 @@ struct HomeView: View {
         HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 SectionLabel("REMMI")
-                Text("Good morning, \(profile.firstName)").heading(30, lineHeight: 1.14)
+                Text("Good morning, \(state.displayFirstName)").heading(30, lineHeight: 1.14)
                 Text("Make something good from what you already have.")
                     .dmSans(12, color: Palette.subtitle)
                     .padding(.top, 7)
@@ -33,7 +32,7 @@ struct HomeView: View {
             Button {
                 state.select(.profile)
             } label: {
-                Text(profile.initials)
+                Text(state.displayInitials)
                     .dmSans(11, weight: 700, color: Color(hex: 0xF8F5EF))
                     .frame(width: 42, height: 42)
                     .background(Circle().fill(Color(hex: 0x36533F)))
