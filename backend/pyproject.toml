@@ -4,7 +4,7 @@
 [tool.pytest.ini_options]
 # Run from backend/: makes `import ocr` work without installing a package.
 pythonpath = ["."]
-testpaths = ["ocr/tests"]
+testpaths = ["ocr/tests", "api/tests"]
 addopts = "-ra"
 markers = [
     "models: needs EasyOCR model weights already downloaded to ~/.EasyOCR (skipped otherwise)",
