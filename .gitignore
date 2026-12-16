@@ -118,3 +118,8 @@ backend/ocr/annotations/**
 *.ckpt
 *.onnx
 *.safetensors
+
+# ---------------------------------------------------------------------------
+# Fridge detector weights (downloaded by Ultralytics on first fridge scan)
+# ---------------------------------------------------------------------------
+backend/api/models/

@@ -1,0 +1,22 @@
+{
+  "schema": "remmi-scan-api/1",
+  "fridge": {
+    "items": [
+      {"name": "Banana", "quantity": "3 items", "location": "pantry", "days_left": 10, "confidence": 0.912, "food_class": "food"},
+      {"name": "Carrot", "quantity": "1 item", "location": "fridge", "days_left": 14, "confidence": 0.418, "food_class": "food"},
+      {"name": "Pizza", "quantity": "1 item", "location": "freezer", "days_left": 10, "confidence": 0.633, "food_class": "food"}
+    ],
+    "detections": [
+      {"class_id": 46, "class_name": "banana", "confidence": 0.912, "bbox": [12.5, 40.0, 180.25, 120.0], "is_food": true},
+      {"class_id": 46, "class_name": "banana", "confidence": 0.871, "bbox": [190.0, 42.0, 330.0, 118.5], "is_food": true},
+      {"class_id": 46, "class_name": "banana", "confidence": 0.402, "bbox": [340.0, 44.0, 470.0, 121.0], "is_food": true},
+      {"class_id": 51, "class_name": "carrot", "confidence": 0.418, "bbox": [60.0, 300.0, 210.0, 360.0], "is_food": true},
+      {"class_id": 53, "class_name": "pizza", "confidence": 0.633, "bbox": [250.0, 280.0, 600.0, 520.0], "is_food": true},
+      {"class_id": 39, "class_name": "bottle", "confidence": 0.77, "bbox": [500.0, 20.0, 560.0, 240.0], "is_food": false}
+    ],
+    "known_foods": ["banana", "apple", "sandwich", "orange", "broccoli", "carrot", "hot dog", "pizza", "donut", "cake"]
+  },
+  "image": {"format": "jpeg", "bytes": 1234, "width": 640, "height": 480},
+  "detector": {"algorithm": "yolo_service (Neha's baseline)", "model": "yolo11n.pt", "classes": "COCO", "confidence_threshold": 0.25},
+  "seconds": {"detect": 0.084, "load": 1.2}
+}

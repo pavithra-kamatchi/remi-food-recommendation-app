@@ -1,7 +1,15 @@
-"""HTTP API for the Remmi app: a receipt photo in, the OCR pipeline's structured result out.
+"""HTTP API for the Remmi app: a receipt photo in, the OCR pipeline's structured result out; a fridge photo in,
+the detected foods out.
 
     POST /v1/receipts/scan   multipart field `image` (JPEG or PNG)  ->  {"schema": "remmi-scan-api/1", "receipt": <receipt-items/1>, ...}
-    GET  /health             is the server up, and are the OCR models loaded?
+    POST /v1/fridge/scan     multipart field `image` (JPEG or PNG)  ->  {"schema": "remmi-scan-api/1", "fridge": {"items": [...], "detections": [...]}, ...}
+    GET  /health             is the server up, and are the OCR models (and the fridge detector, once used) loaded?
+
+The fridge endpoint runs Neha's YOLO detector (`services/yolo_service.py`, unchanged: the pretrained COCO YOLO11n
+model, its 10 food classes, confidence 0.25, one item per class with the detection count as quantity). Its model is
+loaded on the first fridge scan, not at start-up, so receipt scanning is never slowed down by it. The weights file
+is `REMMI_YOLO_WEIGHTS`, by default `backend/api/models/yolo11n.pt` (downloaded there by Ultralytics on first use;
+not in git).
 
 The endpoint runs `ocr.pipeline.run` unchanged: same EasyOCR settings, second pass, row reconstruction and
 contextual parser as `python -m ocr.scan`. The `receipt` field is the parser's `receipt-items/1` result as is
@@ -31,6 +39,7 @@ from fastapi.responses import JSONResponse
 API_SCHEMA = "remmi-scan-api/1"
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 DEVICE = os.environ.get("REMMI_OCR_DEVICE", "cpu")
+YOLO_WEIGHTS = Path(os.environ.get("REMMI_YOLO_WEIGHTS", Path(__file__).resolve().parent / "models" / "yolo11n.pt"))
 
 log = logging.getLogger("remmi.api")
 
@@ -98,6 +107,44 @@ class EngineHolder:
             return self._engine
 
 
+def read_image_upload(image: UploadFile) -> tuple[bytes, str]:
+    """The uploaded photo's bytes and format, or the APIError the client should see."""
+    data = image.file.read(MAX_UPLOAD_BYTES + 1)
+    if not data:
+        raise APIError(400, "empty_upload", "The uploaded file is empty.")
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise APIError(413, "image_too_large",
+                       f"The photo is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB. Upload a smaller JPEG.")
+    fmt = sniff_format(data[:16])
+    if fmt is None:
+        raise APIError(415, "unsupported_image",
+                       "Only JPEG and PNG photos are accepted (HEIC is not supported: convert to JPEG first).")
+    return data, fmt
+
+
+def _default_detector_factory():
+    from services.yolo_service import YOLOService
+    YOLO_WEIGHTS.parent.mkdir(parents=True, exist_ok=True)
+    service = YOLOService(str(YOLO_WEIGHTS))
+    service.model  # load now (downloads the weights on first use), so a failure is reported as unavailable
+    return service
+
+
+def _default_detector_runner(path: str, service) -> dict:
+    return service.detect_with_labels(path)
+
+
+def _known_foods() -> list[str]:
+    from services.yolo_service import FOOD_ONLY_CLASSES
+    return [FOOD_ONLY_CLASSES[k] for k in sorted(FOOD_ONLY_CLASSES)]
+
+
+def _image_size(path: str) -> dict:
+    from PIL import Image
+    with Image.open(path) as im:
+        return {"width": im.width, "height": im.height}
+
+
 def _default_engine_factory():
     from ocr.ocr_engine import OCREngine
     return OCREngine(DEVICE)
@@ -129,9 +176,14 @@ def _pipeline_settings(run: dict) -> dict:
 
 
 def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
-               runner: Callable[[str, Any], dict] = _default_runner, preload: bool = True) -> FastAPI:
-    """`engine_factory` and `runner` are replaceable so the HTTP layer can be tested without the models."""
+               runner: Callable[[str, Any], dict] = _default_runner, preload: bool = True,
+               detector_factory: Callable[[], Any] = _default_detector_factory,
+               detector_runner: Callable[[str, Any], dict] = _default_detector_runner,
+               known_foods: Callable[[], list[str]] = _known_foods) -> FastAPI:
+    """`engine_factory`, `runner`, `detector_factory` and `detector_runner` are replaceable so the HTTP layer can be
+    tested without the models."""
     holder = EngineHolder(engine_factory)
+    detector = EngineHolder(detector_factory)  # loaded lazily, on the first fridge scan
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -145,6 +197,7 @@ def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
 
     app = FastAPI(title="Remmi API", version="1", lifespan=lifespan)
     app.state.engine = holder
+    app.state.detector = detector
 
     @app.exception_handler(APIError)
     async def api_error(_: Request, exc: APIError):
@@ -153,20 +206,12 @@ def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
     @app.get("/health")
     def health():
         return {"status": "ok", "schema": API_SCHEMA, "ocr_device": DEVICE, "models_loaded": holder.loaded,
-                "model_load_error": holder.load_error}
+                "model_load_error": holder.load_error, "fridge_detector_loaded": detector.loaded,
+                "fridge_detector_error": detector.load_error}
 
     @app.post("/v1/receipts/scan")
     def scan_receipt(image: UploadFile = File(..., description="Receipt photo, JPEG or PNG")):
-        data = image.file.read(MAX_UPLOAD_BYTES + 1)
-        if not data:
-            raise APIError(400, "empty_upload", "The uploaded file is empty.")
-        if len(data) > MAX_UPLOAD_BYTES:
-            raise APIError(413, "image_too_large",
-                           f"The photo is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB. Upload a smaller JPEG.")
-        fmt = sniff_format(data[:16])
-        if fmt is None:
-            raise APIError(415, "unsupported_image",
-                           "Only JPEG and PNG photos are accepted (HEIC is not supported: convert to JPEG first).")
+        data, fmt = read_image_upload(image)
 
         try:
             engine = holder.get()
@@ -201,6 +246,45 @@ def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
                       **{k: info.get(k) for k in ("width", "height", "exif_orientation") if k in info}},
             "pipeline": _pipeline_settings(run),
             "seconds": {**run.get("seconds", {}), "request": wall},
+        })
+
+    @app.post("/v1/fridge/scan")
+    def scan_fridge(image: UploadFile = File(..., description="Fridge, shelf or counter photo, JPEG or PNG")):
+        data, fmt = read_image_upload(image)
+        try:
+            service = detector.get()
+        except Exception as e:
+            raise APIError(503, "detector_unavailable", f"The food detector could not be loaded: {e}") from e
+
+        fd, tmp = tempfile.mkstemp(prefix="remmi-fridge-", suffix=".jpg" if fmt == "jpeg" else ".png")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(data)
+            try:
+                size = _image_size(tmp)
+            except Exception as e:
+                raise APIError(422, "invalid_image", f"The photo could not be read: {e}") from e
+            t0 = time.perf_counter()
+            with detector.run_lock:
+                try:
+                    found = detector_runner(tmp, service)
+                except APIError:
+                    raise
+                except Exception as e:
+                    log.exception("fridge detection failed")
+                    raise APIError(500, "detection_failed", f"The photo could not be processed: {e}") from e
+            secs = time.perf_counter() - t0
+        finally:
+            Path(tmp).unlink(missing_ok=True)
+
+        return _json_safe({
+            "schema": API_SCHEMA,
+            "fridge": {"items": found.get("items", []), "detections": found.get("detections", []),
+                       "known_foods": known_foods()},
+            "image": {"format": fmt, "bytes": len(data), **size},
+            "detector": {"algorithm": "yolo_service (Neha's baseline)", "model": Path(str(YOLO_WEIGHTS)).name,
+                         "classes": "COCO", "confidence_threshold": 0.25},
+            "seconds": {"detect": secs, "load": detector.load_seconds},
         })
 
     return app
