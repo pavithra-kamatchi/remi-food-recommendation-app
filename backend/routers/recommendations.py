@@ -36,6 +36,9 @@ def _recipe_response(recipe) -> RecipeResponse:
         quote=recipe.quote,
         avg_rating=recipe.avg_rating,
         times_cooked=recipe.times_cooked,
+        upvotes=recipe.upvote_count,
+        downvotes=recipe.downvote_count,
+        net_votes=recipe.vote_total,
         created_at=recipe.created_at,
     )
 
@@ -54,6 +57,7 @@ def get_recommendations(
     - Combined with Linear Combination Scoring model
     """
     scored = recommendation_service.recommend(db, user, limit)
+    inv_ts = user.inventory_updated_at
     return [
         RecommendationResponse(
             recipe=_recipe_response(s.recipe),
@@ -63,6 +67,8 @@ def get_recommendations(
             expiration_score=round(s.expiration_score, 4),
             matched_ingredients=s.matched_ingredients,
             missing_ingredients=s.missing_ingredients,
+            insufficient_ingredients=s.insufficient_ingredients,
+            inventory_updated_at=inv_ts,
         )
         for s in scored
     ]

@@ -123,6 +123,9 @@ class RecipeResponse(BaseModel):
     quote: str | None
     avg_rating: float | None
     times_cooked: int
+    upvotes: int = 0
+    downvotes: int = 0
+    net_votes: int = 0
     created_at: datetime
 
     class Config:
@@ -153,6 +156,8 @@ class RecommendationResponse(BaseModel):
     expiration_score: float
     matched_ingredients: list[str]
     missing_ingredients: list[str]
+    insufficient_ingredients: list[str] = []
+    inventory_updated_at: datetime | None = None
 
 
 # ---------- Ratings ----------
@@ -193,6 +198,33 @@ class GroceryResponse(BaseModel):
 
 class GroceryFromRecipe(BaseModel):
     recipe_id: int
+
+
+# ---------- Scan ----------
+
+# ---------- Votes ----------
+
+class VoteCreate(BaseModel):
+    recipe_id: int
+    value: int = Field(ge=-1, le=1)  # +1 upvote, -1 downvote, 0 to remove
+
+
+class VoteResponse(BaseModel):
+    id: int
+    recipe_id: int
+    value: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class RecipeVoteSummary(BaseModel):
+    recipe_id: int
+    upvotes: int
+    downvotes: int
+    net_votes: int
+    user_vote: int | None = None  # current user's vote, if any
 
 
 # ---------- Scan ----------

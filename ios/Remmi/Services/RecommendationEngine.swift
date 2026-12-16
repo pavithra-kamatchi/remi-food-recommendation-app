@@ -15,11 +15,12 @@ enum RecommendationEngine {
     // MARK: - Scoring Weights
 
     struct Weights {
-        var ingredientMatch: Double = 0.35
+        var ingredientMatch: Double = 0.30
         var expirationUrgency: Double = 0.25
         var preferencesFit: Double = 0.20
-        var timeFit: Double = 0.10
-        var difficultyFit: Double = 0.10
+        var timeFit: Double = 0.08
+        var difficultyFit: Double = 0.08
+        var popularity: Double = 0.09
 
         static let `default` = Weights()
     }
@@ -106,10 +107,13 @@ enum RecommendationEngine {
 
     // MARK: - Scoring Components
 
-    /// Ingredient match score using TF-IDF cosine similarity.
+    /// Ingredient match score using TF-IDF cosine similarity, blended with quantity-aware overlap.
     ///
     /// A kitchen item used by a recipe line counts as that line's term (so "Basmati rice" counts as the
     /// recipe's "rice"); any other item counts as its own term. Implicit ingredients (water) count as present.
+    ///
+    /// Quantity awareness: lines with status `.notEnough` get partial credit (0.5) instead of full credit,
+    /// and the final score blends TF-IDF similarity (60%) with quantity-aware overlap (40%).
     private static func ingredientMatchScore(
         inventory: [KitchenItem],
         match: RecipeMatch,
@@ -126,8 +130,27 @@ enum RecommendationEngine {
         let inventoryVector = tfidfVector(terms: inventoryTerms, idf: idf)
         let recipeVector = tfidfVector(terms: recipeTerms, idf: idf)
 
-        let similarity = cosineSimilarity(inventoryVector, recipeVector)
-        return (similarity, match.matchedCount)
+        let tfidfSimilarity = cosineSimilarity(inventoryVector, recipeVector)
+
+        // Quantity-aware overlap: full credit for have/implicit/uncertain, partial for notEnough
+        let total = Double(match.lines.count)
+        guard total > 0 else { return (tfidfSimilarity, match.matchedCount) }
+        var qtyScore = 0.0
+        for line in match.lines {
+            switch line.status {
+            case .have, .implicit, .uncertain:
+                qtyScore += 1.0
+            case .notEnough:
+                qtyScore += 0.5
+            case .missing:
+                break
+            }
+        }
+        let qtyOverlap = qtyScore / total
+
+        // Blend TF-IDF with quantity-aware overlap
+        let blended = 0.6 * tfidfSimilarity + 0.4 * qtyOverlap
+        return (blended, match.matchedCount)
     }
 
     /// Expiration urgency score: higher when recipe uses ingredients that expire soon.
@@ -238,6 +261,18 @@ enum RecommendationEngine {
         return score / Double(factors)
     }
 
+    // MARK: - Community Popularity
+
+    /// Score based on community votes. Log-scaled net votes to 0-1 range.
+    /// A recipe with 0 net votes scores 0.5; positive votes push towards 1.0.
+    private static func popularityScore(recipe: Recipe) -> Double {
+        let net = recipe.netVotes
+        guard net != 0 else { return 0.5 }
+        let magnitude = log(1.0 + Double(abs(net))) / log(1.0 + 50.0)
+        let capped = min(1.0, magnitude)
+        return net > 0 ? 0.5 + 0.5 * capped : 0.5 - 0.5 * capped
+    }
+
     // MARK: - Hard Constraints (Dietary Filtering)
 
     /// Returns true if the recipe satisfies all dietary hard constraints.
@@ -280,6 +315,9 @@ enum RecommendationEngine {
             let expirationScore = expirationUrgencyScore(inventory: inventory, match: match)
             let preferenceScore = preferenceFitScore(recipe: recipe, preferences: preferences)
 
+            // Community popularity score (log-scaled net votes)
+            let popularityScore = Self.popularityScore(recipe: recipe)
+
             // Linear combination scoring
             let totalScore =
                 weights.ingredientMatch * ingredientScore
@@ -287,6 +325,7 @@ enum RecommendationEngine {
                 + weights.preferencesFit * preferenceScore
                 + weights.timeFit * timeFit(recipe.minutes, available: preferences.timeAvailable)
                 + weights.difficultyFit * difficultyFit(recipe.ability, preferred: preferences.cookingAbility)
+                + weights.popularity * popularityScore
 
             return ScoredRecipe(
                 recipe: recipe,

@@ -121,13 +121,25 @@ struct LargeRecipeRow: View {
                         .dmSans(8, color: Color(hex: 0x899089))
                         .lineLimit(1)
                         .padding(.top, 4)
-                    let match = state.recipeMatch(for: recipe)
-                    (Text("\(match.matchedCount) of \(match.totalCount)")
-                        .font(RemmiFonts.font(.dmSans, size: 8, weight: 700))
-                        .foregroundStyle(Color(hex: 0x3F6248))
-                        + Text(" ingredients ready"))
-                        .dmSans(8, color: Color(hex: 0x758177))
-                        .padding(.top, 8)
+                    HStack(spacing: 6) {
+                        let match = state.recipeMatch(for: recipe)
+                        (Text("\(match.matchedCount) of \(match.totalCount)")
+                            .font(RemmiFonts.font(.dmSans, size: 8, weight: 700))
+                            .foregroundStyle(Color(hex: 0x3F6248))
+                            + Text(" ingredients ready"))
+                            .dmSans(8, color: Color(hex: 0x758177))
+                        if recipe.netVotes > 0 {
+                            Text("\u{00B7}").dmSans(8, color: Color(hex: 0xC5C5C0))
+                            HStack(spacing: 2) {
+                                Image(systemName: "hand.thumbsup.fill")
+                                    .font(.system(size: 7))
+                                Text("\(recipe.netVotes)")
+                                    .dmSans(8, weight: 600)
+                            }
+                            .foregroundStyle(Color(hex: 0x41664A))
+                        }
+                    }
+                    .padding(.top, 8)
                 }
                 .padding(.leading, 13)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -36,6 +36,7 @@ class User(Base):
     time_available = Column(Integer, default=30)  # minutes
     fitness_goal = Column(String(30), default="None")
     created_at = Column(DateTime, default=datetime.utcnow)
+    inventory_updated_at = Column(DateTime, default=datetime.utcnow)  # tracks last inventory change
 
     items = relationship("KitchenItem", back_populates="user", cascade="all, delete-orphan")
     ratings = relationship("Rating", back_populates="user", cascade="all, delete-orphan")
@@ -148,3 +149,49 @@ class GroceryItem(Base):
     checked = Column(Boolean, default=False)
 
     user = relationship("User", back_populates="grocery_items")
+
+
+class RecipeVote(Base):
+    """Upvote (+1) or downvote (-1) on a recipe by a user."""
+    __tablename__ = "recipe_votes"
+    __table_args__ = (UniqueConstraint("user_id", "recipe_id", name="uq_user_recipe_vote"),)
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=False, index=True)
+    value = Column(Integer, nullable=False)  # +1 or -1
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User")
+    recipe = relationship("Recipe", back_populates="votes")
+
+
+# Add votes relationship to Recipe
+Recipe.votes = relationship("RecipeVote", back_populates="recipe", cascade="all, delete-orphan")
+
+
+@property
+def _recipe_vote_total(self) -> int:
+    """Net votes (upvotes minus downvotes)."""
+    if not self.votes:
+        return 0
+    return sum(v.value for v in self.votes)
+
+
+@property
+def _recipe_upvote_count(self) -> int:
+    if not self.votes:
+        return 0
+    return sum(1 for v in self.votes if v.value > 0)
+
+
+@property
+def _recipe_downvote_count(self) -> int:
+    if not self.votes:
+        return 0
+    return sum(1 for v in self.votes if v.value < 0)
+
+
+Recipe.vote_total = _recipe_vote_total
+Recipe.upvote_count = _recipe_upvote_count
+Recipe.downvote_count = _recipe_downvote_count

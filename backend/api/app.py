@@ -5,11 +5,11 @@ the detected foods out.
     POST /v1/fridge/scan     multipart field `image` (JPEG or PNG)  ->  {"schema": "remmi-scan-api/1", "fridge": {"items": [...], "detections": [...]}, ...}
     GET  /health             is the server up, and are the OCR models (and the fridge detector, once used) loaded?
 
-The same server also serves the accounts backend (Neha's routers, unchanged, mounted when `accounts=True`, as the
+The same server also serves the accounts backend (the accounts routers, mounted when `accounts=True`, as the
 `app` below does): /auth, /users, /items, /recipes, /recommendations, /ratings, /grocery and /scan, backed by the
 SQLite database `backend/remmi.db` (created and seeded with the default recipes at start-up; not in git).
 
-The fridge endpoint runs Neha's YOLO detector (`services/yolo_service.py`, unchanged: the pretrained COCO YOLO11n
+The fridge endpoint runs the YOLO detector (`services/yolo_service.py`: the pretrained COCO YOLO11n
 model, its 10 food classes, confidence 0.25, one item per class with the detection count as quantity). Its model is
 loaded on the first fridge scan, not at start-up, so receipt scanning is never slowed down by it. The weights file
 is `REMMI_YOLO_WEIGHTS`, by default `backend/api/models/yolo11n.pt` (downloaded there by Ultralytics on first use;
@@ -139,8 +139,8 @@ def _default_detector_runner(path: str, service) -> dict:
 
 
 def _known_foods() -> list[str]:
-    from services.yolo_service import FOOD_ONLY_CLASSES
-    return [FOOD_ONLY_CLASSES[k] for k in sorted(FOOD_ONLY_CLASSES)]
+    from services.yolo_service import yolo_service
+    return yolo_service.known_foods
 
 
 def _image_size(path: str) -> dict:
@@ -211,8 +211,8 @@ def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
     app.state.detector = detector
 
     if accounts:
-        from routers import auth, grocery, items, ratings, recipes, recommendations, scan, users
-        for module in (auth, users, items, recipes, recommendations, ratings, grocery, scan):
+        from routers import auth, grocery, items, ratings, recipes, recommendations, scan, users, votes
+        for module in (auth, users, items, recipes, recommendations, ratings, grocery, scan, votes):
             app.include_router(module.router)
 
     @app.exception_handler(APIError)
@@ -298,8 +298,10 @@ def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
             "fridge": {"items": found.get("items", []), "detections": found.get("detections", []),
                        "known_foods": known_foods()},
             "image": {"format": fmt, "bytes": len(data), **size},
-            "detector": {"algorithm": "yolo_service (Neha's baseline)", "model": Path(str(YOLO_WEIGHTS)).name,
-                         "classes": "COCO", "confidence_threshold": 0.25},
+            "detector": {"algorithm": "yolo_service", "model": Path(str(YOLO_WEIGHTS)).name,
+                         "classes": "grocery-81" if getattr(service, "_grocery_mode", False) else "COCO-10",
+                         "num_food_classes": len(getattr(service, "food_classes", None) or ()),
+                         "confidence_threshold": 0.25},
             "seconds": {"detect": secs, "load": detector.load_seconds},
         })
 

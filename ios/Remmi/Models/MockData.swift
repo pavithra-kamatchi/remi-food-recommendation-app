@@ -80,7 +80,8 @@ enum MockData {
                 "Wilt the spinach in a nonstick pan over medium heat for 2\u{2013}3 minutes.",
                 "Season the yogurt, then spread it generously over each toast.",
                 "Top with spinach and a soft egg. Finish with chilli flakes.",
-            ]
+            ],
+            upvotes: 24, downvotes: 2, netVotes: 22
         ),
         Recipe(
             name: "Avocado breakfast bowl", meta: "10 min \u{00B7} Easy", cuisine: "Fresh", minutes: 10, ability: "Easy",
@@ -101,7 +102,8 @@ enum MockData {
                 "Slice the avocado and cherry tomatoes.",
                 "Spoon the yogurt into a bowl and add the spinach.",
                 "Arrange everything on top and finish with lime, salt and pepper.",
-            ]
+            ],
+            upvotes: 18, downvotes: 1, netVotes: 17
         ),
         Recipe(
             name: "Tomato & egg skillet", meta: "18 min \u{00B7} Easy", cuisine: "One pan", minutes: 18, ability: "Easy",
@@ -120,7 +122,8 @@ enum MockData {
                 "Stir in the spinach and season well.",
                 "Make four wells and crack in the eggs.",
                 "Cover and cook for 5\u{2013}7 minutes. Serve with toasted sourdough.",
-            ]
+            ],
+            upvotes: 31, downvotes: 3, netVotes: 28
         ),
 
         // New diverse recipes
@@ -143,7 +146,8 @@ enum MockData {
                 "Slice the chicken into thin strips and mince the garlic.",
                 "Heat oil in a wok or large pan over high heat. Sear the chicken for 4\u{2013}5 minutes.",
                 "Add garlic and soy sauce, toss for 1 minute. Serve over rice.",
-            ]
+            ],
+            upvotes: 15, downvotes: 4, netVotes: 11
         ),
         Recipe(
             name: "Black bean tacos", meta: "15 min \u{00B7} Easy", cuisine: "Mexican", minutes: 15, ability: "Easy",
@@ -164,7 +168,8 @@ enum MockData {
                 "Dice the onion and avocado. Squeeze lime over the avocado.",
                 "Warm the tortillas in a dry pan for 30 seconds each side.",
                 "Assemble: beans, avocado, onion, cilantro. Squeeze more lime on top.",
-            ]
+            ],
+            upvotes: 42, downvotes: 1, netVotes: 41
         ),
         Recipe(
             name: "One-pan fried rice", meta: "15 min \u{00B7} Easy", cuisine: "Asian", minutes: 15, ability: "Easy",
@@ -186,7 +191,8 @@ enum MockData {
                 "Scramble the eggs and set aside. Saut\u{00E9} the diced onion for 2 minutes.",
                 "Add the rice and soy sauce, stir-fry for 3\u{2013}4 minutes until slightly crispy.",
                 "Mix in the peas and eggs. Top with sliced green onions.",
-            ]
+            ],
+            upvotes: 28, downvotes: 2, netVotes: 26
         ),
         Recipe(
             name: "Chicken & rice bowl", meta: "25 min \u{00B7} Medium", cuisine: "Mediterranean", minutes: 25, ability: "Medium",
@@ -209,7 +215,8 @@ enum MockData {
                 "Make the sauce: mix yogurt with minced garlic, salt, and lemon.",
                 "Dice the tomatoes and cucumber. Let the chicken rest, then slice.",
                 "Bowl it up: rice, chicken, veggies, spinach, drizzle with yogurt sauce.",
-            ]
+            ],
+            upvotes: 12, downvotes: 3, netVotes: 9
         ),
         Recipe(
             name: "Spinach & garlic pasta", meta: "20 min \u{00B7} Easy", cuisine: "Italian", minutes: 20, ability: "Easy",
@@ -230,7 +237,8 @@ enum MockData {
                 "Slice garlic thinly and saut\u{00E9} in olive oil over low heat until golden.",
                 "Add spinach and toss until wilted. Season with chilli flakes.",
                 "Toss with pasta and a splash of pasta water. Finish with lemon juice.",
-            ]
+            ],
+            upvotes: 20, downvotes: 1, netVotes: 19
         ),
         Recipe(
             name: "Egg fried rice with lime", meta: "12 min \u{00B7} Easy", cuisine: "Asian fusion", minutes: 12, ability: "Easy",
@@ -251,7 +259,8 @@ enum MockData {
                 "Scramble eggs, then push to one side. Add rice and soy sauce.",
                 "Stir-fry together for 3 minutes until rice is hot and slightly crispy.",
                 "Squeeze lime over the top and garnish with sliced green onions.",
-            ]
+            ],
+            upvotes: 9, downvotes: 2, netVotes: 7
         ),
         Recipe(
             name: "Greek yogurt chicken marinade", meta: "30 min \u{00B7} Medium", cuisine: "Mediterranean", minutes: 30, ability: "Medium",
@@ -273,7 +282,8 @@ enum MockData {
                 "Coat the chicken in the marinade. Let sit for at least 15 minutes.",
                 "Grill or pan-sear the chicken for 6\u{2013}7 minutes per side.",
                 "Let rest 5 minutes, slice and serve with fresh parsley.",
-            ]
+            ],
+            upvotes: 16, downvotes: 0, netVotes: 16
         ),
         Recipe(
             name: "Avocado lime rice bowl", meta: "15 min \u{00B7} Easy", cuisine: "Fresh", minutes: 15, ability: "Easy",
@@ -294,7 +304,8 @@ enum MockData {
                 "Slice the avocado and halve the cherry tomatoes.",
                 "Build the bowl: rice, beans, avocado, tomatoes.",
                 "Squeeze lime generously over everything. Add cilantro and salt.",
-            ]
+            ],
+            upvotes: 35, downvotes: 2, netVotes: 33
         ),
         Recipe(
             name: "Garlic butter mushroom toast", meta: "10 min \u{00B7} Easy", cuisine: "Everyday", minutes: 10, ability: "Easy",
@@ -314,7 +325,8 @@ enum MockData {
                 "Melt butter with olive oil, saut\u{00E9} mushrooms until golden (5 min).",
                 "Add garlic and cook 1 more minute. Season with salt and pepper.",
                 "Pile onto toasted sourdough. Finish with fresh thyme if you have it.",
-            ]
+            ],
+            upvotes: 14, downvotes: 3, netVotes: 11
         ),
         Recipe(
             name: "Spicy black bean soup", meta: "25 min \u{00B7} Medium", cuisine: "Latin American", minutes: 25, ability: "Medium",
@@ -336,7 +348,8 @@ enum MockData {
                 "Saut\u{00E9} onion in olive oil for 3 minutes. Add garlic, jalape\u{00F1}o, and cumin.",
                 "Add beans (with liquid) and 1 cup water. Simmer 15 minutes.",
                 "Blend half the soup for creaminess. Squeeze in lime juice. Serve hot.",
-            ]
+            ],
+            upvotes: 22, downvotes: 5, netVotes: 17
         ),
     ]
 

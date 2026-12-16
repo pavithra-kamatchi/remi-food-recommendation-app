@@ -154,12 +154,78 @@ struct RecipeDetailContent: View {
                     .dmSans(10, lineHeight: 1.45, color: Color(hex: 0x465148))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 6)
-                Text("\(recipe.cooked) students cooked this").strutLine(8, color: Color(hex: 0x8A928B))
+                HStack(spacing: 12) {
+                    Text("\(recipe.cooked) students cooked this").strutLine(8, color: Color(hex: 0x8A928B))
+                    if recipe.netVotes != 0 || recipe.upvotes != 0 {
+                        Text("\(recipe.upvotes) upvotes").strutLine(8, color: Color(hex: 0x8A928B))
+                    }
+                }
             }
+
+            // Vote buttons
+            recipeVoteButtons
         }
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
         .card(radius: 16, fill: Color.white.opacity(0.76), border: Color(hex: 0xE1DFD8))
+    }
+
+    private var recipeVoteButtons: some View {
+        HStack(spacing: 8) {
+            Button {
+                state.upvoteRecipe(recipe)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: state.currentUserVote == 1 ? "hand.thumbsup.fill" : "hand.thumbsup")
+                        .font(.system(size: 13))
+                    Text(recipe.upvotes > 0 ? "\(recipe.upvotes)" : "")
+                        .dmSans(9, weight: 600)
+                }
+                .foregroundStyle(state.currentUserVote == 1 ? Color(hex: 0x41664A) : Color(hex: 0x8A928B))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(state.currentUserVote == 1 ? Color(hex: 0xE3EFE0) : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(state.currentUserVote == 1 ? Color(hex: 0xC5DBBD) : Color(hex: 0xDDD9D2), lineWidth: 1)
+                )
+            }
+            .buttonStyle(.flat)
+
+            Button {
+                state.downvoteRecipe(recipe)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: state.currentUserVote == -1 ? "hand.thumbsdown.fill" : "hand.thumbsdown")
+                        .font(.system(size: 13))
+                    Text(recipe.downvotes > 0 ? "\(recipe.downvotes)" : "")
+                        .dmSans(9, weight: 600)
+                }
+                .foregroundStyle(state.currentUserVote == -1 ? Color(hex: 0x9A594B) : Color(hex: 0x8A928B))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(state.currentUserVote == -1 ? Color(hex: 0xFBEFEA) : Color.clear)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(state.currentUserVote == -1 ? Color(hex: 0xEBCFC5) : Color(hex: 0xDDD9D2), lineWidth: 1)
+                )
+            }
+            .buttonStyle(.flat)
+
+            Spacer()
+
+            if recipe.netVotes != 0 {
+                Text("\(recipe.netVotes > 0 ? "+" : "")\(recipe.netVotes) net")
+                    .dmSans(9, weight: 600, color: recipe.netVotes > 0 ? Color(hex: 0x41664A) : Color(hex: 0x9A594B))
+            }
+        }
+        .padding(.top, 10)
     }
 
     private var ingredients: some View {

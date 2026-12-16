@@ -164,6 +164,17 @@ actor APIService {
         try await request("GET", "/ratings/me")
     }
 
+    // MARK: - Votes
+
+    func castVote(recipeId: Int, value: Int) async throws -> APIVote {
+        let body = VoteRequest(recipe_id: recipeId, value: value)
+        return try await request("POST", "/votes", body: body)
+    }
+
+    func getRecipeVotes(recipeId: Int) async throws -> APIVoteSummary {
+        try await request("GET", "/votes/recipe/\(recipeId)")
+    }
+
     // MARK: - Grocery
 
     func getGroceryList() async throws -> [APIGroceryItem] {

@@ -4,7 +4,7 @@ import Foundation
 /// the review screen's `ScanResult`. Foundation only, so the logic tests decode the same contract fixture as the
 /// server's tests (backend/api/tests/fixtures/fridge_scan_response.json).
 ///
-/// The server runs Neha's YOLO detector unchanged: the pretrained COCO model, 10 food classes, one item per class
+/// The server runs the YOLO food detector (by default the pretrained COCO model, 10 food classes), one item per class
 /// with the number of detections as its quantity and the best detection's confidence.
 struct FridgeScanResponse: Decodable {
     let schema: String

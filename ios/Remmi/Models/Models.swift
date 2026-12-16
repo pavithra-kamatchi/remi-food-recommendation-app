@@ -138,6 +138,10 @@ struct Recipe: Identifiable, Equatable {
     var attribution: RecipeAttribution? = nil
     /// The recipe's photograph, when the source has one.
     var imageURL: URL? = nil
+    /// Community vote counts.
+    var upvotes: Int = 0
+    var downvotes: Int = 0
+    var netVotes: Int = 0
 }
 
 /// Where a catalog recipe comes from, shown on the recipe and kept with it.

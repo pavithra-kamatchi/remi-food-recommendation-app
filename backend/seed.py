@@ -223,24 +223,6 @@ DEFAULT_RECIPES = [
         "quote": "My go-to girl dinner. Healthy, cheap, and actually delicious.",
     },
     {
-        "name": "Garlic butter mushroom toast",
-        "cuisine": "Everyday",
-        "minutes": 10,
-        "ability": "Easy",
-        "budget": "Under $5",
-        "dietary": ["Vegetarian"],
-        "ingredients": ["2 slices sourdough", "3 cloves garlic", "1 tbsp olive oil", "1 cup mushrooms", "1 tbsp butter"],
-        "instructions": [
-            "Slice mushrooms and mince garlic.",
-            "Melt butter with olive oil, saut\u00e9 mushrooms until golden (5 min).",
-            "Add garlic and cook 1 more minute. Season with salt and pepper.",
-            "Pile onto toasted sourdough. Finish with fresh thyme if you have it.",
-        ],
-        "author_name": "Will",
-        "author_year": "2nd year",
-        "quote": "When you want something fancy but only have 10 minutes.",
-    },
-    {
         "name": "Spicy black bean soup",
         "cuisine": "Latin American",
         "minutes": 25,
@@ -258,6 +240,24 @@ DEFAULT_RECIPES = [
         "author_year": "3rd year",
         "quote": "My abuela's recipe simplified for a dorm kitchen. Still hits.",
     },
+    {
+        "name": "Garlic butter mushroom toast",
+        "cuisine": "Everyday",
+        "minutes": 10,
+        "ability": "Easy",
+        "budget": "Under $5",
+        "dietary": ["Vegetarian"],
+        "ingredients": ["2 slices sourdough", "3 cloves garlic", "1 tbsp olive oil", "1 cup mushrooms", "1 tbsp butter"],
+        "instructions": [
+            "Slice mushrooms and mince garlic.",
+            "Melt butter with olive oil, saut\u00e9 mushrooms until golden (5 min).",
+            "Add garlic and cook 1 more minute. Season with salt and pepper.",
+            "Pile onto toasted sourdough. Finish with fresh thyme if you have it.",
+        ],
+        "author_name": "Will",
+        "author_year": "2nd year",
+        "quote": "When you want something fancy but only have 10 minutes.",
+    },
 ]
 
 
@@ -270,13 +270,17 @@ def sample_key(name: str) -> str:
 
 
 def seed_default_recipes() -> None:
-    """Add any of the 13 original recipes that are missing, and give older rows their shared key."""
+    """Add any of the 13 original recipes that are missing, give older rows their shared key, and
+    seed the demo votes."""
     db = SessionLocal()
     try:
         added = 0
+        recipes = []
         for data in DEFAULT_RECIPES:
             key = sample_key(data["name"])
-            if db.query(Recipe).filter(Recipe.key == key).first():
+            keyed = db.query(Recipe).filter(Recipe.key == key).first()
+            if keyed:
+                recipes.append(keyed)
                 continue
             # Databases seeded before keys existed: match the original row by name.
             existing = (
@@ -286,8 +290,9 @@ def seed_default_recipes() -> None:
             )
             if existing:
                 existing.key = key
+                recipes.append(existing)
                 continue
-            db.add(
+            recipe = (
                 Recipe(
                     key=key,
                     name=data["name"],
@@ -304,10 +309,15 @@ def seed_default_recipes() -> None:
                     quote=data.get("quote"),
                 )
             )
+            db.add(recipe)
+            recipes.append(recipe)
             added += 1
         db.commit()
         if added:
             logger.info(f"Seeded {added} default recipes.")
+
+        # Seed fake votes so the UI has data to show from day one (only if there are no votes yet)
+        _seed_fake_votes(db, recipes)
     finally:
         db.close()
 
@@ -353,6 +363,77 @@ def seed_catalog_recipes(path: Path = CATALOG_PATH) -> int:
         return added
     finally:
         db.close()
+
+
+def _seed_fake_votes(db, recipes: list) -> None:
+    """Create fake vote counts for the seeded recipes.
+
+    Uses deterministic per-recipe counts so every fresh database looks the same.
+    Creates lightweight "ghost" user accounts (not real login accounts) to hold
+    the votes.
+    """
+    from models import RecipeVote, User
+    from auth import hash_password
+
+    # Predetermined vote distributions: (upvotes, downvotes) per recipe index
+    VOTE_DISTRIBUTIONS = [
+        (24, 2),   # Creamy spinach toast – popular
+        (18, 1),   # Avocado breakfast bowl
+        (31, 3),   # Tomato & egg skillet – most popular
+        (15, 4),   # Garlic chicken stir-fry
+        (42, 1),   # Black bean tacos – top rated
+        (28, 2),   # One-pan fried rice
+        (12, 3),   # Chicken & rice bowl
+        (20, 1),   # Spinach & garlic pasta
+        (9, 2),    # Egg fried rice with lime
+        (16, 0),   # Greek yogurt chicken marinade
+        (35, 2),   # Avocado lime rice bowl – very popular
+        (22, 5),   # Spicy black bean soup
+    ]
+
+    existing_votes = db.query(RecipeVote).count()
+    if existing_votes > 0:
+        return
+
+    logger.info("Seeding fake vote data...")
+    # Create ghost voters
+    ghost_users = []
+    for i in range(50):
+        user = User(
+            email=f"voter{i}@remmi.internal",
+            username=f"voter{i}",
+            hashed_password=hash_password(f"ghost{i}"),
+            first_name=f"Voter {i}",
+        )
+        db.add(user)
+        ghost_users.append(user)
+    db.flush()
+
+    total_votes = 0
+    for idx, recipe in enumerate(recipes):
+        if idx >= len(VOTE_DISTRIBUTIONS):
+            break
+        up, down = VOTE_DISTRIBUTIONS[idx]
+        db.refresh(recipe)
+
+        # Assign upvotes from the first `up` ghost users
+        for i in range(min(up, len(ghost_users))):
+            vote = RecipeVote(user_id=ghost_users[i].id, recipe_id=recipe.id, value=1)
+            db.add(vote)
+            total_votes += 1
+
+        # Assign downvotes from the end of the ghost user list
+        for i in range(min(down, len(ghost_users))):
+            voter_idx = len(ghost_users) - 1 - i
+            # Skip if this user already voted on this recipe
+            if voter_idx < up:
+                continue
+            vote = RecipeVote(user_id=ghost_users[voter_idx].id, recipe_id=recipe.id, value=-1)
+            db.add(vote)
+            total_votes += 1
+
+    db.commit()
+    logger.info(f"Seeded {total_votes} fake votes across {len(recipes)} recipes.")
 
 
 def seed_from_recipenlg(csv_path: str, limit: int = 10000) -> None:

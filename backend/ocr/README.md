@@ -1,6 +1,6 @@
 # OCR component
 
-> **Taking over the NLP side? Start with [`HANDOFF_FOR_NEHA.md`](HANDOFF_FOR_NEHA.md).**
+> **Taking over the NLP side? Start with [`HANDOFF.md`](HANDOFF.md).**
 
 Extracts structured information from photos:
 

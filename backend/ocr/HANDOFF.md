@@ -1,4 +1,4 @@
-# Start here, Neha: OCR handoff
+# Start here: OCR handoff
 
 This page gets you from a fresh clone to scanning a receipt. It also tells you what the OCR pipeline gives you,
 and what is left for the NLP side.

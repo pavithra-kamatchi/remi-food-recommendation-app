@@ -17,6 +17,6 @@
     "known_foods": ["banana", "apple", "sandwich", "orange", "broccoli", "carrot", "hot dog", "pizza", "donut", "cake"]
   },
   "image": {"format": "jpeg", "bytes": 1234, "width": 640, "height": 480},
-  "detector": {"algorithm": "yolo_service (Neha's baseline)", "model": "yolo11n.pt", "classes": "COCO", "confidence_threshold": 0.25},
+  "detector": {"algorithm": "yolo_service", "model": "yolo11n.pt", "classes": "COCO-10", "num_food_classes": 10, "confidence_threshold": 0.25},
   "seconds": {"detect": 0.084, "load": 1.2}
 }

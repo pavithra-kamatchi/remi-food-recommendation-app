@@ -1,4 +1,4 @@
-"""The fridge-scanning endpoint. Most tests replace Neha's YOLO detector with a fake, so they check the HTTP layer
+"""The fridge-scanning endpoint. Most tests replace the YOLO detector with a fake, so they check the HTTP layer
 alone; one `models` test runs the real detector (skipped until the YOLO weights are downloaded).
 
 `fixtures/fridge_scan_response.json` is the response contract: these tests check the server produces exactly that
@@ -79,7 +79,10 @@ def test_response_matches_the_contract_fixture():
     body = r.json()
     assert set(body) == set(FIXTURE)
     assert body["fridge"] == FIXTURE["fridge"]
-    assert body["detector"] == FIXTURE["detector"]
+    # The number of food classes depends on which model file is loaded (COCO: 10, grocery model: 81).
+    detector = {k: v for k, v in body["detector"].items() if k != "num_food_classes"}
+    assert detector == {k: v for k, v in FIXTURE["detector"].items() if k != "num_food_classes"}
+    assert isinstance(body["detector"]["num_food_classes"], int)
     assert body["image"] == {"format": "jpeg", "bytes": len(_jpeg()), "width": 640, "height": 480}
     assert set(body["seconds"]) == set(FIXTURE["seconds"])
 
@@ -160,7 +163,7 @@ def test_receipt_endpoint_is_unaffected_and_does_not_load_the_detector():
 
 @pytest.mark.models
 def test_real_detector_on_a_photo_without_food():
-    """Neha's unchanged detector, real weights: Ultralytics' bundled street photo has a bus and people, no food."""
+    """The real detector and weights: Ultralytics' bundled street photo has a bus and people, no food."""
     if not api_app.YOLO_WEIGHTS.exists():
         pytest.skip(f"YOLO weights not downloaded ({api_app.YOLO_WEIGHTS})")
     import ultralytics

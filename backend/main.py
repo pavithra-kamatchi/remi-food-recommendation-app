@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import HOST, PORT
 from database import create_tables
-from routers import auth, grocery, items, ratings, recipes, recommendations, scan, users
+from routers import auth, grocery, items, ratings, recipes, recommendations, scan, users, votes
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -40,6 +40,7 @@ app.include_router(recommendations.router)
 app.include_router(ratings.router)
 app.include_router(grocery.router)
 app.include_router(scan.router)
+app.include_router(votes.router)
 
 
 @app.on_event("startup")

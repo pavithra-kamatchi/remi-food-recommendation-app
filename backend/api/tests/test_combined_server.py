@@ -1,4 +1,4 @@
-"""One server for everything: the accounts backend (Neha's routers, unchanged) mounted next to receipt and fridge
+"""One server for everything: the accounts backend mounted next to receipt and fridge
 scanning. Runs against a throwaway SQLite database, never backend/remmi.db, with fake OCR and detector models.
 """
 

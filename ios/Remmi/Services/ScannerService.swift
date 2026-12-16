@@ -14,7 +14,7 @@ final class ScannerService: NSObject, ObservableObject {
     enum Engine: Equatable {
         /// The Remmi OCR server (EasyOCR + row reconstruction + contextual parser).
         case remmiServer
-        /// The Remmi server's food detector (Neha's YOLO baseline), for fridge photos.
+        /// The Remmi server's food detector (YOLO), for fridge photos.
         case remmiDetector
         /// On-device Apple Vision with simple line rules: the experimental baseline.
         case appleVision

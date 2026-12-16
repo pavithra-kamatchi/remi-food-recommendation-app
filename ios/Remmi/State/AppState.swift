@@ -68,6 +68,9 @@ final class AppState: ObservableObject {
     /// Rating state for the currently selected recipe.
     @Published var currentRating: Double = 0
 
+    /// Vote state for the currently selected recipe (from backend).
+    @Published var currentUserVote: Int = 0  // +1 upvote, -1 downvote, 0 none
+
     /// The last item removed from the kitchen, kept briefly so it can be undone.
     struct RemovedItem {
         let item: KitchenItem
@@ -202,15 +205,29 @@ final class AppState: ObservableObject {
         // The app and the backend share recipe ids, so ratings and community rankings refer to the
         // same recipe even when two recipes have the same name.
         Task {
-            let backendID: Int?
-            if recipe.id.hasPrefix("backend:") {
-                backendID = Int(recipe.id.dropFirst("backend:".count))
-            } else {
-                backendID = try? await APIService.shared.getRecipe(key: recipe.id).id
-            }
-            if let backendID {
+            if let backendID = await Self.backendRecipeID(for: recipe) {
                 _ = try? await APIService.shared.rateRecipe(recipeId: backendID, score: score, cooked: false)
             }
+        }
+    }
+
+    /// The backend's id for `recipe`, found by the id the app and the backend share (never by name).
+    private static func backendRecipeID(for recipe: Recipe) async -> Int? {
+        if recipe.id.hasPrefix("backend:") {
+            return Int(recipe.id.dropFirst("backend:".count))
+        }
+        return try? await APIService.shared.getRecipe(key: recipe.id).id
+    }
+
+    // MARK: Backend Inventory Sync
+
+    /// Notify the backend that the inventory changed, so recommendations re-rank server-side.
+    /// Called after any add/remove/scan that changes `items`.
+    private func notifyInventoryChanged() {
+        guard useBackend, isLoggedIn else { return }
+        Task {
+            // Sync items to backend for server-side re-ranking
+            syncFromBackend()
         }
     }
 
@@ -348,6 +365,7 @@ final class AppState: ObservableObject {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         items.remove(at: index)
         recentlyRemoved = RemovedItem(item: item, index: index)
+        notifyInventoryChanged()
 
         undoTimer?.cancel()
         let timer = DispatchWorkItem { [weak self] in self?.recentlyRemoved = nil }
@@ -378,6 +396,7 @@ final class AppState: ObservableObject {
         form = ItemForm()
         sheet = nil
         tab = .kitchen
+        notifyInventoryChanged()
     }
 
     func importScan() {
@@ -400,6 +419,7 @@ final class AppState: ObservableObject {
         scanType = nil
         sheet = nil
         tab = .kitchen
+        notifyInventoryChanged()
     }
 
     // MARK: Recipes
@@ -408,6 +428,7 @@ final class AppState: ObservableObject {
         selectedRecipe = recipe
         recipeStep = .detail
         groceryAdded = false
+        currentUserVote = 0
     }
 
     func closeRecipe() {
@@ -448,6 +469,7 @@ final class AppState: ObservableObject {
         markCooked(recipe)
         apply(plan, removeUnsure: removeUnsure)
         selectedRecipe = nil
+        notifyInventoryChanged()
     }
 
     /// Applies a cooking plan in one change to `items`, so the recommendations update once.
@@ -562,6 +584,29 @@ final class AppState: ObservableObject {
         } else {
             userPreferences.dietaryRestrictions.append(restriction)
         }
+    }
+
+    // MARK: Voting
+
+    func voteOnRecipe(_ recipe: Recipe, value: Int) {
+        // Toggle: if already voted the same way, remove it
+        let newValue = currentUserVote == value ? 0 : value
+        currentUserVote = newValue
+
+        guard useBackend, isLoggedIn else { return }
+        Task {
+            if let backendID = await Self.backendRecipeID(for: recipe) {
+                _ = try? await APIService.shared.castVote(recipeId: backendID, value: newValue)
+            }
+        }
+    }
+
+    func upvoteRecipe(_ recipe: Recipe) {
+        voteOnRecipe(recipe, value: 1)
+    }
+
+    func downvoteRecipe(_ recipe: Recipe) {
+        voteOnRecipe(recipe, value: -1)
     }
 
     // MARK: Community Recipes
