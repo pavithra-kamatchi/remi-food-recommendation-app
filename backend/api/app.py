@@ -1,0 +1,209 @@
+"""HTTP API for the Remmi app: a receipt photo in, the OCR pipeline's structured result out.
+
+    POST /v1/receipts/scan   multipart field `image` (JPEG or PNG)  ->  {"schema": "remmi-scan-api/1", "receipt": <receipt-items/1>, ...}
+    GET  /health             is the server up, and are the OCR models loaded?
+
+The endpoint runs `ocr.pipeline.run` unchanged: same EasyOCR settings, second pass, row reconstruction and
+contextual parser as `python -m ocr.scan`. The `receipt` field is the parser's `receipt-items/1` result as is
+(descriptions, quantities, weights, package sizes, corrections, review flags; see ocr/docs/handoff.md). Only the
+raw OCR detections and the image arrays are left out, to keep the response small.
+
+The EasyOCR models are loaded once, when the server starts, and reused for every request. Requests are processed
+one at a time, because one EasyOCR reader is not safe to share between threads. Uploaded photos are written to a
+temporary file for the pipeline and deleted straight after; nothing is stored.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import tempfile
+import threading
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any, Callable
+
+from fastapi import FastAPI, File, Request, UploadFile
+from fastapi.responses import JSONResponse
+
+API_SCHEMA = "remmi-scan-api/1"
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+DEVICE = os.environ.get("REMMI_OCR_DEVICE", "cpu")
+
+log = logging.getLogger("remmi.api")
+
+
+class APIError(Exception):
+    """An error the client can act on; becomes `{"error": {"code", "message"}}` with `status`."""
+
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(message)
+        self.status, self.code, self.message = status, code, message
+
+
+def sniff_format(head: bytes) -> str | None:
+    """JPEG or PNG from the file's first bytes (the declared content type is not trusted)."""
+    if head.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    return None
+
+
+def _json_safe(value: Any) -> Any:
+    """The parse result contains sets and occasionally NumPy scalars; make it plain JSON."""
+    def default(o):
+        if isinstance(o, (set, frozenset)):
+            return sorted(o, key=str)
+        if hasattr(o, "item"):          # NumPy scalar
+            return o.item()
+        if isinstance(o, Path):
+            return str(o)
+        raise TypeError(f"not JSON serialisable: {type(o).__name__}")
+    return json.loads(json.dumps(value, default=default, ensure_ascii=False))
+
+
+class EngineHolder:
+    """One OCR engine, loaded once and used by one request at a time."""
+
+    def __init__(self, factory: Callable[[], Any]):
+        self._factory = factory
+        self._engine = None
+        self._load_error: str | None = None
+        self._load_lock = threading.Lock()
+        self.run_lock = threading.Lock()
+        self.load_seconds: float | None = None
+
+    @property
+    def loaded(self) -> bool:
+        return self._engine is not None
+
+    @property
+    def load_error(self) -> str | None:
+        return self._load_error
+
+    def get(self):
+        with self._load_lock:
+            if self._engine is None:
+                t0 = time.perf_counter()
+                try:
+                    self._engine = self._factory()
+                except Exception as e:  # surfaced as 503 on every request until the server is fixed
+                    self._load_error = str(e)
+                    raise
+                self._load_error = None
+                self.load_seconds = time.perf_counter() - t0
+            return self._engine
+
+
+def _default_engine_factory():
+    from ocr.ocr_engine import OCREngine
+    return OCREngine(DEVICE)
+
+
+def _default_runner(path: str, engine) -> dict:
+    from ocr import pipeline
+    return pipeline.run(path, engine, device=DEVICE)
+
+
+def _map_ocr_error(e: Exception) -> APIError:
+    from ocr.ocr_engine import (DeviceUnavailableError, InferenceError, InvalidImageError, ModelUnavailableError,
+                                UnsupportedImageError)
+    if isinstance(e, UnsupportedImageError):
+        return APIError(415, "unsupported_image", str(e))
+    if isinstance(e, InvalidImageError):
+        return APIError(422, "invalid_image", str(e))
+    if isinstance(e, (ModelUnavailableError, DeviceUnavailableError)):
+        return APIError(503, "ocr_unavailable", str(e))
+    if isinstance(e, InferenceError):
+        return APIError(500, "ocr_failed", str(e))
+    return APIError(500, "ocr_failed", str(e))
+
+
+def _pipeline_settings(run: dict) -> dict:
+    from ocr import pipeline
+    return {"readtext": pipeline.SELECTED_READTEXT, "two_pass": list(pipeline.TWO_PASS["stages"]), "rows": "adaptive",
+            "parser": run["parse"].get("algorithm"), "device": DEVICE}
+
+
+def create_app(engine_factory: Callable[[], Any] = _default_engine_factory,
+               runner: Callable[[str, Any], dict] = _default_runner, preload: bool = True) -> FastAPI:
+    """`engine_factory` and `runner` are replaceable so the HTTP layer can be tested without the models."""
+    holder = EngineHolder(engine_factory)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if preload:
+            try:
+                holder.get()
+                log.info("OCR models loaded on %s in %.1f s", DEVICE, holder.load_seconds)
+            except Exception as e:  # keep serving /health so the app can show a clear message
+                log.error("could not load the OCR models: %s", e)
+        yield
+
+    app = FastAPI(title="Remmi API", version="1", lifespan=lifespan)
+    app.state.engine = holder
+
+    @app.exception_handler(APIError)
+    async def api_error(_: Request, exc: APIError):
+        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "schema": API_SCHEMA, "ocr_device": DEVICE, "models_loaded": holder.loaded,
+                "model_load_error": holder.load_error}
+
+    @app.post("/v1/receipts/scan")
+    def scan_receipt(image: UploadFile = File(..., description="Receipt photo, JPEG or PNG")):
+        data = image.file.read(MAX_UPLOAD_BYTES + 1)
+        if not data:
+            raise APIError(400, "empty_upload", "The uploaded file is empty.")
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise APIError(413, "image_too_large",
+                           f"The photo is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB. Upload a smaller JPEG.")
+        fmt = sniff_format(data[:16])
+        if fmt is None:
+            raise APIError(415, "unsupported_image",
+                           "Only JPEG and PNG photos are accepted (HEIC is not supported: convert to JPEG first).")
+
+        try:
+            engine = holder.get()
+        except Exception as e:
+            raise APIError(503, "ocr_unavailable", f"The OCR models could not be loaded: {e}") from e
+
+        fd, tmp = tempfile.mkstemp(prefix="remmi-receipt-", suffix=".jpg" if fmt == "jpeg" else ".png")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(data)
+            t0 = time.perf_counter()
+            with holder.run_lock:
+                try:
+                    run = runner(tmp, engine)
+                except APIError:
+                    raise
+                except Exception as e:
+                    from ocr.ocr_engine import OCRError
+                    if isinstance(e, OCRError):
+                        raise _map_ocr_error(e) from e
+                    log.exception("pipeline failed")
+                    raise APIError(500, "ocr_failed", f"The receipt could not be processed: {e}") from e
+            wall = time.perf_counter() - t0
+        finally:
+            Path(tmp).unlink(missing_ok=True)
+
+        info = run["prediction"].get("image", {}) if isinstance(run.get("prediction"), dict) else {}
+        return _json_safe({
+            "schema": API_SCHEMA,
+            "receipt": run["parse"],
+            "image": {"format": fmt, "bytes": len(data),
+                      **{k: info.get(k) for k in ("width", "height", "exif_orientation") if k in info}},
+            "pipeline": _pipeline_settings(run),
+            "seconds": {**run.get("seconds", {}), "request": wall},
+        })
+
+    return app
+
+
+app = create_app()

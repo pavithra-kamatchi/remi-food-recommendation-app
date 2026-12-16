@@ -3,8 +3,23 @@ import SwiftUI
 import Vision
 
 /// Handles camera capture and OCR text extraction for receipt and fridge scanning.
-/// Uses iOS Vision framework (VNRecognizeTextRequest) for text recognition.
+///
+/// Receipts go to the Remmi OCR server (`scanReceiptOnServer`, backend/api): the Python pipeline's
+/// structured result. Apple Vision (`processImage`, VNRecognizeTextRequest plus simple line rules) is kept as
+/// a separately identified experimental baseline, and is what the fridge scan uses.
 final class ScannerService: NSObject, ObservableObject {
+
+    /// Which reader produced `extractedItems`.
+    enum Engine: Equatable {
+        /// The Remmi OCR server (EasyOCR + row reconstruction + contextual parser).
+        case remmiServer
+        /// On-device Apple Vision with simple line rules: the experimental baseline.
+        case appleVision
+    }
+
+    @Published var engine: Engine = .remmiServer
+    /// The server's receipt-level result (review flags, store, total) for the last server scan.
+    @Published var receiptOutcome: ReceiptScanAPI.Outcome?
 
     @Published var capturedImage: UIImage?
     @Published var recognizedText: String = ""
@@ -14,13 +29,46 @@ final class ScannerService: NSObject, ObservableObject {
 
     // MARK: - OCR Processing
 
-    /// Performs OCR on the given image using VNRecognizeTextRequest.
+    // MARK: - Remmi OCR server (receipts)
+
+    /// Sends a receipt photo to the Remmi OCR server and maps its result for review. On failure the error
+    /// message is shown and nothing else is substituted: no demo data, no fallback to Apple Vision.
+    func scanReceiptOnServer(_ image: UIImage, serverURL: String) {
+        engine = .remmiServer
+        isProcessing = true
+        errorMessage = nil
+        receiptOutcome = nil
+        extractedItems = []
+        Task { @MainActor in
+            do {
+                let outcome = try await ReceiptScanAPI.scan(image, serverURL: serverURL)
+                self.receiptOutcome = outcome
+                self.isProcessing = false
+                if outcome.results.isEmpty {
+                    self.errorMessage = "The server found no purchased items on this receipt. Try a sharper photo, "
+                        + "taken flat and straight, with the whole receipt in view."
+                } else {
+                    self.extractedItems = outcome.results
+                }
+            } catch {
+                self.isProcessing = false
+                self.errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    // MARK: - Apple Vision (experimental baseline)
+
+    /// Performs OCR on the given image using VNRecognizeTextRequest. Experimental baseline: on-device text
+    /// recognition plus the simple line rules below, not the Remmi OCR pipeline.
     func processImage(_ image: UIImage) {
         guard let cgImage = image.cgImage else {
             errorMessage = "Could not process image"
             return
         }
 
+        engine = .appleVision
+        receiptOutcome = nil
         isProcessing = true
         errorMessage = nil
 
@@ -88,6 +136,9 @@ final class ScannerService: NSObject, ObservableObject {
             seen.insert(normalized)
             return true
         }
+        if extractedItems.isEmpty {
+            errorMessage = "Apple Vision found no grocery items in this photo."
+        }
     }
 
     /// Cleans up garbled or abbreviated OCR text.
@@ -150,10 +201,10 @@ final class ScannerService: NSObject, ObservableObject {
         }
 
         // Guess storage location based on item type
-        let location = guessLocation(for: name)
+        let location = Self.guessLocation(for: name)
 
         // Estimate days until expiration based on item type
-        let daysLeft = estimateExpiration(for: name)
+        let daysLeft = Self.estimateExpiration(for: name)
 
         return ScanResult(
             name: name.capitalized,
@@ -164,7 +215,7 @@ final class ScannerService: NSObject, ObservableObject {
     }
 
     /// Guesses the appropriate storage location for an item.
-    private func guessLocation(for name: String) -> StorageLocation {
+    static func guessLocation(for name: String) -> StorageLocation {
         let lowered = name.lowercased()
 
         let fridgeItems = [
@@ -183,7 +234,7 @@ final class ScannerService: NSObject, ObservableObject {
     }
 
     /// Estimates expiration days based on common food shelf life.
-    private func estimateExpiration(for name: String) -> Int {
+    static func estimateExpiration(for name: String) -> Int {
         let lowered = name.lowercased()
 
         // Highly perishable (1–5 days)
@@ -212,6 +263,7 @@ final class ScannerService: NSObject, ObservableObject {
         extractedItems = []
         isProcessing = false
         errorMessage = nil
+        receiptOutcome = nil
     }
 }
 
