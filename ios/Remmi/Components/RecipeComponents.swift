@@ -75,7 +75,9 @@ struct LargeRecipeRow: View {
                     Text(recipe.name)
                         .dmSans(13, weight: 700)
                         .padding(.top, 4)
-                    Text("Shared by \(recipe.sharedBy)")
+                    Text(recipe.attribution.map {
+                        "Public domain · \($0.author) (\($0.year))"
+                    } ?? "Shared by \(recipe.sharedBy)")
                         .dmSans(8, color: Color(hex: 0x899089))
                         .lineLimit(1)
                         .padding(.top, 4)

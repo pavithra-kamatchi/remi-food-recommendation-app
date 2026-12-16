@@ -53,7 +53,7 @@ enum IngredientMatcher {
     /// The canonical name of an ingredient: amount, unit and preparation words removed, last word made
     /// singular, then whole-name aliases applied ("sourdough" → "sourdough bread", "scallions" → "scallion").
     static func identity(of text: String) -> String {
-        canonicalName(parse(text).nameWords)
+        identityCache.value(for: text) { canonicalName(parse(text).nameWords) }
     }
 
     /// The generic ingredient a specific variant belongs to ("basmati rice" → "rice"), or the identity
@@ -113,7 +113,17 @@ enum IngredientMatcher {
 
     /// Reads "2 cups cooked basmati rice", "½ onion", "200g spaghetti", "Handful baby spinach",
     /// "6 eggs" or "0.778 kg" into an amount and the ingredient's name words.
+    ///
+    /// Results are remembered per text: every kitchen change re-ranks thousands of recipes, whose ingredient
+    /// lines never change. The result depends only on the text, so remembering it changes nothing else.
     static func parse(_ text: String) -> Parsed {
+        parseCache.value(for: text) { parseUncached(text) }
+    }
+
+    private static let parseCache = MemoCache<Parsed>()
+    private static let identityCache = MemoCache<String>()
+
+    private static func parseUncached(_ text: String) -> Parsed {
         var working = text.lowercased()
         for (glyph, value) in unicodeFractions {
             working = working.replacingOccurrences(of: glyph, with: " \(value) ")
@@ -376,4 +386,24 @@ enum IngredientMatcher {
         "lemon zest": ["lemon"],
         "lime zest": ["lime"],
     ]
+}
+
+/// A thread-safe memo of results by input text, for pure functions of that text.
+final class MemoCache<Value>: @unchecked Sendable {
+    private var values: [String: Value] = [:]
+    private let lock = NSLock()
+
+    func value(for key: String, compute: () -> Value) -> Value {
+        lock.lock()
+        if let cached = values[key] {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+        let computed = compute()
+        lock.lock()
+        values[key] = computed
+        lock.unlock()
+        return computed
+    }
 }
