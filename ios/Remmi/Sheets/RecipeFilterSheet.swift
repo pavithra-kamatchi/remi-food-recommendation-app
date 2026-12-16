@@ -7,7 +7,6 @@ struct RecipeFilterSheet: View {
     let kind: RecipeFilterKind
 
     var body: some View {
-        SectionLabel("RECIPE FILTER")
         Text(kind.title)
             .heading(24)
             .padding(.trailing, 42)
@@ -36,7 +35,7 @@ struct RecipeFilterSheet: View {
                     .padding(.horizontal, 15)
                     .frame(minHeight: 44)
                     .card(
-                        radius: 13,
+                        radius: 7,
                         fill: selected ? Palette.forest : Color.white.opacity(0.82),
                         border: selected ? Palette.forest : Palette.cardBorder
                     )
@@ -55,7 +54,7 @@ struct RecipeFilterSheet: View {
                     .dmSans(11, weight: 700, color: Color(hex: 0x3E6247))
                     .frame(maxWidth: .infinity)
                     .frame(height: 49)
-                    .card(radius: 15, fill: Color(hex: 0xEDF2EB), border: Color(hex: 0xDBE1DA))
+                    .card(radius: 8, fill: Color(hex: 0xEDF2EB), border: Color(hex: 0xDBE1DA))
             }
             .buttonStyle(.flat)
         }

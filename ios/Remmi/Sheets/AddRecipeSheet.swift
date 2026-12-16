@@ -13,7 +13,6 @@ struct AddRecipeSheet: View {
 
     var body: some View {
         SheetHeader(
-            label: "SHARE A RECIPE",
             title: "Submit your recipe",
             intro: "Share a meal with the Remmi community. Other students can discover and cook it."
         )
@@ -23,8 +22,7 @@ struct AddRecipeSheet: View {
                 StyledTextField(
                     placeholder: "e.g. Five-minute ramen upgrade",
                     text: $state.draftCommunityRecipe.name,
-                    style: .form,
-                    autoFocus: true
+                    style: .form
                 )
             }
 
@@ -131,7 +129,7 @@ struct AddRecipeSheet: View {
                     Icon(.plus, size: 16)
                         .foregroundStyle(.white)
                         .frame(width: 36, height: 36)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Palette.forest))
+                        .background(RoundedRectangle(cornerRadius: 5).fill(Palette.forest))
                 }
                 .buttonStyle(.flat)
                 .disabled(state.draftIngredientText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -172,7 +170,7 @@ struct AddRecipeSheet: View {
                     Icon(.plus, size: 16)
                         .foregroundStyle(.white)
                         .frame(width: 36, height: 36)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Palette.forest))
+                        .background(RoundedRectangle(cornerRadius: 5).fill(Palette.forest))
                 }
                 .buttonStyle(.flat)
                 .disabled(state.draftInstructionText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -204,7 +202,7 @@ struct AddRecipeSheet: View {
                             .padding(.horizontal, 10)
                             .frame(maxWidth: .infinity)
                             .card(
-                                radius: 10,
+                                radius: 5,
                                 fill: selected ? Palette.forest : Color.white.opacity(0.82),
                                 border: selected ? Palette.forest : Palette.cardBorder
                             )
@@ -217,7 +215,7 @@ struct AddRecipeSheet: View {
 
     private func formSelect<Value: Hashable>(options: [(value: Value, label: String)], selection: Binding<Value>) -> some View {
         SelectField(
-            options: options, selection: selection, height: 44, radius: 12, horizontalPadding: 11, fontSize: 11,
+            options: options, selection: selection, height: 44, radius: 6, horizontalPadding: 11, fontSize: 11,
             textColor: Color(hex: 0x2B352D), fill: .white, border: Palette.controlBorder
         )
     }

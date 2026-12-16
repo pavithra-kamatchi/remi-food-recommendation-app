@@ -3,19 +3,7 @@ import Foundation
 /// Mock content expanded with diverse cuisines, difficulty levels, and dietary options
 /// to exercise the recommendation engine. Replace with backend data later.
 enum MockData {
-    static let profile = UserProfile(
-        firstName: "Alex",
-        fullName: "Alex Morgan",
-        initials: "AM",
-        plan: "Student plan",
-        stats: [
-            ProfileStat(value: "8", label: "items saved"),
-            ProfileStat(value: "12", label: "meals made"),
-            ProfileStat(value: "$24", label: "saved"),
-        ],
-        preferences: ["Diet & allergies", "Expiry reminders", "Household settings"]
-    )
-
+    /// The sample kitchen a guest starts with (and the tests use).
     static let starterItems: [KitchenItem] = [
         KitchenItem(id: 1, name: "Baby spinach", quantity: "1 bag", location: .fridge, daysLeft: 1, added: "Today"),
         KitchenItem(id: 2, name: "Greek yogurt", quantity: "2 cups", location: .fridge, daysLeft: 2, added: "Nov 9"),

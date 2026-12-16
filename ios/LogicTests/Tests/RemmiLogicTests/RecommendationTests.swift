@@ -55,7 +55,7 @@ final class AppStateTests: XCTestCase {
     }
 
     func testRemovingAnItemUpdatesEveryRecipe() throws {
-        let state = AppState()
+        let state = sampleKitchenState()
         let stirFry = try recipe(state, "Garlic chicken stir-fry")
         let before = state.recipeMatch(for: stirFry)
         XCTAssertEqual(before.lines[0].status, .have)
@@ -71,7 +71,7 @@ final class AppStateTests: XCTestCase {
     }
 
     func testAddingAnItemCompletesARecipe() throws {
-        let state = AppState()
+        let state = sampleKitchenState()
         let stirFry = try recipe(state, "Garlic chicken stir-fry")
         XCTAssertEqual(state.recipeMatch(for: stirFry).linesToBuy.map(\.ingredient.name), ["1 bell pepper"])
         state.items.append(makeItem(500, "Bell pepper", "1 whole"))
@@ -79,7 +79,7 @@ final class AppStateTests: XCTestCase {
     }
 
     func testRecipesTabFollowsTheRankingAndKeepsSearchAndFilters() {
-        let state = AppState()
+        let state = sampleKitchenState()
         let ranked = state.recommendedRecipes.map(\.recipe.id)
         XCTAssertEqual(state.filteredRecipes.map(\.id), ranked)
 
@@ -95,7 +95,7 @@ final class AppStateTests: XCTestCase {
     }
 
     func testProfileRestrictionsPutExcludedRecipesLast() {
-        let state = AppState()
+        let state = sampleKitchenState()
         state.userPreferences.dietaryRestrictions = ["Vegan"]
         let shown = state.filteredRecipes
         XCTAssertEqual(shown.count, state.allRecipes.count, "the Recipes tab still lists every recipe")
@@ -104,7 +104,7 @@ final class AppStateTests: XCTestCase {
     }
 
     func testHomeShowsOnlyRecipesThatUseTheKitchen() {
-        let state = AppState()
+        let state = sampleKitchenState()
         state.items = []
         XCTAssertTrue(state.topRecommendations.isEmpty)
         state.items = [makeItem(1, "Black beans", "2 cans")]
@@ -115,7 +115,7 @@ final class AppStateTests: XCTestCase {
     }
 
     func testGroceryListGetsOnlyWhatIsMissing() throws {
-        let state = AppState()
+        let state = sampleKitchenState()
         state.openRecipe(try recipe(state, "Garlic chicken stir-fry"))
         state.addMissingToGroceryList()
         XCTAssertEqual(state.groceryItems.map(\.name), ["1 bell pepper"])
@@ -124,7 +124,7 @@ final class AppStateTests: XCTestCase {
     }
 
     func testCookingWithKnownAmountsNeedsNoConfirmation() {
-        let state = AppState()
+        let state = sampleKitchenState()
         let dish = makeRecipe("Scramble", ["2 eggs"])
         state.items = [makeItem(1, "Eggs", "6 eggs")]
         state.openRecipe(dish)
@@ -137,7 +137,7 @@ final class AppStateTests: XCTestCase {
 
     func testUncertainAmountsWaitForConfirmation() {
         for (answer, expected) in [(false, ["4 eggs", "1 bottle"]), (true, ["4 eggs"])] {
-            let state = AppState()
+            let state = sampleKitchenState()
             let dish = makeRecipe("Fried egg", ["2 eggs", "2 tbsp soy sauce"])
             state.items = [makeItem(1, "Eggs", "6 eggs"), makeItem(2, "Soy sauce", "1 bottle")]
             state.openRecipe(dish)
@@ -151,7 +151,7 @@ final class AppStateTests: XCTestCase {
     }
 
     func testCancellingCookingChangesNothing() {
-        let state = AppState()
+        let state = sampleKitchenState()
         let dish = makeRecipe("Fried egg", ["2 eggs", "2 tbsp soy sauce"])
         state.items = [makeItem(1, "Eggs", "6 eggs"), makeItem(2, "Soy sauce", "1 bottle")]
         state.openRecipe(dish)
@@ -161,4 +161,11 @@ final class AppStateTests: XCTestCase {
         XCTAssertFalse(state.isCooked(dish))
         XCTAssertNotNil(state.selectedRecipe, "the recipe stays open")
     }
+}
+
+/// An app state holding the sample kitchen, stated outright rather than relied on.
+private func sampleKitchenState() -> AppState {
+    let state = AppState()
+    state.items = MockData.starterItems
+    return state
 }

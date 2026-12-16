@@ -69,7 +69,7 @@ struct SwipeToDelete<Content: View>: View {
             // Fills the revealed area, with the label centred in it.
             .frame(width: max(0, -offset))
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: 6)
                     .fill(Color(hex: 0xC0533F))
             )
             .padding(.vertical, 7)
@@ -145,7 +145,7 @@ struct UndoBanner: View {
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 16)
-        .card(radius: 14, fill: Color(hex: 0xFFFEFB), border: Palette.cardBorder)
+        .card(radius: 7, fill: Color(hex: 0xFFFEFB), border: Palette.cardBorder)
         .boxShadow(Color.black.opacity(0.06), y: 4, blur: 14)
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Undo") { onUndo() }

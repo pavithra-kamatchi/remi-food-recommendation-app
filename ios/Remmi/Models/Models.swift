@@ -283,21 +283,6 @@ struct CommunityPost: Identifiable {
     let attribution: String
 }
 
-struct ProfileStat: Identifiable {
-    var id: String { label }
-    let value: String
-    let label: String
-}
-
-struct UserProfile {
-    let firstName: String
-    let fullName: String
-    let initials: String
-    let plan: String
-    var stats: [ProfileStat]
-    let preferences: [String]
-}
-
 /// User's food and cooking preferences, used by the recommendation engine.
 struct UserPreferencesData: Equatable {
     var dietaryRestrictions: [String] = []

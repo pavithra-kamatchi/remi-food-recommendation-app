@@ -86,7 +86,7 @@ struct LoginView: View {
                             .frame(width: 140, height: 50)
                     }
                 }
-                .background(RoundedRectangle(cornerRadius: 16).fill(Palette.forest))
+                .background(RoundedRectangle(cornerRadius: 8).fill(Palette.forest))
                 .buttonStyle(.flat)
                 .disabled(isLoading)
                 .padding(.top, 6)

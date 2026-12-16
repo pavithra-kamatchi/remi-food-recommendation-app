@@ -119,7 +119,7 @@ struct RecipeDetailContent: View {
                     .padding(.vertical, 11)
                     .padding(.horizontal, 13)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 13).fill(Color(hex: 0xE3EFE0)))
+                    .background(RoundedRectangle(cornerRadius: 7).fill(Color(hex: 0xE3EFE0)))
                     .padding(.top, 12)
                     .padding(.bottom, 16)
                 ingredients
@@ -167,7 +167,7 @@ struct RecipeDetailContent: View {
         }
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card(radius: 16, fill: Color.white.opacity(0.76), border: Color(hex: 0xE1DFD8))
+        .card(radius: 8, fill: Color.white.opacity(0.76), border: Color(hex: 0xE1DFD8))
     }
 
     private var recipeVoteButtons: some View {
@@ -177,7 +177,7 @@ struct RecipeDetailContent: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: state.currentUserVote == 1 ? "hand.thumbsup.fill" : "hand.thumbsup")
-                        .font(.system(size: 13))
+                        .font(.system(size: 17))
                     Text(recipe.upvotes > 0 ? "\(recipe.upvotes)" : "")
                         .dmSans(9, weight: 600)
                 }
@@ -185,11 +185,11 @@ struct RecipeDetailContent: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: 4)
                         .fill(state.currentUserVote == 1 ? Color(hex: 0xE3EFE0) : Color.clear)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: 4)
                         .strokeBorder(state.currentUserVote == 1 ? Color(hex: 0xC5DBBD) : Color(hex: 0xDDD9D2), lineWidth: 1)
                 )
             }
@@ -200,7 +200,7 @@ struct RecipeDetailContent: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: state.currentUserVote == -1 ? "hand.thumbsdown.fill" : "hand.thumbsdown")
-                        .font(.system(size: 13))
+                        .font(.system(size: 17))
                     Text(recipe.downvotes > 0 ? "\(recipe.downvotes)" : "")
                         .dmSans(9, weight: 600)
                 }
@@ -208,11 +208,11 @@ struct RecipeDetailContent: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: 4)
                         .fill(state.currentUserVote == -1 ? Color(hex: 0xFBEFEA) : Color.clear)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: 4)
                         .strokeBorder(state.currentUserVote == -1 ? Color(hex: 0xEBCFC5) : Color(hex: 0xDDD9D2), lineWidth: 1)
                 )
             }
@@ -319,8 +319,7 @@ struct RecipeInstructionsContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionLabel(recipe.name.uppercased())
-            Text("Let’s get cooking").heading(25)
+            Text(recipe.name).heading(25)
 
             VStack(alignment: .leading, spacing: 19) {
                 ForEach(Array(recipe.instructions.enumerated()), id: \.offset) { index, step in

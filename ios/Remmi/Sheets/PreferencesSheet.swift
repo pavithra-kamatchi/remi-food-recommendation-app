@@ -7,7 +7,6 @@ struct PreferencesSheet: View {
 
     var body: some View {
         SheetHeader(
-            label: "PREFERENCES",
             title: "Diet & allergies",
             intro: "Tell Remmi about your dietary needs and cooking preferences so we can personalise your recommendations."
         )
@@ -70,7 +69,7 @@ struct PreferencesSheet: View {
                             .padding(.horizontal, 10)
                             .frame(maxWidth: .infinity)
                             .card(
-                                radius: 10,
+                                radius: 5,
                                 fill: selected ? Palette.forest : Color.white.opacity(0.82),
                                 border: selected ? Palette.forest : Palette.cardBorder
                             )
@@ -89,7 +88,7 @@ struct PreferencesSheet: View {
 
     private func formSelect<Value: Hashable>(options: [(value: Value, label: String)], selection: Binding<Value>) -> some View {
         SelectField(
-            options: options, selection: selection, height: 44, radius: 12, horizontalPadding: 11, fontSize: 11,
+            options: options, selection: selection, height: 44, radius: 6, horizontalPadding: 11, fontSize: 11,
             textColor: Color(hex: 0x2B352D), fill: .white, border: Palette.controlBorder
         )
     }

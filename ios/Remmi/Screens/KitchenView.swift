@@ -17,7 +17,7 @@ struct KitchenView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SimpleHeader(label: "INVENTORY", title: "Kitchen", subtitle: "\(state.items.count) ingredients across your kitchen")
+            SimpleHeader(title: "Kitchen", subtitle: "\(state.items.count) ingredients")
                 .padding(.bottom, 23)
             primaryActions
             locationFilters
@@ -46,7 +46,7 @@ struct KitchenView: View {
                     }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .card(radius: 16, fill: Palette.forest, border: Palette.forest)
+                    .card(radius: 8, fill: Palette.forest, border: Palette.forest)
                     .boxShadow(Color(red: 52 / 255, green: 91 / 255, blue: 63 / 255, opacity: 0.13), y: 8, blur: 18)
                 }
                 .buttonStyle(.flat)
@@ -62,7 +62,7 @@ struct KitchenView: View {
                     }
                     .foregroundStyle(Color(hex: 0x273129))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .card(radius: 16, fill: Color.white.opacity(0.76), border: Palette.controlBorder)
+                    .card(radius: 8, fill: Color.white.opacity(0.76), border: Palette.controlBorder)
                 }
                 .buttonStyle(.flat)
             }
@@ -81,8 +81,8 @@ struct KitchenView: View {
                         .dmSans(10, weight: 600, color: active ? .white : Color(hex: 0x667168))
                         .padding(.vertical, 9)
                         .padding(.horizontal, 14)
-                        .background(Capsule().fill(active ? Palette.forest : Color.white.opacity(0.68)))
-                        .overlay(Capsule().strokeBorder(active ? Palette.forest : Color(hex: 0xE2E0D8), lineWidth: 1))
+                        .background(RoundedRectangle(cornerRadius: 6).fill(active ? Palette.forest : Color.white.opacity(0.68)))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(active ? Palette.forest : Color(hex: 0xE2E0D8), lineWidth: 1))
                 }
                 .buttonStyle(.flat)
                 .accessibilityAddTraits(active ? .isSelected : [])
@@ -99,7 +99,7 @@ struct KitchenView: View {
     private var useSoonSection: some View {
         let soon = state.filteredUseSoon
         return VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(label: "EXPIRING", title: "Use soon", count: "\(soon.count) items")
+            SectionTitle(title: "Use soon", count: "\(soon.count) items")
             InventoryCard(urgent: true) {
                 ForEach(soon) { item in
                     SwipeToDelete(id: item.id, openID: $openRowID, onDelete: { state.removeItem(item) }) {
@@ -119,7 +119,7 @@ struct KitchenView: View {
                 .foregroundStyle(Color(hex: 0x304B37))
                 .frame(maxWidth: .infinity)
                 .frame(height: 50)
-                .card(radius: 16, fill: Palette.cardFill, border: Palette.controlBorder)
+                .card(radius: 8, fill: Palette.cardFill, border: Palette.controlBorder)
             }
             .buttonStyle(.flat)
             .padding(.top, 10)
@@ -129,11 +129,13 @@ struct KitchenView: View {
     private var storedSection: some View {
         let stored = state.filteredStored
         return VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(
-                label: "STORED",
-                title: state.filter == .all ? "Everything else" : state.filter.rawValue,
-                count: "\(stored.count) items"
-            )
+            // An empty kitchen shows only the empty message, no heading over it.
+            if !state.items.isEmpty {
+                SectionTitle(
+                    title: state.filter == .all ? "Everything else" : state.filter.rawValue,
+                    count: "\(stored.count) items"
+                )
+            }
             InventoryCard {
                 ForEach(stored) { item in
                     SwipeToDelete(id: item.id, openID: $openRowID, onDelete: { state.removeItem(item) }) {
@@ -143,8 +145,10 @@ struct KitchenView: View {
                     }
                 }
                 if stored.isEmpty {
-                    Text("No items in this location yet.")
+                    Text(state.items.isEmpty ? "Your kitchen is empty. Scan or add groceries above." : "No items in this location yet.")
                         .dmSans(10, color: Color(hex: 0x8C938D))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 25)
                 }

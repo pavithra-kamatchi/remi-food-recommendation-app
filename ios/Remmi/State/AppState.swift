@@ -4,9 +4,11 @@ import Foundation
 /// Single source of UI state, mirroring the React state in the Figma Make prototype.
 /// Supports both offline mode (mock data) and online mode (backend API).
 final class AppState: ObservableObject {
-    @Published var tab: AppTab = .kitchen
+    @Published var tab: AppTab = .home
     @Published var filter: LocationFilter = .all
-    /// The kitchen. Every change re-runs the matching and the recommendations.
+    /// The kitchen. A guest starts with the sample kitchen (so a demo has something
+    /// to show); a signed-in account's items are loaded from the server. Every
+    /// change re-runs the matching and the recommendations.
     @Published var items: [KitchenItem] = MockData.starterItems {
         didSet { updateRecommendations() }
     }
@@ -23,7 +25,6 @@ final class AppState: ObservableObject {
     @Published var groceryItems: [GroceryItem] = []
     @Published var newGroceryItem = ""
     @Published var cookedRecipes: [String] = []
-    @Published var editingCheckIn = false
     @Published var checkIn = CheckIn()
     @Published var form = ItemForm()
 
@@ -122,20 +123,21 @@ final class AppState: ObservableObject {
         useBackend = false
     }
 
-    /// The signed-in account's first name (or username), or the sample profile's when offline.
-    var displayFirstName: String {
-        guard let user = currentUser else { return MockData.profile.firstName }
+    /// The signed-in account's first name (or username); nil for a guest.
+    var displayFirstName: String? {
+        guard let user = currentUser else { return nil }
         let first = user.first_name.trimmingCharacters(in: .whitespaces)
         return first.isEmpty ? user.username : first
     }
 
-    /// Full name for the Profile card: the account's name when signed in.
+    /// Name for the Profile card: the account's name, or "Guest".
     var displayFullName: String {
-        currentUser == nil ? MockData.profile.fullName : displayFirstName
+        displayFirstName ?? "Guest"
     }
 
-    var displayInitials: String {
-        currentUser == nil ? MockData.profile.initials : String(displayFirstName.prefix(1)).uppercased()
+    /// The account's initial for the avatar; nil for a guest, who gets a person icon.
+    var displayInitials: String? {
+        displayFirstName.map { String($0.prefix(1)).uppercased() }
     }
 
     /// Why "Sign in" could not open the login screen (the server could not be reached), for the Profile screen.

@@ -7,9 +7,8 @@ struct ItemDetailSheet: View {
 
     var body: some View {
         SheetHeader(
-            label: item.location.rawValue.uppercased(),
             title: item.name,
-            intro: "\(item.quantity) \u{00B7} Added \(item.added)"
+            intro: "\(item.quantity) \u{00B7} \(item.location.rawValue) \u{00B7} Added \(item.added)"
         )
 
         // Expiration info card
@@ -30,7 +29,7 @@ struct ItemDetailSheet: View {
         .foregroundStyle(Color(hex: 0x47624D))
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16).fill(freshnessBackground))
+        .background(RoundedRectangle(cornerRadius: 8).fill(freshnessBackground))
         .padding(.bottom, 10)
 
         // Expiration urgency indicator
@@ -43,7 +42,7 @@ struct ItemDetailSheet: View {
             .foregroundStyle(Color(hex: 0x8B6E2A))
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color(hex: 0xFFF8EC)))
+            .background(RoundedRectangle(cornerRadius: 6).fill(Color(hex: 0xFFF8EC)))
             .padding(.bottom, 10)
         }
 
@@ -100,7 +99,7 @@ struct ItemDetailSheet: View {
                 .foregroundStyle(Color(hex: 0x768279))
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .card(radius: 10, fill: Color.white.opacity(0.6), border: Palette.cardBorder)
+                .card(radius: 5, fill: Color.white.opacity(0.6), border: Palette.cardBorder)
             }
         }
     }

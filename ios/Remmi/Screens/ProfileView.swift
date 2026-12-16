@@ -2,12 +2,11 @@ import SwiftUI
 
 struct ProfileView: View {
     @EnvironmentObject private var state: AppState
-    private let profile = MockData.profile
     @State private var confirmingSignOut = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SimpleHeader(label: "ACCOUNT", title: "Profile")
+            SimpleHeader(title: "Profile")
             profileCard.padding(.top, 25)
             impactCard
                 .padding(.top, 13)
@@ -20,13 +19,19 @@ struct ProfileView: View {
 
     private var profileCard: some View {
         HStack(spacing: 0) {
-            Text(state.displayInitials)
-                .dmSans(12, weight: 700, color: .white)
-                .frame(width: 53, height: 53)
-                .background(Circle().fill(Color(hex: 0x36533F)))
+            Group {
+                if let initials = state.displayInitials {
+                    Text(initials).dmSans(12, weight: 700)
+                } else {
+                    Icon(.user, size: 24)
+                }
+            }
+            .foregroundStyle(.white)
+            .frame(width: 53, height: 53)
+            .background(Circle().fill(Palette.forest))
             VStack(alignment: .leading, spacing: 0) {
                 Text(state.displayFullName).dmSans(14, weight: 700)
-                Text(state.currentUser?.email ?? profile.plan)
+                Text(state.currentUser?.email ?? "Sign in to save your kitchen and share recipes")
                     .dmSans(10, color: Color(hex: 0x899089))
                     .padding(.top, 3)
             }
@@ -35,13 +40,13 @@ struct ProfileView: View {
             Icon(.chevron, size: 18).foregroundStyle(Color(hex: 0x9CA39D))
         }
         .padding(18)
-        .card(radius: 20, fill: Palette.cardFill, border: Palette.cardBorder)
+        .card(radius: 10, fill: Palette.cardFill, border: Palette.cardBorder)
     }
 
     private var impactCard: some View {
         HStack(spacing: 0) {
             VStack(spacing: 0) {
-                Text("\(state.items.count)").manrope(17, weight: 700, color: Color(hex: 0x36533F))
+                Text("\(state.items.count)").manrope(17, weight: 700, color: Palette.forest)
                 Text("items tracked")
                     .dmSans(8, color: Color(hex: 0x7C887E))
                     .padding(.top, 2)
@@ -52,7 +57,7 @@ struct ProfileView: View {
             }
 
             VStack(spacing: 0) {
-                Text("\(state.cookedRecipes.count)").manrope(17, weight: 700, color: Color(hex: 0x36533F))
+                Text("\(state.cookedRecipes.count)").manrope(17, weight: 700, color: Palette.forest)
                 Text("meals made")
                     .dmSans(8, color: Color(hex: 0x7C887E))
                     .padding(.top, 2)
@@ -63,7 +68,7 @@ struct ProfileView: View {
             }
 
             VStack(spacing: 0) {
-                Text("\(state.useSoon.count)").manrope(17, weight: 700, color: Color(hex: 0x36533F))
+                Text("\(state.useSoon.count)").manrope(17, weight: 700, color: Palette.forest)
                 Text("expiring soon")
                     .dmSans(8, color: Color(hex: 0x7C887E))
                     .padding(.top, 2)
@@ -72,12 +77,12 @@ struct ProfileView: View {
         }
         .padding(.vertical, 16)
         .padding(.horizontal, 5)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Palette.mintFill))
+        .background(RoundedRectangle(cornerRadius: 9).fill(Palette.mintFill))
     }
 
     private var settings: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionLabel("PREFERENCES", bottomSpacing: 9)
+            Text("Preferences").heading(17).padding(.bottom, 8)
 
             // Diet & allergies - opens the preferences editor
             preferenceRow("Diet & allergies", detail: preferenceSummary) {
@@ -126,7 +131,7 @@ struct ProfileView: View {
 
     private var communitySection: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionLabel("COMMUNITY", bottomSpacing: 9)
+            Text("Community").heading(17).padding(.bottom, 8)
 
             Button {
                 state.present(.addRecipe)
@@ -135,7 +140,7 @@ struct ProfileView: View {
                     Icon(.plus, size: 18)
                         .foregroundStyle(Color(hex: 0x48654F))
                         .frame(width: 38, height: 38)
-                        .background(RoundedRectangle(cornerRadius: 11).fill(Palette.mintFill))
+                        .background(RoundedRectangle(cornerRadius: 6).fill(Palette.mintFill))
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Share a recipe").dmSans(12, weight: 700)
                         Text("Help other students discover new meals")
@@ -145,7 +150,7 @@ struct ProfileView: View {
                     Icon(.chevron, size: 17).foregroundStyle(Color(hex: 0x9BA29C))
                 }
                 .padding(13)
-                .card(radius: 17, fill: Palette.cardFill, border: Palette.cardBorder)
+                .card(radius: 9, fill: Palette.cardFill, border: Palette.cardBorder)
             }
             .buttonStyle(.flat)
 
@@ -179,7 +184,7 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 8) {
                 accountRow(icon: "person.crop.circle.badge.checkmark", title: "Sign in",
                            subtitle: "Sync your kitchen and rate recipes",
-                           tint: Color(hex: 0x36533F), fill: Palette.mintFill) {
+                           tint: Palette.forest, fill: Palette.mintFill) {
                     state.showSignIn()
                 }
                 if let message = state.signInMessage {
@@ -198,7 +203,7 @@ struct ProfileView: View {
                 Image(systemName: icon)
                     .foregroundStyle(tint)
                     .frame(width: 38, height: 38)
-                    .background(RoundedRectangle(cornerRadius: 11).fill(fill))
+                    .background(RoundedRectangle(cornerRadius: 6).fill(fill))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).dmSans(12, weight: 700, color: tint)
                     Text(subtitle)
@@ -208,7 +213,7 @@ struct ProfileView: View {
                 Spacer(minLength: 0)
             }
             .padding(13)
-            .card(radius: 17, fill: Palette.cardFill, border: Palette.cardBorder)
+            .card(radius: 9, fill: Palette.cardFill, border: Palette.cardBorder)
         }
         .buttonStyle(.flat)
     }
