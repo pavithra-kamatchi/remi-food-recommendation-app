@@ -26,7 +26,11 @@ struct BottomSheet<Content: View>: View {
                 .onTapGesture(perform: onDismiss)
                 .fadeInAnimation()
 
-            panel.sheetUpAnimation()
+            panel
+                // Room left above the panel when it is as tall as it can get. Outside the panel, so the
+                // panel's own measurement never takes it off a second time.
+                .padding(.top, topGap)
+                .sheetUpAnimation()
         }
         // Always fill the screen with the panel on the bottom edge, whatever
         // size the parent offers.
@@ -76,7 +80,7 @@ struct BottomSheet<Content: View>: View {
     /// focus when the keyboard comes and goes.
     private var sizedContent: some View {
         let cap = (maxHeight ?? .infinity) - topPadding - bottomPadding
-        return MaxHeightLayout(maxHeight: cap, reserved: topGap) {
+        return MaxHeightLayout(maxHeight: cap) {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) { content }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -94,12 +98,9 @@ struct BottomSheet<Content: View>: View {
 /// (`.frame(maxHeight:)` would instead grow to the cap).
 private struct MaxHeightLayout: Layout {
     let maxHeight: CGFloat
-    /// Space to leave free out of the height on offer.
-    var reserved: CGFloat = 0
-
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let child = subviews.first else { return .zero }
-        let offered = proposal.height.map { max(0, $0 - reserved) } ?? maxHeight
+        let offered = proposal.height ?? maxHeight
         let height = min(offered, maxHeight)
         return child.sizeThatFits(ProposedViewSize(width: proposal.width, height: height))
     }

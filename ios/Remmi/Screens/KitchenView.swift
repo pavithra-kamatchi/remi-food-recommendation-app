@@ -4,10 +4,13 @@ struct KitchenView: View {
     @EnvironmentObject private var state: AppState
     /// The row whose Delete button is showing, if any.
     @State private var openRowID: Int?
+    @State private var lastSwipe = Date.distantPast
 
     /// Tapping a row opens it, unless another row is swiped open: then the
     /// tap just closes that row, as in Messages.
     private func tap(_ item: KitchenItem) {
+        // The tap iOS reports at the end of a swipe: the swipe has already opened or closed the row.
+        guard !Date.isSwipeTap(after: lastSwipe) else { return }
         if openRowID != nil {
             openRowID = nil
         } else {
@@ -102,7 +105,7 @@ struct KitchenView: View {
             SectionTitle(title: "Use soon", count: "\(soon.count) items")
             InventoryCard(urgent: true) {
                 ForEach(soon) { item in
-                    SwipeToDelete(id: item.id, openID: $openRowID, onDelete: { state.removeItem(item) }) {
+                    SwipeToDelete(id: item.id, openID: $openRowID, lastSwipe: $lastSwipe, onDelete: { state.removeItem(item) }) {
                         InventoryRow(item: item, style: .urgent, isLast: item.id == soon.last?.id) {
                             tap(item)
                         }
@@ -138,7 +141,7 @@ struct KitchenView: View {
             }
             InventoryCard {
                 ForEach(stored) { item in
-                    SwipeToDelete(id: item.id, openID: $openRowID, onDelete: { state.removeItem(item) }) {
+                    SwipeToDelete(id: item.id, openID: $openRowID, lastSwipe: $lastSwipe, onDelete: { state.removeItem(item) }) {
                         InventoryRow(item: item, style: .stored, isLast: item.id == stored.last?.id) {
                             tap(item)
                         }
