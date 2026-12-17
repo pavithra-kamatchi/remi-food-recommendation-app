@@ -1,0 +1,991 @@
+{
+ "_about": "Expected answers for ingredient parsing and matching, checked by both the iOS tests (IngredientParsingTests, IngredientMatchingTests) and the backend tests (test_ingredient_parsing.py, test_ingredient_matching.py). Written by hand: never generate them from either implementation.",
+ "identities": [
+  [
+   "2 cups cooked basmati rice",
+   "basmati rice"
+  ],
+  [
+   "Free-range eggs",
+   "egg"
+  ],
+  [
+   "2 eggs",
+   "egg"
+  ],
+  [
+   "½ onion",
+   "onion"
+  ],
+  [
+   "2 green onions",
+   "scallion"
+  ],
+  [
+   "1 tsp chilli flakes",
+   "chili flakes"
+  ],
+  [
+   "2 slices sourdough",
+   "sourdough bread"
+  ],
+  [
+   "Handful baby spinach",
+   "baby spinach"
+  ],
+  [
+   "200g spaghetti",
+   "spaghetti"
+  ],
+  [
+   "1 jalapeño",
+   "jalapeno"
+  ],
+  [
+   "Cherry tomatoes",
+   "cherry tomato"
+  ],
+  [
+   "Whole milk",
+   "whole milk"
+  ],
+  [
+   "Salt",
+   "salt"
+  ],
+  [
+   "Unsalted butter",
+   "butter"
+  ],
+  [
+   "Chicken breast, diced",
+   "chicken breast"
+  ],
+  [
+   "1 cup boiling water",
+   "water"
+  ],
+  [
+   "Pepper",
+   "black pepper"
+  ],
+  [
+   "1 tbsp olive oil",
+   "olive oil"
+  ],
+  [
+   "Coconut milk",
+   "coconut milk"
+  ],
+  [
+   "Zuchinni Gireen",
+   "zuchinni gireen"
+  ],
+  [
+   "onion",
+   "onion"
+  ],
+  [
+   "salt",
+   "salt"
+  ],
+  [
+   "225g self-raising flour",
+   "self-raising flour"
+  ],
+  [
+   "Salt (to taste)",
+   "salt"
+  ],
+  [
+   "1 tsp Salt",
+   "salt"
+  ],
+  [
+   "200g (soaked overnight) Peas",
+   "pea"
+  ],
+  [
+   "3 tbs Olive Oil",
+   "olive oil"
+  ],
+  [
+   "2 tblsp Soy Sauce",
+   "soy sauce"
+  ],
+  [
+   "1 tbls Tomato Puree",
+   "tomato puree"
+  ],
+  [
+   "1-2tbsp English Mustard",
+   "english mustard"
+  ],
+  [
+   "150g/6oz Rocket",
+   "rocket"
+  ],
+  [
+   "6 cups Whole Milk",
+   "whole milk"
+  ],
+  [
+   "1/2 cup almond milk",
+   "almond milk"
+  ],
+  [
+   "Bunch Coriander",
+   "coriander"
+  ],
+  [
+   "Small bunch Mint",
+   "mint"
+  ],
+  [
+   "sprigs of fresh Thyme",
+   "thyme"
+  ],
+  [
+   "1 knob Butter",
+   "butter"
+  ],
+  [
+   "1 Bulb Garlic",
+   "garlic"
+  ],
+  [
+   "large piece ginger",
+   "ginger"
+  ],
+  [
+   "3cm piece Ginger",
+   "ginger"
+  ],
+  [
+   "14 oz jar Enchilada sauce",
+   "enchilada sauce"
+  ],
+  [
+   "Can Chickpeas",
+   "chickpea"
+  ],
+  [
+   "Bottle Water",
+   "water"
+  ],
+  [
+   "2 x 400g barramundi",
+   "barramundi"
+  ],
+  [
+   "1 and 1/8 cup Water",
+   "water"
+  ],
+  [
+   "1 clove peeled crushed Garlic",
+   "garlic"
+  ],
+  [
+   "4 Cloves Crushed Garlic Clove",
+   "garlic"
+  ],
+  [
+   "3 Cloves",
+   "clove"
+  ],
+  [
+   "1/2 tsp Cloves",
+   "clove"
+  ],
+  [
+   "Half Garlic",
+   "garlic"
+  ],
+  [
+   "Peeled and Sliced Oregano",
+   "oregano"
+  ],
+  [
+   "1 Seperated Egg",
+   "egg"
+  ],
+  [
+   "Steamed Rice",
+   "rice"
+  ],
+  [
+   "Shaved Parmesan",
+   "parmesan"
+  ],
+  [
+   "1 litre hot Vegetable Stock",
+   "vegetable stock"
+  ],
+  [
+   "Hot sauce",
+   "hot sauce"
+  ],
+  [
+   "Juice of 1 Lemon",
+   "lemon juice"
+  ],
+  [
+   "Juice of 1/2 Lime",
+   "lime juice"
+  ],
+  [
+   "juice of half Lemon",
+   "lemon juice"
+  ],
+  [
+   "2 Juice lemons",
+   "lemon juice"
+  ],
+  [
+   "Zest of 2 Lemons",
+   "lemon zest"
+  ],
+  [
+   "Zest of 1 orange",
+   "orange zest"
+  ],
+  [
+   "Zest and juice of 1 Lime",
+   "lime"
+  ],
+  [
+   "Juice/zest of one Lemon",
+   "lemon"
+  ],
+  [
+   "1 tbs Lemon Juice",
+   "lemon juice"
+  ],
+  [
+   "3 Egg Yolks",
+   "egg yolk"
+  ],
+  [
+   "1 Yolk Egg",
+   "egg yolk"
+  ],
+  [
+   "Crushed red pepper",
+   "crushed red pepper"
+  ],
+  [
+   "225g new Potatoes",
+   "new potato"
+  ],
+  [
+   "White Rice",
+   "white rice"
+  ],
+  [
+   "Ground Mustard",
+   "ground mustard"
+  ],
+  [
+   "4 Egg Plants",
+   "egg plant"
+  ],
+  [
+   "400g can tomatoes",
+   "tomato"
+  ],
+  [
+   "1 can Chopped Tomatoes",
+   "chopped tomato"
+  ],
+  [
+   "2 chopped Onions",
+   "onion"
+  ],
+  [
+   "300g All purpose flour",
+   "flour"
+  ],
+  [
+   "1 Garlic Bulb",
+   "garlic"
+  ],
+  [
+   "1 tsp Coarse Salt",
+   "salt"
+  ],
+  [
+   "3 chopped Tomatoes",
+   "tomato"
+  ],
+  [
+   "1 tin chopped tomatoes",
+   "chopped tomato"
+  ],
+  [
+   "2 diced Tomato",
+   "tomato"
+  ],
+  [
+   "500g Minced Beef",
+   "ground beef"
+  ],
+  [
+   "500g lean minced beef",
+   "ground beef"
+  ],
+  [
+   "175g Granulated Sugar",
+   "sugar"
+  ],
+  [
+   "1/2 cup Wheat Flour",
+   "flour"
+  ],
+  [
+   "200g Canned Beans",
+   "canned bean"
+  ],
+  [
+   "500g Lean Minced Steak",
+   "ground beef"
+  ]
+ ],
+ "amounts": [
+  [
+   "0.778 kg",
+   778,
+   "mass"
+  ],
+  [
+   "200g spaghetti",
+   200,
+   "mass"
+  ],
+  [
+   "½ cup Greek yogurt",
+   118.294,
+   "volume"
+  ],
+  [
+   "1 1/2 cups milk",
+   354.882,
+   "volume"
+  ],
+  [
+   "6 eggs",
+   6,
+   "count"
+  ],
+  [
+   "1 bottle",
+   1,
+   "container:bottle"
+  ],
+  [
+   "3 tbs Olive Oil",
+   44.3604,
+   "volume"
+  ],
+  [
+   "1-2tbsp English Mustard",
+   14.7868,
+   "volume"
+  ],
+  [
+   "150g/6oz Rocket",
+   150,
+   "mass"
+  ],
+  [
+   "2 x 400g barramundi",
+   800,
+   "mass"
+  ],
+  [
+   "1 and 1/8 cup Water",
+   266.1615,
+   "volume"
+  ],
+  [
+   "1-⅓ cups White Chocolate Chips",
+   315.3718,
+   "volume"
+  ],
+  [
+   "14 oz jar Enchilada sauce",
+   396.893,
+   "mass"
+  ],
+  [
+   "Bunch Coriander",
+   1,
+   "container:bunch"
+  ],
+  [
+   "Small bunch Mint",
+   1,
+   "container:bunch"
+  ],
+  [
+   "Juice of 1/2 Lime",
+   0.5,
+   "count"
+  ],
+  [
+   "Zest of 2 Lemons",
+   2,
+   "count"
+  ],
+  [
+   "juice of half Lemon",
+   0.5,
+   "count"
+  ],
+  [
+   "Half Garlic",
+   0.5,
+   "count"
+  ],
+  [
+   "3 Cloves",
+   3,
+   "count"
+  ],
+  [
+   "1/2 tsp Cloves",
+   2.46446,
+   "volume"
+  ],
+  [
+   "Handful baby spinach",
+   1,
+   "vague"
+  ],
+  [
+   "Fresh cilantro",
+   null,
+   null
+  ],
+  [
+   "Zest of 1 lemon (optional)",
+   1,
+   "count"
+  ]
+ ],
+ "compatibility": [
+  [
+   "Onion",
+   "2 green onions",
+   "none"
+  ],
+  [
+   "Green onions",
+   "1 onion",
+   "none"
+  ],
+  [
+   "Spring onion",
+   "1 onion",
+   "none"
+  ],
+  [
+   "Shallots",
+   "1 onion",
+   "none"
+  ],
+  [
+   "Scallions",
+   "2 green onions",
+   "exact"
+  ],
+  [
+   "Spring onion",
+   "Scallion",
+   "exact"
+  ],
+  [
+   "Unsalted butter",
+   "1 tsp salt",
+   "none"
+  ],
+  [
+   "Salt",
+   "1 tbsp unsalted butter",
+   "none"
+  ],
+  [
+   "Salted butter",
+   "1 tbsp butter",
+   "exact"
+  ],
+  [
+   "Sea salt",
+   "Pinch of salt",
+   "exact"
+  ],
+  [
+   "Coconut milk",
+   "1 cup milk",
+   "none"
+  ],
+  [
+   "Milk",
+   "1 can coconut milk",
+   "none"
+  ],
+  [
+   "Whole milk",
+   "1 can coconut milk",
+   "none"
+  ],
+  [
+   "Oat milk",
+   "1 cup milk",
+   "none"
+  ],
+  [
+   "Whole milk",
+   "1 cup milk",
+   "variant"
+  ],
+  [
+   "Oat milk",
+   "1 cup oat milk",
+   "exact"
+  ],
+  [
+   "Milk",
+   "1/2 cup almond milk",
+   "none"
+  ],
+  [
+   "Almond milk",
+   "1 cup milk",
+   "none"
+  ],
+  [
+   "Milk",
+   "6 cups Whole Milk",
+   "none"
+  ],
+  [
+   "Whole milk",
+   "6 cups Whole Milk",
+   "exact"
+  ],
+  [
+   "Basmati rice",
+   "2 cups cooked rice",
+   "variant"
+  ],
+  [
+   "Rice",
+   "1 cup basmati rice",
+   "none"
+  ],
+  [
+   "Rice",
+   "250g Basmati Rice",
+   "none"
+  ],
+  [
+   "Brown rice",
+   "1 cup basmati rice",
+   "none"
+  ],
+  [
+   "Rice",
+   "Steamed Rice",
+   "exact"
+  ],
+  [
+   "Rice",
+   "White Rice",
+   "none"
+  ],
+  [
+   "Cherry tomatoes",
+   "½ punnet tomatoes",
+   "variant"
+  ],
+  [
+   "Tomatoes",
+   "Handful cherry tomatoes",
+   "none"
+  ],
+  [
+   "Olive oil",
+   "1 tbsp oil",
+   "variant"
+  ],
+  [
+   "Oil",
+   "1 tbsp olive oil",
+   "none"
+  ],
+  [
+   "Olive oil",
+   "3 tbs Olive Oil",
+   "exact"
+  ],
+  [
+   "Olive oil",
+   "2 tbs Vegetable Oil",
+   "none"
+  ],
+  [
+   "Chicken thighs",
+   "500g chicken",
+   "variant"
+  ],
+  [
+   "Chicken thighs",
+   "1 chicken breast",
+   "none"
+  ],
+  [
+   "Spaghetti",
+   "200g pasta",
+   "variant"
+  ],
+  [
+   "Pasta",
+   "300g Spaghetti",
+   "none"
+  ],
+  [
+   "Baby spinach",
+   "2 cups spinach",
+   "variant"
+  ],
+  [
+   "Potatoes",
+   "225g new Potatoes",
+   "none"
+  ],
+  [
+   "New potatoes",
+   "1kg potatoes",
+   "variant"
+  ],
+  [
+   "Peanut butter",
+   "1 tbsp butter",
+   "none"
+  ],
+  [
+   "Butter",
+   "2 tbsp peanut butter",
+   "none"
+  ],
+  [
+   "Butter",
+   "1 knob Butter",
+   "exact"
+  ],
+  [
+   "Ice cream",
+   "1 cup cream",
+   "none"
+  ],
+  [
+   "Tomato paste",
+   "2 tomatoes",
+   "none"
+  ],
+  [
+   "Rice cakes",
+   "1 cup rice",
+   "none"
+  ],
+  [
+   "Pepper",
+   "1 bell pepper",
+   "none"
+  ],
+  [
+   "Bell pepper",
+   "1 tsp Pepper",
+   "none"
+  ],
+  [
+   "Bell pepper",
+   "Crushed red pepper",
+   "none"
+  ],
+  [
+   "Garlic powder",
+   "3 cloves garlic",
+   "none"
+  ],
+  [
+   "Garlic",
+   "4 Cloves Crushed Garlic",
+   "exact"
+  ],
+  [
+   "Garlic",
+   "1/2 tsp Cloves",
+   "none"
+  ],
+  [
+   "Cloves",
+   "1/2 tsp Cloves",
+   "exact"
+  ],
+  [
+   "Eggs",
+   "4 Egg Plants",
+   "none"
+  ],
+  [
+   "Mustard",
+   "Ground Mustard",
+   "none"
+  ],
+  [
+   "Lime",
+   "2 fresh kaffir leaves lime",
+   "none"
+  ],
+  [
+   "Lemon",
+   "1 tbsp lemon juice",
+   "substitute"
+  ],
+  [
+   "Limes",
+   "Juice of 1 lime",
+   "substitute"
+  ],
+  [
+   "Lemon",
+   "Zest of 1 Lemon",
+   "substitute"
+  ],
+  [
+   "Lemon",
+   "Zest and juice of 1 Lemon",
+   "exact"
+  ],
+  [
+   "Lemon juice",
+   "Juice of 1 Lemon",
+   "exact"
+  ],
+  [
+   "Lemon juice",
+   "Zest of 1 Lemon",
+   "none"
+  ],
+  [
+   "Lemon juice",
+   "1 lemon",
+   "none"
+  ],
+  [
+   "Lemon juice",
+   "Zest and juice of 1 Lemon",
+   "none"
+  ],
+  [
+   "Lime",
+   "Juice of 1 Lemon",
+   "none"
+  ],
+  [
+   "Eggs",
+   "3 Egg Yolks",
+   "substitute"
+  ],
+  [
+   "Eggs",
+   "1 Egg White",
+   "substitute"
+  ],
+  [
+   "Egg yolks",
+   "2 eggs",
+   "none"
+  ],
+  [
+   "Chicken breast",
+   "2 chicken breasts",
+   "exact"
+  ],
+  [
+   "Free-range eggs",
+   "2 eggs",
+   "exact"
+  ],
+  [
+   "Sourdough bread",
+   "2 slices sourdough",
+   "exact"
+  ],
+  [
+   "Avocados",
+   "1 ripe avocado",
+   "exact"
+  ],
+  [
+   "Limes",
+   "1 fresh lime",
+   "exact"
+  ],
+  [
+   "Black beans",
+   "1 can black beans",
+   "exact"
+  ],
+  [
+   "Black beans",
+   "1 can Kidney Beans",
+   "none"
+  ],
+  [
+   "Basmati rice",
+   "2 cups cooked basmati rice",
+   "exact"
+  ],
+  [
+   "Cheddar cheese",
+   "100g Parmesan Cheese",
+   "none"
+  ],
+  [
+   "Cheddar cheese",
+   "250g Cheese",
+   "variant"
+  ],
+  [
+   "Tomatoes",
+   "1 can Chopped Tomatoes",
+   "none"
+  ],
+  [
+   "Chopped tomatoes",
+   "400g Chopped Tomatoes",
+   "exact"
+  ],
+  [
+   "Ground beef",
+   "500g Beef",
+   "none"
+  ],
+  [
+   "Flour",
+   "300g All purpose flour",
+   "exact"
+  ],
+  [
+   "Garlic",
+   "1 Garlic Bulb",
+   "exact"
+  ],
+  [
+   "Onion",
+   "2 chopped Onions",
+   "exact"
+  ],
+  [
+   "Tomatoes",
+   "3 chopped Tomatoes",
+   "exact"
+  ],
+  [
+   "Chopped tomatoes",
+   "3 chopped Tomatoes",
+   "none"
+  ],
+  [
+   "Ground beef",
+   "500g Minced Beef",
+   "exact"
+  ],
+  [
+   "Black beans",
+   "200g Canned Beans",
+   "none"
+  ],
+  [
+   "Beef",
+   "500g Minced Beef",
+   "none"
+  ]
+ ],
+ "catalogExceptions": [
+  {
+   "line": "3rd Cucumber",
+   "storedName": "Cucumber",
+   "identity": "3rd cucumber",
+   "reason": "malformed source amount ('3rd' for a third)"
+  },
+  {
+   "line": "100ml milk Milk",
+   "storedName": "Milk",
+   "identity": "milk milk",
+   "reason": "the source repeats the name in the measure"
+  },
+  {
+   "line": "1 – 14-ounce can Condensed Milk",
+   "storedName": "Condensed Milk",
+   "identity": "- 14-ounce can condensed milk",
+   "reason": "malformed source amount ('1 – 14-ounce can')"
+  },
+  {
+   "line": "650g/1lb 8 oz Small Potatoes",
+   "storedName": "Small Potatoes",
+   "identity": "8 oz potato",
+   "reason": "three alternative measures in one; only the first is read"
+  },
+  {
+   "line": "225g new Potatoes",
+   "storedName": "Potatoes",
+   "identity": "new potato",
+   "reason": "more specific than the stored name: the measure names the variety (new potatoes)"
+  },
+  {
+   "line": "2 fresh kaffir leaves lime",
+   "storedName": "lime",
+   "identity": "kaffir leaves lime",
+   "reason": "kaffir lime leaves are not limes; the stored name 'lime' would match the wrong ingredient"
+  },
+  {
+   "line": "4 fillets white fish",
+   "storedName": "white fish",
+   "identity": "fillets white fish",
+   "reason": "'fillets' is not read as a unit, because '2 fillet steaks' would lose the word that names the cut"
+  },
+  {
+   "line": "2 juice of 1, the other halved lime",
+   "storedName": "lime",
+   "identity": "juice of 1",
+   "reason": "the source's comma splits the fruit from the line"
+  },
+  {
+   "line": "3 Yolkes Egg",
+   "storedName": "Egg",
+   "identity": "egg yolk",
+   "reason": "the line asks for egg yolks (source misspelling), which kitchen eggs supply (made-from rule)"
+  },
+  {
+   "line": "White Rice",
+   "storedName": "Rice",
+   "identity": "white rice",
+   "reason": "more specific than the stored name: the measure names the variety (white rice)"
+  },
+  {
+   "line": "1 Yolk Egg",
+   "storedName": "Egg",
+   "identity": "egg yolk",
+   "reason": "the line asks for an egg yolk, which kitchen eggs supply (made-from rule)"
+  },
+  {
+   "line": "Ground Mustard",
+   "storedName": "Mustard",
+   "identity": "ground mustard",
+   "reason": "ground mustard (powder) is not mustard (the condiment)"
+  }
+ ]
+}

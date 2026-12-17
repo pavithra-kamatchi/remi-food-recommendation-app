@@ -109,9 +109,12 @@ class RecipeResponse(BaseModel):
     key: str | None = None
     name: str
     cuisine: str
-    minutes: int | None  # None when the recipe's source does not give one
+    minutes: int | None  # None when neither the source nor an estimate gives one
     ability: str | None
     budget: str | None
+    # True for catalog recipes: TheMealDB gives no time, difficulty or price, so minutes, ability and
+    # budget are estimates from the recipe's ingredients and steps (tools/recipe_estimates.py).
+    estimated: bool = False
     dietary: list[str]
     ingredients: list[str]
     instructions: list[str]

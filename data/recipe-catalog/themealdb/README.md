@@ -64,10 +64,28 @@ selection is reproducible. The catalog spans 62 cuisines and 13 categories.
   the instructions, split into the source's own lines. Only bare `STEP 1` headings and leading step numbers
   are removed, because the app numbers steps itself. Each ingredient's measure and name are also stored
   separately (`ingredients[].measure`, `ingredients[].name`) for quantity matching.
-- **Not invented:** TheMealDB gives no cooking time, difficulty, price or nutrition, so `minutes`, `ability`
-  and `budget` are `null` and nothing about nutrition is stored. The app shows no time for these recipes; a
-  specific time, difficulty or budget filter leaves them out, and the recommendation engine scores an
-  unknown value halfway between a match and a mismatch (it neither rewards nor penalises it).
+- **Estimated, and marked as estimates:** TheMealDB gives no cooking time, difficulty, price or nutrition.
+  So that the recommender and the filters can use time, difficulty and price, `minutes`, `ability` and
+  `budget` are worked out from each recipe's own ingredients and steps by the fixed rules in
+  [`tools/recipe_estimates.py`](../../../tools/recipe_estimates.py) (its docstring states them). Each record
+  lists them under `"estimated"` and keeps the working under `"estimate_basis"` (estimated cost in US
+  dollars, difficulty points). The app shows them with "~" and "(est.)" and says on the recipe page that they
+  are estimates; the backend returns `"estimated": true` for these recipes. Nothing about nutrition is stored.
+  - **Time:** durations the steps state (ranges count their midpoint, "per side" twice, "overnight" 8 hours,
+    "or up to 24 hrs" not at all), a typical time for a method named without one (bake 25 min, cook rice 15…),
+    and 1.5 min of preparation per non-staple ingredient. It includes waiting time (chilling, rising,
+    marinating), so a few recipes run to many hours.
+  - **Difficulty:** points for 7+ and 11+ steps, 10+ ingredients, and up to two advanced techniques
+    (kneading, pastry, deep-frying, caramel…): 0–1 Easy, 2–3 Medium, 4+ Hard.
+  - **Price:** a typical cost per ingredient line by kind (seasoning $0.30, vegetable $1, cheese $2, chicken
+    $4.50…; meat and fish by weight, count or slice when the measure gives one), summed for the whole recipe
+    and put in the app's bands. The prices are rough, hand-set typical US supermarket prices, not survey data.
+  - **Check against the 13 original recipes** (whose authors gave these values; `python3
+    tools/recipe_estimates.py`): time off by 3.2 min on average (at most 10), difficulty agrees 10 of 13
+    (the three misses are Medium recipes estimated Easy), price band agrees 11 of 13. The rules were set with
+    these recipes in view, so this is a sanity check, not an independent test.
+  - **Result:** 318 Easy, 127 Medium, 26 Hard; 147 under $5, 204 $5–$10, 77 $10–$15, 43 over $15; median
+    time 40 min, 203 recipes at 30 min or less (also in `selection-report.json`).
 - **Dietary tags:** only `Vegetarian` and `Vegan`, and only when TheMealDB itself labels the meal so (its
   category or tags). A label is dropped when an ingredient contradicts it. Ten meals TheMealDB files under
   Vegetarian list chicken stock, bacon, sausages, ground pork, lard or Worcestershire sauce, so they are not

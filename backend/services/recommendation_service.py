@@ -1,12 +1,19 @@
 """Hybrid recommendation engine: content-based filtering + collaborative filtering.
 
 Content-based (TF-IDF):
-  - Builds IDF vocabulary from all recipe ingredient lists
-  - Computes cosine similarity between user's inventory and recipe ingredients
-  - Quantity-aware matching: uses unit_conversion.has_enough to check whether the
-    user actually has sufficient quantity, not just the right ingredient name
-  - Weights: ingredient match (0.35), expiration urgency (0.25),
-    preference fit (0.20), time fit (0.10), difficulty fit (0.10)
+  - Which kitchen item counts as which recipe line is decided by services/ingredient_matcher.py,
+    a port of the iOS app's IngredientMatcher and RecipeAvailability, so the server and the app agree
+    (whole names only; a specific variant satisfies its generic ingredient; amounts are compared and
+    never counted twice)
+  - Builds IDF vocabulary from all recipe ingredient lists (ingredient identities)
+  - Ingredient match: 0.6 x TF-IDF cosine similarity between the kitchen and the recipe + 0.4 x the
+    share of lines the kitchen covers (half credit for a line it has too little of)
+  - Expiration urgency: the average, over the recipe's lines, of the urgency of the kitchen item each
+    line uses (0 for a line the kitchen does not have)
+  - Weights: ingredient match (0.30), expiration urgency (0.25), preference fit (0.20),
+    time fit (0.08), difficulty fit (0.08), community popularity (0.09)
+  - Each preference counts once: time and difficulty only in their own terms, budget and
+    fitness goal in preference fit
 
 Collaborative filtering (user-based):
   - Builds user-item rating matrix from the ratings table
@@ -27,12 +34,32 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from models import KitchenItem, Rating, Recipe, User
-from services.ingredient_normalizer import normalize, parse
-from services.unit_conversion import has_enough, unit_category
+from services.ingredient_matcher import HAVE, IMPLICIT, MISSING, NOT_ENOUGH, UNCERTAIN, RecipeMatch, identity, match_recipe
 
-# Preference score for a fact the recipe's source does not give (cooking time, difficulty, price):
-# halfway between a match and a mismatch, matching the iOS engine.
+# Score for a fact the recipe does not state (cooking time, difficulty, price): between a match and the
+# lowest mismatch, matching the iOS engine.
 UNKNOWN_FIT = 0.5
+LEVELS = {"Easy": 1, "Medium": 2, "Hard": 3}
+
+
+def time_fit(minutes: int | None, available: int) -> float:
+    """1 within the user's time, 0.4 up to twice it, 0 beyond (the only place time is scored)."""
+    if minutes is None:
+        return UNKNOWN_FIT
+    if minutes <= available:
+        return 1.0
+    if minutes <= available * 2:
+        return 0.4
+    return 0.0
+
+
+def difficulty_fit(ability: str | None, preferred: str) -> float:
+    """1 at the user's level (or "Any"), 0.7 easier, 0.3 harder (the only place difficulty is scored)."""
+    if preferred == "Any" or ability == preferred:
+        return 1.0
+    if ability is None:
+        return UNKNOWN_FIT
+    return 0.7 if LEVELS.get(ability, 2) <= LEVELS.get(preferred, 2) else 0.3
 
 
 @dataclass
@@ -45,30 +72,6 @@ class ScoredRecipe:
     matched_ingredients: list[str]
     missing_ingredients: list[str]
     insufficient_ingredients: list[str]
-
-
-def _check_quantity(inv_item: KitchenItem, recipe_ingredient: str) -> bool | None:
-    """Check whether a kitchen item has enough quantity for a recipe ingredient.
-
-    Returns True (enough), False (not enough), or None (can't compare units).
-    """
-    inv_parsed = parse(inv_item.quantity)
-    rec_parsed = parse(recipe_ingredient)
-
-    if inv_parsed.quantity is None or rec_parsed.quantity is None:
-        return None  # can't tell
-    if inv_parsed.unit is None or rec_parsed.unit is None:
-        # Both are bare numbers: compare directly
-        if inv_parsed.unit is None and rec_parsed.unit is None:
-            return inv_parsed.quantity >= rec_parsed.quantity
-        return None
-
-    ingredient_name = normalize(inv_item.name)
-    return has_enough(
-        inv_parsed.quantity, inv_parsed.unit,
-        rec_parsed.quantity, rec_parsed.unit,
-        ingredient=ingredient_name,
-    )
 
 
 class RecommendationService:
@@ -112,16 +115,8 @@ class RecommendationService:
             if not self._passes_dietary(recipe, dietary):
                 continue
 
-            cs = content_scores.get(recipe.id, (0.0, [], [], []))
+            content_val, matched, missing, insufficient, exp_score = content_scores[recipe.id]
             cfs = cf_scores.get(recipe.id, 0.0)
-
-            content_val = cs[0]
-            matched = cs[1]
-            missing = cs[2]
-            insufficient = cs[3] if len(cs) > 3 else []
-
-            # Expiration urgency (part of content score breakdown)
-            exp_score = self._expiration_urgency(inventory, recipe)
 
             # Hybrid combination
             if cf_scores:
@@ -152,15 +147,12 @@ class RecommendationService:
         """Simple baseline: rank by ingredient overlap only (for evaluation comparison)."""
         inventory = db.query(KitchenItem).filter(KitchenItem.user_id == user.id).all()
         recipes = db.query(Recipe).all()
-        inv_names = {normalize(i.name) for i in inventory}
 
         results: list[ScoredRecipe] = []
         for recipe in recipes:
-            ingredients = json.loads(recipe.ingredients or "[]")
-            rec_names = [normalize(ing) for ing in ingredients]
-            matched = [n for n in rec_names if n in inv_names]
-            missing = [n for n in rec_names if n not in inv_names]
-            overlap = len(matched) / len(rec_names) if rec_names else 0.0
+            match = match_recipe(json.loads(recipe.ingredients or "[]"), inventory)
+            matched, missing, insufficient = self._line_names(match)
+            overlap = match.matched_count / len(match.lines) if match.lines else 0.0
 
             results.append(ScoredRecipe(
                 recipe=recipe,
@@ -170,7 +162,7 @@ class RecommendationService:
                 expiration_score=0.0,
                 matched_ingredients=matched,
                 missing_ingredients=missing,
-                insufficient_ingredients=[],
+                insufficient_ingredients=insufficient,
             ))
 
         results.sort(key=lambda r: r.total_score, reverse=True)
@@ -183,83 +175,32 @@ class RecommendationService:
         recipes: list[Recipe],
         inventory: list[KitchenItem],
         user: User,
-    ) -> dict[int, tuple[float, list[str], list[str], list[str]]]:
-        """Compute content-based score for each recipe.
+    ) -> dict[int, tuple[float, list[str], list[str], list[str], float]]:
+        """Compute the content-based score for each recipe.
 
-        Returns {recipe_id: (score, matched, missing, insufficient)}.
-        Quantity-aware: an ingredient the user has but not enough of counts as
-        ``insufficient`` (partial credit) rather than ``matched``.
+        Returns {recipe_id: (score, matched, missing, insufficient, expiration urgency)}. Lines are matched
+        as the app matches them: a line the kitchen has too little of is ``insufficient`` (half credit).
         """
         idf = self._build_idf(recipes)
-        inv_terms = [normalize(item.name) for item in inventory]
-        inv_set = set(inv_terms)
-        inv_vector = self._tfidf_vector(inv_terms, idf)
-        # Build a lookup: normalized name -> list of inventory items
-        inv_by_name: dict[str, list[KitchenItem]] = defaultdict(list)
-        for item in inventory:
-            inv_by_name[normalize(item.name)].append(item)
-
         time_available = user.time_available or 30
         cooking_ability = user.cooking_ability or "Easy"
 
-        scores: dict[int, tuple[float, list[str], list[str], list[str]]] = {}
+        scores: dict[int, tuple[float, list[str], list[str], list[str], float]] = {}
 
         for recipe in recipes:
-            ingredients = json.loads(recipe.ingredients or "[]")
-            rec_terms = [normalize(ing) for ing in ingredients]
-            rec_vector = self._tfidf_vector(rec_terms, idf)
-
-            # TF-IDF cosine similarity
-            ingredient_score = self._cosine_similarity(inv_vector, rec_vector)
-
-            # Quantity-aware match tracking
-            matched: list[str] = []
-            missing: list[str] = []
-            insufficient: list[str] = []
-
-            for raw_ing, norm_name in zip(ingredients, rec_terms):
-                if norm_name not in inv_set:
-                    missing.append(norm_name)
-                    continue
-                # Check quantity
-                items_for_name = inv_by_name.get(norm_name, [])
-                if not items_for_name:
-                    missing.append(norm_name)
-                    continue
-                enough = _check_quantity(items_for_name[0], raw_ing)
-                if enough is False:
-                    insufficient.append(norm_name)
-                else:
-                    # True or None (can't tell) both count as matched
-                    matched.append(norm_name)
-
-            # Adjust ingredient score: insufficient items get partial credit (0.5)
-            if rec_terms:
-                n_total = len(rec_terms)
-                qty_score = (len(matched) + 0.5 * len(insufficient)) / n_total
-                # Blend TF-IDF similarity with quantity-aware overlap
-                ingredient_score = 0.6 * ingredient_score + 0.4 * qty_score
+            match = match_recipe(json.loads(recipe.ingredients or "[]"), inventory)
+            ingredient_score = self._ingredient_match_score(inventory, match, idf)
+            matched, missing, insufficient = self._line_names(match)
 
             # Expiration urgency
-            urgency = self._expiration_urgency(inventory, recipe)
+            urgency = self._expiration_urgency(inventory, recipe, match)
 
             # Preference fit
             pref_score = self._preference_fit(recipe, user)
 
-            # Time fit
-            if recipe.minutes is None:
-                time_score = (1.0 + 0.3) / 2  # the source gives no cooking time
-            else:
-                time_score = 1.0 if recipe.minutes <= time_available else 0.3
-
-            # Difficulty fit
-            levels = {"Easy": 1, "Medium": 2, "Hard": 3}
-            user_level = levels.get(cooking_ability, 2)
-            recipe_level = levels.get(recipe.ability, 2)
-            if recipe.ability is None:
-                difficulty_score = (1.0 + 0.5) / 2  # the source gives no difficulty
-            else:
-                difficulty_score = 1.0 if recipe_level <= user_level else 0.5
+            # Time and difficulty: scored here only, not again in preference fit
+            time_score = time_fit(recipe.minutes, time_available)
+            difficulty_score = difficulty_fit(recipe.ability, cooking_ability)
 
             # Community popularity score (log-scaled net votes, 0-1)
             popularity = self._popularity_score(recipe)
@@ -274,9 +215,40 @@ class RecommendationService:
                 + self.W_POPULARITY * popularity
             )
 
-            scores[recipe.id] = (total, matched, missing, insufficient)
+            scores[recipe.id] = (total, matched, missing, insufficient, urgency)
 
         return scores
+
+    def _ingredient_match_score(self, inventory: list[KitchenItem], match: RecipeMatch, idf: dict[str, float]) -> float:
+        """0.6 x TF-IDF cosine similarity + 0.4 x the share of lines covered, as in the iOS engine.
+
+        A kitchen item used by a recipe line counts as that line's term (so "Basmati rice" counts as the
+        recipe's "rice"); any other item counts as its own identity. Water counts as present.
+        """
+        term_for_item: dict[int, str] = {}
+        for line in match.lines:
+            for use in line.uses:
+                term_for_item.setdefault(use.item_index, line.identity)
+        inventory_terms = [term_for_item.get(i, identity(item.name or "")) for i, item in enumerate(inventory)]
+        inventory_terms += [line.identity for line in match.lines if line.status == IMPLICIT]
+        recipe_terms = [line.identity for line in match.lines]
+
+        similarity = self._cosine_similarity(
+            self._tfidf_vector(inventory_terms, idf), self._tfidf_vector(recipe_terms, idf)
+        )
+        if not match.lines:
+            return similarity
+        covered = sum(1.0 if line.status in (HAVE, IMPLICIT, UNCERTAIN) else 0.5 if line.status == NOT_ENOUGH else 0.0
+                      for line in match.lines)
+        return 0.6 * similarity + 0.4 * covered / len(match.lines)
+
+    @staticmethod
+    def _line_names(match: RecipeMatch) -> tuple[list[str], list[str], list[str]]:
+        """(matched, missing, insufficient) ingredient names; water counts as matched."""
+        matched = [line.identity for line in match.lines if line.status in (HAVE, IMPLICIT, UNCERTAIN)]
+        missing = [line.identity for line in match.lines if line.status == MISSING]
+        insufficient = [line.identity for line in match.lines if line.status == NOT_ENOUGH]
+        return matched, missing, insufficient
 
     def _build_idf(self, recipes: list[Recipe]) -> dict[str, float]:
         """Build IDF vocabulary from all recipe ingredient lists."""
@@ -287,7 +259,7 @@ class RecommendationService:
         doc_freq: dict[str, int] = defaultdict(int)
         for recipe in recipes:
             ingredients = json.loads(recipe.ingredients or "[]")
-            unique_terms = set(normalize(ing) for ing in ingredients)
+            unique_terms = set(identity(ing) for ing in ingredients)
             for term in unique_terms:
                 doc_freq[term] += 1
 
@@ -324,26 +296,20 @@ class RecommendationService:
             return 0.0
         return dot / (norm_a * norm_b)
 
-    def _expiration_urgency(self, inventory: list[KitchenItem], recipe: Recipe) -> float:
-        """Score based on how soon matching ingredients expire (higher = more urgent)."""
-        ingredients = json.loads(recipe.ingredients or "[]")
-        rec_terms = [normalize(ing) for ing in ingredients]
+    def _expiration_urgency(self, inventory: list[KitchenItem], recipe: Recipe, match: RecipeMatch | None = None) -> float:
+        """How much of the recipe is food that is about to expire, as in the iOS engine.
 
-        urgency_sum = 0.0
-        match_count = 0
-
-        for item in inventory:
-            normalized = normalize(item.name)
-            if normalized in rec_terms:
-                # Items expiring sooner get higher urgency
-                days = item.days_left
-                urgency = max(0.0, 1.0 - days / 30.0)
-                urgency_sum += urgency
-                match_count += 1
-
-        if match_count == 0:
+        Each recipe line scores the urgency of the most urgent kitchen item it uses (1 if it expires today,
+        falling to 0 at 30 days; 0 when it uses none), and the score is the average over all of the
+        recipe's lines. Using up a lot of the kitchen therefore beats touching a single expiring item.
+        """
+        if match is None:
+            match = match_recipe(json.loads(recipe.ingredients or "[]"), inventory)
+        if not match.lines:
             return 0.0
-        return urgency_sum / match_count
+        urgency = [min(1.0, max(0.0, 1.0 - item.days_left / 30.0)) for item in inventory]
+        return sum(max((urgency[use.item_index] for use in line.uses), default=0.0)
+                   for line in match.lines) / len(match.lines)
 
     def _popularity_score(self, recipe: Recipe) -> float:
         """Score based on community votes. Log-scaled to 0-1 range.
@@ -360,23 +326,9 @@ class RecommendationService:
         return 0.5 + (0.5 * magnitude if net > 0 else -0.5 * magnitude)
 
     def _preference_fit(self, recipe: Recipe, user: User) -> float:
-        """Score how well a recipe matches user preferences."""
+        """Budget and, when the user has one, fitness goal. Time and difficulty have their own terms."""
         score = 0.0
         factors = 0
-
-        # Cooking ability
-        factors += 1
-        cooking_ability = user.cooking_ability or "Easy"
-        if cooking_ability == "Any" or recipe.ability == cooking_ability:
-            score += 1.0
-        elif recipe.ability is None:
-            score += UNKNOWN_FIT
-        else:
-            levels = {"Easy": 1, "Medium": 2, "Hard": 3}
-            if levels.get(recipe.ability, 2) <= levels.get(cooking_ability, 2):
-                score += 0.7
-            else:
-                score += 0.3
 
         # Budget
         factors += 1
@@ -387,16 +339,6 @@ class RecommendationService:
             score += UNKNOWN_FIT
         else:
             score += 0.5
-
-        # Time
-        factors += 1
-        time_available = user.time_available or 30
-        if recipe.minutes is None:
-            score += UNKNOWN_FIT
-        elif recipe.minutes <= time_available:
-            score += 1.0
-        elif recipe.minutes <= time_available * 2:
-            score += 0.4
 
         # Fitness goal
         fitness = user.fitness_goal or "None"

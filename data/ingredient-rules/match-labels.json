@@ -1,0 +1,30 @@
+{
+ "_about": "Hand-written answer key for backend/evaluation/eval_matching.py: for each of 24 common kitchen items, the catalog ingredients (TheMealDB's stored name, lowercase, with [tags] for measure words that change the ingredient) a cook could use it for without changing what the recipe asks for. Every other catalog line is a non-match. Rules: the same ingredient; a specific kind for a generic request (cheddar for 'cheese', olive oil for 'oil'); the part a recipe asks for (lemon for its juice or zest, eggs for yolks or whites). Not: a generic item for a specified kind (rice for basmati, onion for red onions, milk for whole milk, pasta for spaghetti, tomatoes for chopped (canned) tomatoes), sibling kinds, or other products (coconut milk, peanut butter, stock, powders). Salted/unsalted butter and sea/kosher salt are treated as the same ingredient. Labelled by hand from the ingredient names, not from either matcher.",
+ "tags": ["juice", "zest", "new", "white", "yolk", "kaffir", "ground"],
+ "matches": {
+  "Eggs": ["egg", "eggs", "egg [yolk]", "egg white", "egg yolks"],
+  "Spinach": ["spinach"],
+  "Rice": ["rice"],
+  "Chicken breast": ["chicken", "chicken breast", "chicken breasts"],
+  "Onion": ["onion", "onions", "chopped onion"],
+  "Garlic": ["garlic", "garlic bulb", "garlic clove", "minced garlic"],
+  "Tomatoes": ["tomato", "tomatoes"],
+  "Olive oil": ["olive oil", "extra virgin olive oil", "oil"],
+  "Potatoes": ["potatoes", "small potatoes"],
+  "Cheddar cheese": ["cheddar cheese", "cheese"],
+  "Milk": ["milk"],
+  "Butter": ["butter", "melted butter", "salted butter", "unsalted butter"],
+  "Salt": ["salt", "sea salt", "kosher salt", "coarse salt"],
+  "Flour": ["flour", "plain flour", "all purpose flour", "wheat flour"],
+  "Sugar": ["sugar", "granulated sugar"],
+  "Lemon": ["lemon", "lemons", "lemon [juice]", "lemon [zest]", "lemon [juice+zest]", "lemons [juice]", "lemons [zest]", "lemon juice", "lemon zest"],
+  "Carrots": ["carrots"],
+  "Pasta": [],
+  "Black beans": ["black beans", "canned beans"],
+  "Ground beef": ["ground beef", "minced beef", "lean minced beef", "lean minced steak"],
+  "Bread": ["bread"],
+  "Yogurt": ["yogurt"],
+  "Bell pepper": [],
+  "Soy sauce": ["soy sauce"]
+ }
+}

@@ -8,7 +8,8 @@ let package = Package(
     name: "RemmiLogicTests",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(name: "RemmiLogic", path: "Sources/RemmiLogic"),
+        // ingredient-rules.json links to the app's bundled copy of data/ingredient-rules/ingredient-rules.json.
+        .target(name: "RemmiLogic", path: "Sources/RemmiLogic", resources: [.copy("ingredient-rules.json")]),
         .testTarget(name: "RemmiLogicTests", dependencies: ["RemmiLogic"], path: "Tests/RemmiLogicTests"),
     ]
 )

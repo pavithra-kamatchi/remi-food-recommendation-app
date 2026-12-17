@@ -24,6 +24,7 @@ def _to_response(recipe: Recipe) -> RecipeResponse:
         minutes=recipe.minutes,
         ability=recipe.ability,
         budget=recipe.budget,
+        estimated=recipe.source == "catalog",
         dietary=json.loads(recipe.dietary or "[]"),
         ingredients=json.loads(recipe.ingredients or "[]"),
         instructions=json.loads(recipe.instructions or "[]"),

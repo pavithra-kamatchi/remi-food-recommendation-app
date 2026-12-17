@@ -1,5 +1,5 @@
 """The TheMealDB catalog in the backend: seeded from the same file the iOS app bundles, keyed by the id the app
-uses, with unknown cooking time, difficulty and price left empty. Runs against throwaway SQLite databases only.
+uses, with estimated cooking time, difficulty and price marked as estimates. Runs against throwaway SQLite databases only.
 """
 
 from __future__ import annotations
@@ -62,13 +62,15 @@ def test_app_and_backend_use_the_same_catalog_file():
     assert CATALOG.read_bytes() == APP_COPY.read_bytes()
 
 
-def test_catalog_records_never_invent_facts():
+def test_catalog_records_mark_their_estimates():
     records = json.loads(CATALOG.read_text(encoding="utf-8"))
     assert 0 < len(records) <= 500
     assert len({r["key"] for r in records}) == len(records)
     for record in records:
         assert record["key"].startswith("mealdb:")
-        assert record["minutes"] is None and record["ability"] is None and record["budget"] is None
+        assert record["estimated"] == ["minutes", "ability", "budget"]
+        assert record["minutes"] >= 5 and record["ability"] in {"Easy", "Medium", "Hard"}
+        assert record["budget"] in {"Under $5", "$5\u2013$10", "$10\u2013$15", "Over $15"}
         assert set(record["dietary"]) <= {"Vegetarian", "Vegan"}
         assert record["imageURL"] and record["attribution"]["provider"] == "TheMealDB"
         assert all(line["line"] and line["name"] for line in record["ingredients"])
@@ -88,12 +90,15 @@ def test_catalog_is_seeded_once_with_shared_keys(client):
 
     soup = client.get("/recipes/by-key", params={"key": "mealdb:53077"}).json()
     assert soup["name"] == "Cabbage Soup (Shchi)"
-    assert soup["minutes"] is None and soup["ability"] is None and soup["budget"] is None
+    record = next(r for r in records if r["key"] == "mealdb:53077")
+    assert (soup["minutes"], soup["ability"], soup["budget"]) == (record["minutes"], record["ability"], record["budget"])
+    assert soup["estimated"] is True
     assert soup["ingredients"][0] == "3 tbs Unsalted Butter"
     assert soup["image_url"].startswith("https://www.themealdb.com/")
 
     original = client.get("/recipes/by-key", params={"key": "recipe:Garlic butter mushroom toast"})
     assert original.status_code == 200 and original.json()["minutes"] == 10
+    assert original.json()["estimated"] is False
     assert client.get("/recipes/by-key", params={"key": "mealdb:0"}).status_code == 404
 
 
@@ -145,3 +150,24 @@ def test_older_database_gains_keys_without_losing_rows():
         total = db.execute("SELECT COUNT(*) FROM recipes").fetchone()[0]
     assert rows == [(5, "recipe:Creamy spinach toast")]
     assert total == len(seed.DEFAULT_RECIPES)
+
+
+def test_catalog_rows_stored_before_estimates_gain_them():
+    """A database seeded when catalog recipes had no time, difficulty or price gets the estimates on start-up."""
+    import database
+    import seed
+
+    path = Path(tempfile.mkdtemp(prefix="remmi-estimates-db-")) / "old.db"
+    restore = _use_database(path)
+    try:
+        database.create_tables()
+        assert seed.seed_catalog_recipes() > 0
+        with sqlite3.connect(path) as db:
+            db.execute("UPDATE recipes SET minutes = NULL, ability = NULL, budget = NULL WHERE source = 'catalog'")
+        assert seed.seed_catalog_recipes() == 0, "no recipe is added twice"
+    finally:
+        restore()
+    with sqlite3.connect(path) as db:
+        missing = db.execute("SELECT COUNT(*) FROM recipes WHERE source = 'catalog' AND "
+                             "(minutes IS NULL OR ability IS NULL OR budget IS NULL)").fetchone()[0]
+    assert missing == 0

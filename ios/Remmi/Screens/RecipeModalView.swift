@@ -131,11 +131,22 @@ struct RecipeDetailContent: View {
         }
     }
 
+    /// Says which facts Remmi estimated, for a catalog recipe whose source does not give them.
+    private var estimateNote: String {
+        var facts: [String] = []
+        if let minutes = recipe.minutes { facts.append("time (~\(RecipeCatalog.duration(minutes)))") }
+        if let ability = recipe.ability { facts.append("difficulty (\(ability))") }
+        if let budget = recipe.budget { facts.append("price (\(budget))") }
+        guard !facts.isEmpty else { return "" }
+        return " Cooking \(ListFormatter.localizedString(byJoining: facts)) are Remmi's estimates from the ingredients and steps; "
+            + "the source does not list them."
+    }
+
     private var studentNote: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let attribution = recipe.attribution {
                 Text("Recipe from \(attribution.provider)").strutLine(11, weight: 700)
-                Text("Recipe data and photo: \(attribution.provider). Ingredients, amounts and steps are shown as published; cooking time and price are not listed by the source.")
+                Text("Recipe data and photo: \(attribution.provider). Ingredients, amounts and steps are shown as published.\(recipe.isEstimated ? estimateNote : "")")
                     .dmSans(10, lineHeight: 1.45, color: Color(hex: 0x465148))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 6)
