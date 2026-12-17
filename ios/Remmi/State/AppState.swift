@@ -81,10 +81,12 @@ final class AppState: ObservableObject {
     @Published var recentlyRemoved: RemovedItem?
     private var undoTimer: DispatchWorkItem?
 
-    private var lastID = 1_000
+    /// Ids for things made on this device. Negative, so they never collide with an id the server assigned
+    /// (an item keeps one only until the server has saved it).
+    private var lastID = 0
 
     private func nextID() -> Int {
-        lastID += 1
+        lastID -= 1
         return lastID
     }
 
@@ -223,13 +225,62 @@ final class AppState: ObservableObject {
 
     // MARK: Backend Inventory Sync
 
-    /// Notify the backend that the inventory changed, so recommendations re-rank server-side.
-    /// Called after any add/remove/scan that changes `items`.
-    private func notifyInventoryChanged() {
-        guard useBackend, isLoggedIn else { return }
+    // A signed-in kitchen lives on the server. Each change is made here first, so the screen updates at once,
+    // then sent to the server. The kitchen is never reloaded after a change: a reload that came back before
+    // the server had the change would undo it on screen. A guest's kitchen stays on the device.
+
+    private var savesToServer: Bool { useBackend && isLoggedIn }
+
+    /// Saves items just added here, then gives each the id the server assigned, so later changes reach it.
+    private func saveNewItems(_ added: [KitchenItem]) {
+        guard savesToServer, !added.isEmpty else { return }
+        let requests = added.map {
+            ItemCreateRequest(name: $0.name, quantity: $0.quantity, location: $0.location.rawValue.lowercased(),
+                              days_left: $0.daysLeft)
+        }
+        Task { @MainActor in
+            do {
+                let saved = try await APIService.shared.bulkCreateItems(requests)
+                var updated = self.items
+                for (local, server) in zip(added, saved) {
+                    if let index = updated.firstIndex(where: { $0.id == local.id }) {
+                        let item = updated[index]
+                        var renumbered = KitchenItem(id: server.id, name: item.name, quantity: item.quantity,
+                                                     location: item.location, daysLeft: item.daysLeft, added: item.added)
+                        renumbered.expirationDate = item.expirationDate
+                        renumbered.addedDate = item.addedDate
+                        updated[index] = renumbered
+                    } else {
+                        // Removed here while it was being saved: remove the saved copy too.
+                        try? await APIService.shared.deleteItem(id: server.id)
+                    }
+                }
+                self.items = updated
+            } catch {
+                print("[Remmi] Could not save new kitchen items: \(error)")
+            }
+        }
+    }
+
+    private func deleteItemsOnServer(ids: [Int]) {
+        // A negative id was never saved (or is still being saved, and `saveNewItems` removes it then).
+        let saved = ids.filter { $0 > 0 }
+        guard savesToServer, !saved.isEmpty else { return }
         Task {
-            // Sync items to backend for server-side re-ranking
-            syncFromBackend()
+            for id in saved { try? await APIService.shared.deleteItem(id: id) }
+        }
+    }
+
+    private func updateQuantitiesOnServer(_ changes: [(id: Int, quantity: String)]) {
+        guard savesToServer, !changes.isEmpty else { return }
+        Task {
+            for change in changes {
+                do {
+                    _ = try await APIService.shared.updateItem(id: change.id, ItemUpdateRequest(quantity: change.quantity))
+                } catch {
+                    print("[Remmi] Could not update kitchen item \(change.id): \(error)")
+                }
+            }
         }
     }
 
@@ -367,7 +418,7 @@ final class AppState: ObservableObject {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         items.remove(at: index)
         recentlyRemoved = RemovedItem(item: item, index: index)
-        notifyInventoryChanged()
+        deleteItemsOnServer(ids: [item.id])
 
         undoTimer?.cancel()
         let timer = DispatchWorkItem { [weak self] in self?.recentlyRemoved = nil }
@@ -381,24 +432,58 @@ final class AppState: ObservableObject {
         undoTimer?.cancel()
         items.insert(removed.item, at: min(removed.index, items.count))
         recentlyRemoved = nil
+        // The server copy was deleted with it: save it again (it gets a new id there).
+        saveNewItems([removed.item])
+    }
+
+    /// Saves changes made to an item from its detail sheet: its name, amount, storage or expiry date.
+    func updateItem(id: Int, name: String, quantity: String, location: StorageLocation, expires: Date) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: Date()),
+                                           to: calendar.startOfDay(for: expires)).day ?? 0
+        var item = items[index]
+        item.name = name
+        item.quantity = quantity
+        item.location = location
+        item.daysLeft = days
+        item.expirationDate = calendar.startOfDay(for: expires)
+        items[index] = item
+        selectedItem = item
+
+        guard savesToServer, id > 0 else { return }
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let update = ItemUpdateRequest(name: name, quantity: quantity, location: location.rawValue.lowercased(),
+                                       expiration_date: formatter.string(from: expires))
+        Task {
+            do {
+                _ = try await APIService.shared.updateItem(id: id, update)
+            } catch {
+                print("[Remmi] Could not update kitchen item \(id): \(error)")
+            }
+        }
     }
 
     func addManualItem() {
         let name = form.name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
         let quantity = form.quantity.trimmingCharacters(in: .whitespacesAndNewlines)
-        items.append(KitchenItem(
+        let item = KitchenItem(
             id: nextID(),
             name: name,
             quantity: quantity.isEmpty ? "1 item" : quantity,
             location: form.location,
             daysLeft: max(1, form.daysLeft),
             added: "Today"
-        ))
+        )
+        items.append(item)
         form = ItemForm()
         sheet = nil
         tab = .kitchen
-        notifyInventoryChanged()
+        saveNewItems([item])
     }
 
     func importScan() {
@@ -410,6 +495,7 @@ final class AppState: ObservableObject {
         self.scanType = nil
         sheet = nil
         tab = .kitchen
+        saveNewItems(scanned)
     }
 
     /// Import results from the real OCR scanner or edited scan items.
@@ -421,7 +507,7 @@ final class AppState: ObservableObject {
         scanType = nil
         sheet = nil
         tab = .kitchen
-        notifyInventoryChanged()
+        saveNewItems(scanned)
     }
 
     // MARK: Recipes
@@ -471,25 +557,32 @@ final class AppState: ObservableObject {
         markCooked(recipe)
         apply(plan, removeUnsure: removeUnsure)
         selectedRecipe = nil
-        notifyInventoryChanged()
     }
 
-    /// Applies a cooking plan in one change to `items`, so the recommendations update once.
+    /// Applies a cooking plan in one change to `items`, so the recommendations update once, and makes the
+    /// same changes on the server for a signed-in kitchen.
     func apply(_ plan: CookingPlan, removeUnsure: Bool) {
         var updated = items
+        var newQuantities: [(id: Int, quantity: String)] = []
+        var removedIDs: [Int] = []
         for change in plan.changes {
             guard let index = updated.firstIndex(where: { $0.id == change.itemID }) else { continue }
             if let quantity = change.newQuantity {
                 updated[index].quantity = quantity
+                if change.itemID > 0 { newQuantities.append((change.itemID, quantity)) }
             } else {
                 updated.remove(at: index)
+                removedIDs.append(change.itemID)
             }
         }
         if removeUnsure {
             let ids = Set(plan.unsure.map(\.itemID))
+            removedIDs += updated.filter { ids.contains($0.id) }.map(\.id)
             updated.removeAll { ids.contains($0.id) }
         }
         items = updated
+        updateQuantitiesOnServer(newQuantities)
+        deleteItemsOnServer(ids: removedIDs)
     }
 
     /// Adds what the open recipe still needs (missing, or not enough in the kitchen) to the grocery list.

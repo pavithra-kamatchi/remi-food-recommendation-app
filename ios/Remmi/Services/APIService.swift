@@ -104,6 +104,10 @@ actor APIService {
         return try await request("POST", "/items/bulk", body: body)
     }
 
+    func updateItem(id: Int, _ update: ItemUpdateRequest) async throws -> APIItem {
+        try await request("PUT", "/items/\(id)", body: update)
+    }
+
     func deleteItem(id: Int) async throws {
         let _: EmptyResponse? = try? await request("DELETE", "/items/\(id)")
     }

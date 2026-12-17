@@ -5,7 +5,88 @@ struct ItemDetailSheet: View {
     @EnvironmentObject private var state: AppState
     let item: KitchenItem
 
+    @State private var editing = false
+    @State private var draftName = ""
+    @State private var draftQuantity = ""
+    @State private var draftLocation: StorageLocation = .fridge
+    @State private var draftExpires = Date()
+
     var body: some View {
+        if editing {
+            editForm
+        } else {
+            details
+        }
+    }
+
+    // MARK: Editing
+
+    private func startEditing() {
+        draftName = item.name
+        draftQuantity = item.quantity
+        draftLocation = item.location
+        draftExpires = item.expirationDate
+            ?? Calendar.current.date(byAdding: .day, value: item.daysLeft, to: Date()) ?? Date()
+        editing = true
+    }
+
+    private var canSave: Bool {
+        !draftName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private func save() {
+        let quantity = draftQuantity.trimmingCharacters(in: .whitespacesAndNewlines)
+        state.updateItem(
+            id: item.id,
+            name: draftName.trimmingCharacters(in: .whitespacesAndNewlines),
+            quantity: quantity.isEmpty ? "1 item" : quantity,
+            location: draftLocation,
+            expires: draftExpires
+        )
+        editing = false
+    }
+
+    @ViewBuilder
+    private var editForm: some View {
+        SheetHeader(title: "Edit item", intro: "Fix a detail or update when it expires.")
+
+        VStack(spacing: 12) {
+            FormField(caption: "ITEM NAME") {
+                StyledTextField(placeholder: "e.g. Broccoli", text: $draftName, style: .form)
+            }
+            HStack(alignment: .top, spacing: 9) {
+                FormField(caption: "QUANTITY") {
+                    StyledTextField(placeholder: "e.g. 1 head", text: $draftQuantity, style: .form)
+                }
+                FormField(caption: "STORAGE") {
+                    SelectField(
+                        options: StorageLocation.allCases.map { (value: $0, label: $0.rawValue) },
+                        selection: $draftLocation, height: 44, radius: 6, horizontalPadding: 11, fontSize: 11,
+                        textColor: Color(hex: 0x2B352D), fill: .white, border: Palette.controlBorder
+                    )
+                }
+            }
+            FormField(caption: "EXPIRES ON") {
+                DatePicker("Expires on", selection: $draftExpires, displayedComponents: .date)
+                    .labelsHidden()
+                    .tint(Palette.forest)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 6)
+                    .frame(height: 44)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Color.white))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Palette.controlBorder, lineWidth: 1))
+            }
+        }
+        .padding(.bottom, 20)
+
+        SheetPrimaryButton(title: "Save changes", isEnabled: canSave, action: save)
+        SheetSecondaryButton(title: "Cancel") { editing = false }
+    }
+
+    // MARK: Details
+
+    @ViewBuilder
+    private var details: some View {
         SheetHeader(
             title: item.name,
             intro: "\(item.quantity) \u{00B7} \(item.location.rawValue) \u{00B7} Added \(item.added)"
@@ -51,6 +132,7 @@ struct ItemDetailSheet: View {
             .padding(.bottom, 18)
 
         SheetPrimaryButton(title: "Find matching recipes", action: state.goToRecipes)
+        SheetSecondaryButton(title: "Edit item", action: startEditing)
         SheetSecondaryButton(title: "Remove item", isDestructive: true, action: state.removeSelectedItem)
     }
 

@@ -64,6 +64,15 @@ struct ItemCreateRequest: Encodable {
     var expiration_date: String?
 }
 
+/// Fields left nil are not changed on the server.
+struct ItemUpdateRequest: Encodable {
+    var name: String?
+    var quantity: String?
+    var location: String?
+    /// "yyyy-MM-dd".
+    var expiration_date: String?
+}
+
 struct BulkItemRequest: Encodable {
     let items: [ItemCreateRequest]
 }

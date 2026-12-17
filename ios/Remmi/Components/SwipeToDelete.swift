@@ -10,6 +10,9 @@ import SwiftUI
 struct SwipeToDelete<Content: View>: View {
     let id: Int
     @Binding var openID: Int?
+    /// When a row was last dragged sideways. The row underneath is a button, and a short swipe ends on it,
+    /// so iOS also reports a tap: the screen ignores taps that come right after a swipe (`isSwipeTap`).
+    @Binding var lastSwipe: Date
     let onDelete: () -> Void
     @ViewBuilder let content: Content
 
@@ -89,6 +92,7 @@ struct SwipeToDelete<Content: View>: View {
                     if horizontal == true { openID = id }
                 }
                 guard horizontal == true else { return }
+                lastSwipe = Date()
                 // Stops at the reveal width, with a little give past it.
                 let raw = startOffset + value.translation.width
                 let over = -raw - revealWidth
@@ -97,6 +101,7 @@ struct SwipeToDelete<Content: View>: View {
             .onEnded { value in
                 defer { horizontal = nil }
                 guard horizontal == true, !deleting else { return }
+                lastSwipe = Date()
                 let predicted = startOffset + value.predictedEndTranslation.width
                 if -offset > revealWidth / 2 || -predicted > revealWidth {
                     withAnimation(.snappy(duration: 0.25)) { offset = -revealWidth }
@@ -120,6 +125,13 @@ struct SwipeToDelete<Content: View>: View {
             if openID == id { openID = nil }
             withAnimation(.easeOut(duration: 0.22)) { onDelete() }
         }
+    }
+}
+
+extension Date {
+    /// Whether a tap now is really the end of a swipe that ended at `lastSwipe`.
+    static func isSwipeTap(after lastSwipe: Date) -> Bool {
+        Date().timeIntervalSince(lastSwipe) < 0.4
     }
 }
 
